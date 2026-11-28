@@ -1,0 +1,38 @@
+provider: openai
+docs: https://platform.openai.com/docs/api-reference
+rules:
+  - id: openai.file.delete
+    hosts: [api.openai.com]
+    methods: [DELETE]
+    path: /v1/files/{file_id}
+    resource: "{file_id}"
+    severity: medium
+    message: Deletes an uploaded file from OpenAI storage.
+  - id: openai.vector-store.delete
+    hosts: [api.openai.com]
+    methods: [DELETE]
+    path: /v1/vector_stores/{vector_store_id}
+    resource: "{vector_store_id}"
+    severity: high
+    message: Permanently deletes an OpenAI vector store.
+  - id: openai.assistant.delete
+    hosts: [api.openai.com]
+    methods: [DELETE]
+    path: /v1/assistants/{assistant_id}
+    resource: "{assistant_id}"
+    severity: high
+    message: Permanently deletes an OpenAI assistant definition.
+  - id: openai.model.delete
+    hosts: [api.openai.com]
+    methods: [DELETE]
+    path: /v1/models/{model}
+    resource: "{model}"
+    severity: critical
+    message: Permanently deletes a fine-tuned OpenAI model.
+  - id: openai.project.archive
+    hosts: [api.openai.com]
+    methods: [POST]
+    path: /v1/organization/projects/{project_id}/archive
+    resource: "{project_id}"
+    severity: critical
+    message: Archives an OpenAI organization project (irreversible via API).

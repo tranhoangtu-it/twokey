@@ -1,0 +1,17 @@
+provider: dockerhub
+docs: https://docs.docker.com/docker-hub/api/latest/
+rules:
+  - id: dockerhub.repo.delete
+    hosts: [hub.docker.com]
+    methods: [DELETE]
+    path: /v2/repositories/{namespace}/{repository}
+    resource: "{namespace}/{repository}"
+    severity: critical
+    message: Permanently deletes a Docker Hub repository and all its tags.
+  - id: dockerhub.tag.delete
+    hosts: [hub.docker.com]
+    methods: [DELETE]
+    path: /v2/repositories/{namespace}/{repository}/tags/{tag}
+    resource: "{namespace}/{repository}:{tag}"
+    severity: high
+    message: Deletes an image tag from a Docker Hub repository.

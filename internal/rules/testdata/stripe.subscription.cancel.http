@@ -1,0 +1,9 @@
+# source: https://docs.stripe.com/api/subscriptions/cancel
+# resource: sub_1MowQVLkdIwHu7ixeRlqHVzs
+DELETE https://api.stripe.com/v1/subscriptions/sub_1MowQVLkdIwHu7ixeRlqHVzs
+Authorization: Bearer sk_test_123
+
+###
+# safe: retrieving a subscription
+GET https://api.stripe.com/v1/subscriptions/sub_1MowQVLkdIwHu7ixeRlqHVzs
+Authorization: Bearer sk_test_123

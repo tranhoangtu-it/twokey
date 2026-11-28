@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bytes"
+	"encoding/json"
 	"errors"
 	"io"
 	"os"
@@ -103,5 +105,60 @@ func TestPhoneTopicIsPersistentAndPrivate(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(dir, phoneTopicFile)); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestExplainJSONOutput(t *testing.T) {
+	engine, err := loadEngine("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var heldBuf bytes.Buffer
+	err = explainWithFormat(&heldBuf, engine, "DELETE", "https://api.openai.com/v1/files/file-123", nil, nil, true)
+	if !errors.Is(err, errHeld) {
+		t.Fatalf("expected errHeld, got %v", err)
+	}
+	var heldRes explainJSONResult
+	if err := json.Unmarshal(heldBuf.Bytes(), &heldRes); err != nil {
+		t.Fatalf("invalid json: %v\n%s", err, heldBuf.String())
+	}
+	if !heldRes.Hold || !heldRes.Watched || len(heldRes.Matches) != 1 || heldRes.Matches[0].RuleID != "openai.file.delete" {
+		t.Fatalf("unexpected held JSON: %+v", heldRes)
+	}
+
+	var safeBuf bytes.Buffer
+	if err := explainWithFormat(&safeBuf, engine, "POST", "https://api.openai.com/v1/chat/completions", nil, nil, true); err != nil {
+		t.Fatalf("safe openai POST failed: %v", err)
+	}
+	var safeRes explainJSONResult
+	if err := json.Unmarshal(safeBuf.Bytes(), &safeRes); err != nil {
+		t.Fatalf("invalid safe json: %v", err)
+	}
+	if safeRes.Hold || !safeRes.Watched || len(safeRes.Matches) != 0 {
+		t.Fatalf("unexpected safe JSON: %+v", safeRes)
+	}
+}
+
+func TestRulesJSONOutput(t *testing.T) {
+	engine, err := loadEngine("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	if err := writeRules(&buf, engine, true); err != nil {
+		t.Fatal(err)
+	}
+	var rows []ruleJSON
+	if err := json.Unmarshal(buf.Bytes(), &rows); err != nil {
+		t.Fatalf("invalid rules json: %v\n%s", err, buf.String())
+	}
+	seen := map[string]bool{}
+	for _, r := range rows {
+		seen[r.Provider] = true
+	}
+	for _, want := range []string{"openai", "stripe", "dockerhub"} {
+		if !seen[want] {
+			t.Errorf("missing provider %q in rules JSON output", want)
+		}
 	}
 }

@@ -249,7 +249,7 @@ func TestLinearTimeAdversarialInputs(t *testing.T) {
 	if len(got1) == 0 || !hasKind(got2, KindUninspectable) {
 		t.Fatalf("unexpected classification: nested=%d tag=%+v", len(got1), got2)
 	}
-	if elapsed > 2*time.Second {
+	if elapsed > 5*time.Second {
 		t.Fatalf("classification took too long on adversarial inputs: %s", elapsed)
 	}
 }

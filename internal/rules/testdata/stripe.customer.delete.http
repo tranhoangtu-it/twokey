@@ -1,0 +1,17 @@
+# source: https://docs.stripe.com/api/customers/delete
+# resource: cus_NffrFeUfNV2Hib
+DELETE https://api.stripe.com/v1/customers/cus_NffrFeUfNV2Hib
+Authorization: Bearer sk_test_123
+
+###
+# safe: retrieving a customer
+GET https://api.stripe.com/v1/customers/cus_NffrFeUfNV2Hib
+Authorization: Bearer sk_test_123
+
+###
+# safe: updating customer metadata
+POST https://api.stripe.com/v1/customers/cus_NffrFeUfNV2Hib
+Authorization: Bearer sk_test_123
+Content-Type: application/x-www-form-urlencoded
+
+metadata[env]=staging

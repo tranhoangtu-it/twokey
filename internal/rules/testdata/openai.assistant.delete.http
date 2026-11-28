@@ -1,0 +1,9 @@
+# source: https://platform.openai.com/docs/api-reference/assistants/deleteAssistant
+# resource: asst_abc123
+DELETE https://api.openai.com/v1/assistants/asst_abc123
+Authorization: Bearer sk-test
+
+###
+# safe: reading an assistant
+GET https://api.openai.com/v1/assistants/asst_abc123
+Authorization: Bearer sk-test

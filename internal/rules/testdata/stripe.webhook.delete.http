@@ -1,0 +1,9 @@
+# source: https://docs.stripe.com/api/webhook_endpoints/delete
+# resource: we_1MtG3VLkdIwHu7ixBYB6yS1f
+DELETE https://api.stripe.com/v1/webhook_endpoints/we_1MtG3VLkdIwHu7ixBYB6yS1f
+Authorization: Bearer sk_test_123
+
+###
+# safe: retrieving a webhook endpoint
+GET https://api.stripe.com/v1/webhook_endpoints/we_1MtG3VLkdIwHu7ixBYB6yS1f
+Authorization: Bearer sk_test_123

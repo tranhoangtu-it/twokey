@@ -119,7 +119,7 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
 
 ## What's covered
 
-`twokey rules` lists all 126 rules across 31 providers:
+`twokey rules` lists all 137 rules across 34 providers (also supports `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,
@@ -128,8 +128,9 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
 - **App platforms:** Railway, Vercel, Fly.io, Render, Heroku, Netlify, Cloudflare (incl. Pages, R2, D1)
 - **Databases:** Supabase, Neon, PlanetScale, Turso, MongoDB Atlas, Upstash, Redis Cloud, Aiven,
   ClickHouse Cloud, Elastic Cloud, Databricks (Unity Catalog), Pinecone
-- **Code & delivery:** GitHub (REST + GraphQL), GitLab, Bitbucket, Terraform Cloud (incl. destroy
-  runs), npm (unpublish)
+- **Code, AI & payments:** GitHub (REST + GraphQL), GitLab, Bitbucket, Terraform Cloud (incl. destroy
+  runs), npm (unpublish), OpenAI (files, vector stores, assistants, fine-tuned models, projects),
+  Stripe (customers, subscriptions, webhooks, products), Docker Hub (repositories & tags)
 
 Rules are small YAML files:
 
@@ -267,7 +268,7 @@ failed (e.g. no proxy running).
 
 ### Performance
 
-Deciding hold-or-pass costs about 30–40 µs per request on a watched host with all 126 rules loaded
+Deciding hold-or-pass costs about 30–40 µs per request on a watched host with all 137 rules loaded
 (Ryzen 7 7800X3D, `go test ./internal/rules -bench . -benchmem`); unwatched hosts are a plain TCP
 tunnel. The added latency is the local TLS hop, not the rules.
 

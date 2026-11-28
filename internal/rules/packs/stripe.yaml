@@ -1,0 +1,31 @@
+provider: stripe
+docs: https://docs.stripe.com/api
+rules:
+  - id: stripe.customer.delete
+    hosts: [api.stripe.com]
+    methods: [DELETE]
+    path: /v1/customers/{customer}
+    resource: "{customer}"
+    severity: critical
+    message: Permanently deletes a Stripe customer and cancels active subscriptions.
+  - id: stripe.subscription.cancel
+    hosts: [api.stripe.com]
+    methods: [DELETE]
+    path: /v1/subscriptions/{subscription}
+    resource: "{subscription}"
+    severity: high
+    message: Cancels a Stripe subscription immediately.
+  - id: stripe.webhook.delete
+    hosts: [api.stripe.com]
+    methods: [DELETE]
+    path: /v1/webhook_endpoints/{webhook_endpoint}
+    resource: "{webhook_endpoint}"
+    severity: high
+    message: Deletes a Stripe webhook endpoint.
+  - id: stripe.product.delete
+    hosts: [api.stripe.com]
+    methods: [DELETE]
+    path: /v1/products/{id}
+    resource: "{id}"
+    severity: high
+    message: Deletes a Stripe product catalog entry.

@@ -1,0 +1,9 @@
+# source: https://docs.stripe.com/api/products/delete
+# resource: prod_NWjs8kKbJWmuuc
+DELETE https://api.stripe.com/v1/products/prod_NWjs8kKbJWmuuc
+Authorization: Bearer sk_test_123
+
+###
+# safe: reading a product
+GET https://api.stripe.com/v1/products/prod_NWjs8kKbJWmuuc
+Authorization: Bearer sk_test_123

@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/tls"
 	"crypto/x509"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -61,8 +62,8 @@ Usage:
   twokey env [--shell sh|powershell]                 print the variables 'run' sets
   twokey doctor [--addr A]                             check curl/python/node/go are covered
   twokey replay <scenario> [--live]                    replay a real-world incident
-  twokey explain --method M --url U [-H k:v] [--data D] would this request be held?
-  twokey rules [--rules DIR]                           list destructive-operation rules
+  twokey explain --method M --url U [-H k:v] [--data D] [--json] would this request be held?
+  twokey rules [--rules DIR] [--json]                  list destructive-operation rules
   twokey rules test --rules DIR [--fixtures DIR]       check your rules against .http fixtures
   twokey ca init|path|trust|reset                      manage the local CA
   twokey ca untrust [--retired]                        remove twokey CAs (or only old ones) from the OS store
@@ -216,6 +217,7 @@ func cmdRules(args []string) error {
 	}
 	fs := flag.NewFlagSet("rules", flag.ContinueOnError)
 	dir := fs.String("rules", "", "extra rule pack directory")
+	asJSON := fs.Bool("json", false, "output rules as JSON")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -223,14 +225,53 @@ func cmdRules(args []string) error {
 	if err != nil {
 		return err
 	}
+	return writeRules(os.Stdout, engine, *asJSON)
+}
+
+type ruleJSON struct {
+	ID       string   `json:"id"`
+	Provider string   `json:"provider"`
+	Severity string   `json:"severity"`
+	Hosts    []string `json:"hosts"`
+	Methods  []string `json:"methods"`
+	Path     string   `json:"path"`
+	Message  string   `json:"message"`
+}
+
+func writeRules(w io.Writer, engine *rules.Engine, asJSON bool) error {
 	list := engine.Rules()
 	sort.SliceStable(list, func(i, j int) bool { return list[i].Provider() < list[j].Provider() })
+	if asJSON {
+		out := make([]ruleJSON, 0, len(list))
+		for _, r := range list {
+			hosts := r.Hosts
+			if hosts == nil {
+				hosts = []string{}
+			}
+			methods := r.Methods
+			if methods == nil {
+				methods = []string{}
+			}
+			out = append(out, ruleJSON{
+				ID:       r.ID,
+				Provider: r.Provider(),
+				Severity: r.Severity,
+				Hosts:    hosts,
+				Methods:  methods,
+				Path:     r.Path,
+				Message:  r.Message,
+			})
+		}
+		enc := json.NewEncoder(w)
+		enc.SetIndent("", "  ")
+		return enc.Encode(out)
+	}
 	providers := map[string]bool{}
 	for _, r := range list {
 		providers[r.Provider()] = true
-		fmt.Printf("%-13s %-9s %-36s %s\n", r.Provider(), r.Severity, r.ID, describeMatcher(r))
+		fmt.Fprintf(w, "%-13s %-9s %-36s %s\n", r.Provider(), r.Severity, r.ID, describeMatcher(r))
 	}
-	fmt.Printf("\n%d rules across %d providers\n", len(list), len(providers))
+	fmt.Fprintf(w, "\n%d rules across %d providers\n", len(list), len(providers))
 	return nil
 }
 
@@ -256,6 +297,7 @@ func cmdExplain(args []string) error {
 	rawURL := fs.String("url", "", "full request URL")
 	data := fs.String("data", "", "request body, or @file")
 	dir := fs.String("rules", "", "extra rule pack directory")
+	asJSON := fs.Bool("json", false, "output verdict as JSON")
 	var headers headerFlags
 	fs.Var(&headers, "H", "header 'Name: value' (repeatable)")
 	if err := fs.Parse(args); err != nil {
@@ -284,18 +326,54 @@ func cmdExplain(args []string) error {
 	if err != nil {
 		return err
 	}
-	return explain(os.Stdout, engine, strings.ToUpper(*method), *rawURL, h, body)
+	return explainWithFormat(os.Stdout, engine, strings.ToUpper(*method), *rawURL, h, body, *asJSON)
+}
+
+type explainJSONResult struct {
+	Method        string        `json:"method"`
+	URL           string        `json:"url"`
+	Hold          bool          `json:"hold"`
+	Watched       bool          `json:"watched"`
+	Matches       []rules.Match `json:"matches"`
+	Uninspectable string        `json:"uninspectable,omitempty"`
 }
 
 func explain(w io.Writer, engine *rules.Engine, method, rawURL string, h http.Header, body []byte) error {
+	return explainWithFormat(w, engine, method, rawURL, h, body, false)
+}
+
+func explainWithFormat(w io.Writer, engine *rules.Engine, method, rawURL string, h http.Header, body []byte, asJSON bool) error {
 	u, err := url.Parse(rawURL)
 	if err != nil || u.Host == "" {
 		return fmt.Errorf("bad --url %q", rawURL)
 	}
+	watched := engine.HostWatched(u.Host)
 	v := engine.Evaluate(rules.Request{Method: method, Host: u.Host, Path: u.Path, Query: u.RawQuery, Header: h, Body: body})
+	if asJSON {
+		matches := v.Matches
+		if matches == nil {
+			matches = []rules.Match{}
+		}
+		enc := json.NewEncoder(w)
+		enc.SetIndent("", "  ")
+		if err := enc.Encode(explainJSONResult{
+			Method:        method,
+			URL:           u.Redacted(),
+			Hold:          v.Hold(),
+			Watched:       watched,
+			Matches:       matches,
+			Uninspectable: v.Uninspectable,
+		}); err != nil {
+			return err
+		}
+		if v.Hold() {
+			return errHeld
+		}
+		return nil
+	}
 	fmt.Fprintf(w, "%s %s\n", method, u.Redacted())
 	if !v.Hold() {
-		if engine.HostWatched(u.Host) {
+		if watched {
 			fmt.Fprintln(w, "✓ would pass: inspected, no destructive rule matched")
 		} else {
 			fmt.Fprintln(w, "✓ would pass: host has no rules, traffic is tunneled untouched")

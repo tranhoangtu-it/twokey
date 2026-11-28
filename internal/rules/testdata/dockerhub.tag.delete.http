@@ -1,0 +1,9 @@
+# source: https://docs.docker.com/reference/api/hub/latest/#tag/repositories/operation/DeleteRepositoryTag
+# resource: acme/prod-api:latest
+DELETE https://hub.docker.com/v2/repositories/acme/prod-api/tags/latest/
+Authorization: Bearer dckr_pat_test
+
+###
+# safe: reading tag metadata
+GET https://hub.docker.com/v2/repositories/acme/prod-api/tags/latest/
+Authorization: Bearer dckr_pat_test

@@ -1,0 +1,9 @@
+# source: https://platform.openai.com/docs/api-reference/vector-stores/delete
+# resource: vs_abc123
+DELETE https://api.openai.com/v1/vector_stores/vs_abc123
+Authorization: Bearer sk-test
+
+###
+# safe: reading a vector store
+GET https://api.openai.com/v1/vector_stores/vs_abc123
+Authorization: Bearer sk-test
