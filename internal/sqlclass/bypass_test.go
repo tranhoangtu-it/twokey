@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
 )
 
 // kinds returns the finding kinds, in order, for compact assertions.
@@ -232,5 +233,23 @@ func TestDialectWrappersMatch(t *testing.T) {
 	}
 	if fmt.Sprint(ClassifyMySQL(sql)) != fmt.Sprint(ClassifyDialect(sql, MySQL)) {
 		t.Fatal("ClassifyMySQL must be the MySQL dialect")
+	}
+}
+
+func TestLinearTimeAdversarialInputs(t *testing.T) {
+	// Nested unclosed parentheses + large dollar-tag bodies previously hit O(N^2).
+	nestedDeletes := strings.Repeat("(DELETE FROM x ", 8000)
+	longTag := "$" + strings.Repeat("a", 500) + "$ " + strings.Repeat("b", 100000)
+
+	start := time.Now()
+	got1 := Classify(nestedDeletes)
+	got2 := Classify(longTag)
+	elapsed := time.Since(start)
+
+	if len(got1) == 0 || !hasKind(got2, KindUninspectable) {
+		t.Fatalf("unexpected classification: nested=%d tag=%+v", len(got1), got2)
+	}
+	if elapsed > 2*time.Second {
+		t.Fatalf("classification took too long on adversarial inputs: %s", elapsed)
 	}
 }

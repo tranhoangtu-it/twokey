@@ -257,18 +257,39 @@ func indexPair(rs []rune, i int, a, b rune) int {
 	return -1
 }
 
-// indexRunes finds sub in rs at or after i, or -1.
+// indexRunes finds sub in rs at or after i using KMP linear scan, or -1.
 func indexRunes(rs []rune, i int, sub []rune) int {
-	for ; i+len(sub) <= len(rs); i++ {
-		match := true
-		for k := range sub {
-			if rs[i+k] != sub[k] {
-				match = false
-				break
-			}
+	m := len(sub)
+	if m == 0 {
+		return i
+	}
+	if i+m > len(rs) {
+		return -1
+	}
+	lps := make([]int, m)
+	for k, length := 1, 0; k < m; {
+		if sub[k] == sub[length] {
+			length++
+			lps[k] = length
+			k++
+		} else if length > 0 {
+			length = lps[length-1]
+		} else {
+			k++
 		}
-		if match {
-			return i
+	}
+	j, k := i, 0
+	for j < len(rs) {
+		if rs[j] == sub[k] {
+			j++
+			k++
+			if k == m {
+				return j - m
+			}
+		} else if k > 0 {
+			k = lps[k-1]
+		} else {
+			j++
 		}
 	}
 	return -1
