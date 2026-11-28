@@ -1,6 +1,6 @@
 module github.com/tranhoangtu-it/twokey
 
-go 1.26.10
+go 1.26.11
 
 require (
 	github.com/vektah/gqlparser/v2 v2.5.64

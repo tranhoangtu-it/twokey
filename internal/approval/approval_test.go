@@ -260,3 +260,41 @@ func TestNtfyRoundTrip(t *testing.T) {
 		t.Fatalf("unexpected notification: %+v", m)
 	}
 }
+
+func TestConcurrentTerminalAndNonceResolve(t *testing.T) {
+	b := NewBroker(5 * time.Second)
+	rec := newRecorder()
+	b.AddNotifier(rec)
+	term := NewTerminal(b, io.Discard)
+
+	result := decideAsync(b)
+	req := <-rec.reqs
+
+	var wg sync.WaitGroup
+	var wins sync.Map
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		msg := term.Handle("approve " + req.ID + " pg-data-prod")
+		wins.Store("terminal", msg == "")
+	}()
+	go func() {
+		defer wg.Done()
+		ok := b.ResolveWithNonce(req.ID, req.Nonce, Decision{Approved: false, By: "ntfy"})
+		wins.Store("ntfy", ok)
+	}()
+	wg.Wait()
+
+	d := <-result
+	tWon, _ := wins.Load("terminal")
+	nWon, _ := wins.Load("ntfy")
+	if tWon == nWon {
+		t.Fatalf("expected exactly one channel to resolve request: terminal=%v ntfy=%v decision=%+v", tWon, nWon, d)
+	}
+	if len(b.Pending()) != 0 {
+		t.Fatalf("expected no pending holds after race, got %d", len(b.Pending()))
+	}
+	if !b.Drain(time.Second) {
+		t.Fatal("expected broker to drain cleanly")
+	}
+}
