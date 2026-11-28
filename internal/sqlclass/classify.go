@@ -1,15 +1,62 @@
 package sqlclass
 
-import "strings"
+import (
+	"sort"
+	"strings"
+)
+
+type depthWord struct {
+	depth int32
+	word  string
+}
+
+var indexedWords = map[string]bool{
+	"from": true, "where": true, "set": true, "conflict": true,
+	"program": true, "merge": true, "drop": true, "truncate": true,
+}
 
 // stmt is one ';'-separated statement being classified.
 type stmt struct {
-	rs     []rune
-	toks   []token
-	d      Dialect
-	nest   int
-	inBody bool // inside a routine body (plpgsql): EXECUTE is dynamic SQL
-	shown  string
+	rs      []rune
+	toks    []token
+	d       Dialect
+	nest    int
+	inBody  bool // inside a routine body (plpgsql): EXECUTE is dynamic SQL
+	shown   string
+	closeAt []int
+	wordPos map[depthWord][]int
+}
+
+func (s *stmt) prepareIndex() {
+	n := len(s.toks)
+	s.closeAt = make([]int, n)
+	stack := make([]int, 0, min(n, 32))
+	for i := 0; i < n; i++ {
+		d := s.toks[i].depth
+		for len(stack) > 0 && d < s.toks[stack[len(stack)-1]].depth {
+			top := stack[len(stack)-1]
+			stack = stack[:len(stack)-1]
+			s.closeAt[top] = i
+		}
+		stack = append(stack, i)
+	}
+	for _, idx := range stack {
+		s.closeAt[idx] = n
+	}
+	s.wordPos = make(map[depthWord][]int)
+	for i, tok := range s.toks {
+		if tok.kind != tWord {
+			continue
+		}
+		if indexedWords[tok.word] {
+			k := depthWord{depth: tok.depth, word: tok.word}
+			s.wordPos[k] = append(s.wordPos[k], i)
+		}
+		if tok.word == "then" && i+1 < n && s.toks[i+1].kind == tWord && s.toks[i+1].word == "delete" {
+			k := depthWord{depth: tok.depth, word: "then_delete"}
+			s.wordPos[k] = append(s.wordPos[k], i)
+		}
+	}
 }
 
 // verbs start a statement that can destroy data.
@@ -73,6 +120,7 @@ func (s *stmt) classify() []Finding {
 	if len(s.toks) == 0 {
 		return nil
 	}
+	s.prepareIndex()
 	if fs, ok := s.opaque(); ok {
 		return fs
 	}
@@ -255,33 +303,23 @@ func (s *stmt) startsStatement(i int) bool {
 
 // hasWordAt reports whether word occurs at parenthesis depth from token i.
 func (s *stmt) hasWordAt(from int, word string, depth int32) bool {
-	for j := from; j < len(s.toks); j++ {
-		if s.toks[j].depth == depth && s.kw(j) == word {
-			return true
-		}
-	}
-	return false
+	list := s.wordPos[depthWord{depth: depth, word: word}]
+	pos := sort.SearchInts(list, from)
+	return pos < len(list)
 }
 
 // span returns the end of the statement starting at i: the ')' closing
 // its enclosing parenthesis, or the end of the statement.
 func (s *stmt) span(i int) int {
-	base := s.toks[i].depth
-	for j := i + 1; j < len(s.toks); j++ {
-		if s.toks[j].depth < base {
-			return j
-		}
-	}
-	return len(s.toks)
+	return s.closeAt[i]
 }
 
 // within reports whether word occurs at the depth of token i in [i, end).
 func (s *stmt) within(i, end int, word string) int {
-	base := s.toks[i].depth
-	for j := i + 1; j < end; j++ {
-		if s.toks[j].depth == base && s.kw(j) == word {
-			return j
-		}
+	list := s.wordPos[depthWord{depth: s.toks[i].depth, word: word}]
+	pos := sort.SearchInts(list, i+1)
+	if pos < len(list) && list[pos] < end {
+		return list[pos]
 	}
 	return -1
 }
@@ -330,22 +368,14 @@ func (s *stmt) isMergeAction(i int) bool {
 	if s.kw(i-1) != "then" {
 		return false
 	}
-	for j := i - 1; j >= 0; j-- {
-		if s.kw(j) == "merge" && s.toks[j].depth == s.toks[i].depth {
-			return true
-		}
-	}
-	return false
+	list := s.wordPos[depthWord{depth: s.toks[i].depth, word: "merge"}]
+	return len(list) > 0 && list[0] < i
 }
 
 func (s *stmt) mergeDeletes(i, end int) bool {
-	base := s.toks[i].depth
-	for j := i + 1; j+1 < end; j++ {
-		if s.toks[j].depth == base && s.kw(j) == "then" && s.kw(j+1) == "delete" {
-			return true
-		}
-	}
-	return false
+	list := s.wordPos[depthWord{depth: s.toks[i].depth, word: "then_delete"}]
+	pos := sort.SearchInts(list, i+1)
+	return pos < len(list) && list[pos] < end-1
 }
 
 func (s *stmt) drop(i, end int) []Finding {
@@ -388,20 +418,29 @@ func (s *stmt) alter(i, end int) []Finding {
 		target = target[:1]
 	}
 	base := s.toks[i].depth
-	for j := t + 1; j < end; j++ {
-		if s.toks[j].depth != base {
-			continue
+	drops := s.wordPos[depthWord{depth: base, word: "drop"}]
+	posDrop := sort.SearchInts(drops, t+1)
+	firstDrop := end
+	for k := posDrop; k < len(drops) && drops[k] < end; k++ {
+		if !s.harmlessColumnDrop(drops[k]) {
+			firstDrop = drops[k]
+			break
 		}
-		switch s.kw(j) {
-		case "drop":
-			if !s.harmlessColumnDrop(j) {
-				return s.findings("ALTER TABLE … DROP", target)
-			}
-		case "truncate":
-			if s.kw(j+1) == "partition" {
-				return s.findings("ALTER TABLE … TRUNCATE", target)
-			}
+	}
+	truncs := s.wordPos[depthWord{depth: base, word: "truncate"}]
+	posTrunc := sort.SearchInts(truncs, t+1)
+	firstTrunc := end
+	for k := posTrunc; k < len(truncs) && truncs[k] < end; k++ {
+		if s.kw(truncs[k]+1) == "partition" {
+			firstTrunc = truncs[k]
+			break
 		}
+	}
+	if firstDrop < end && firstDrop <= firstTrunc {
+		return s.findings("ALTER TABLE … DROP", target)
+	}
+	if firstTrunc < end {
+		return s.findings("ALTER TABLE … TRUNCATE", target)
 	}
 	return nil
 }
