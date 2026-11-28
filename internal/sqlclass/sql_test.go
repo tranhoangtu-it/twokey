@@ -90,3 +90,24 @@ func TestClassifyMultipleStatements(t *testing.T) {
 		t.Fatalf("statement text = %q", got[0].Statement)
 	}
 }
+
+func TestClassifyMultiTableAndEdgeClauses(t *testing.T) {
+	trunc := Classify("TRUNCATE TABLE ONLY tmp_a, tmp_b CASCADE")
+	if len(trunc) != 2 || trunc[0].Kind != "TRUNCATE" || trunc[0].Target != "tmp_a" || trunc[1].Target != "tmp_b" {
+		t.Fatalf("TRUNCATE ONLY multi-target: got %+v", trunc)
+	}
+
+	upd := Classify("UPDATE ONLY accounts SET balance = 0")
+	if len(upd) != 1 || upd[0].Kind != "UPDATE without WHERE" || upd[0].Target != "accounts" {
+		t.Fatalf("UPDATE ONLY: got %+v", upd)
+	}
+
+	mysqlDel := ClassifyMySQL("DELETE IGNORE a, b FROM a JOIN b ON a.id = b.id")
+	if len(mysqlDel) != 2 || mysqlDel[0].Kind != "DELETE without WHERE" || mysqlDel[0].Target != "a" || mysqlDel[1].Target != "b" {
+		t.Fatalf("MySQL multi-table DELETE: got %+v", mysqlDel)
+	}
+
+	if safe := ClassifyMySQL("DELETE IGNORE a, b FROM a JOIN b ON a.id = b.id WHERE a.id = 1"); len(safe) != 0 {
+		t.Fatalf("scoped MySQL multi-table DELETE flagged: %+v", safe)
+	}
+}
