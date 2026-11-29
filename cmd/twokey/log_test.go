@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -220,5 +221,29 @@ func TestLogResourceGlobFilter(t *testing.T) {
 	}
 	if doc.Total != 1 || doc.Providers["railway"] != 1 {
 		t.Fatalf("unexpected *prod* stats: %+v", doc)
+	}
+}
+
+func TestLogHostFilterAndExitCode(t *testing.T) {
+	ghOut := runLog(t, logOptions{n: 20, host: "*.github.com"})
+	if !strings.Contains(ghOut, "acme/old") || !strings.Contains(ghOut, "acme/x") {
+		t.Fatalf("expected GitHub entries for *.github.com in:\n%s", ghOut)
+	}
+	if strings.Contains(ghOut, "pg-data-prod") || strings.Contains(ghOut, "users") {
+		t.Fatalf("non-GitHub entry leaked into --host filter:\n%s", ghOut)
+	}
+
+	var buf bytes.Buffer
+	err := printLog(&buf, strings.NewReader(sampleAudit), logOptions{n: 1, host: "backboard.railway.com", exitCode: true, now: logNow})
+	if !errors.Is(err, errMatchingLogEntries) {
+		t.Fatalf("expected errMatchingLogEntries, got %v", err)
+	}
+	if !strings.Contains(buf.String(), "pg-data-prod") {
+		t.Fatalf("expected printed entry before returning exit-code error, got:\n%s", buf.String())
+	}
+
+	buf.Reset()
+	if err := printLog(&buf, strings.NewReader(sampleAudit), logOptions{n: 20, host: "missing.example.com", exitCode: true, now: logNow}); err != nil {
+		t.Fatalf("expected nil error when no entry matches --host, got %v", err)
 	}
 }

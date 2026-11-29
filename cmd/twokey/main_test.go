@@ -458,10 +458,10 @@ func TestRulesStatsHumanAndJSON(t *testing.T) {
 	if err := json.Unmarshal(jsonBuf.Bytes(), &report); err != nil {
 		t.Fatalf("invalid stats json: %v\n%s", err, jsonBuf.String())
 	}
-	if report.TotalRules != 309 || report.TotalProviders != 77 {
-		t.Fatalf("expected 309 rules across 77 providers, got %d across %d", report.TotalRules, report.TotalProviders)
+	if report.TotalRules != 317 || report.TotalProviders != 79 {
+		t.Fatalf("expected 317 rules across 79 providers, got %d across %d", report.TotalRules, report.TotalProviders)
 	}
-	if report.ByProvider["xai"] != 4 || report.ByProvider["langsmith"] != 4 || report.ByProvider["perplexity"] != 4 || report.ByProvider["deepgram"] != 4 || report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
+	if report.ByProvider["shopify"] != 4 || report.ByProvider["hubspot"] != 4 || report.ByProvider["xai"] != 4 || report.ByProvider["langsmith"] != 4 || report.ByProvider["perplexity"] != 4 || report.ByProvider["deepgram"] != 4 || report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
 		t.Fatalf("missing new packs in stats: %+v", report.ByProvider)
 	}
 

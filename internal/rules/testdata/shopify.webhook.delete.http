@@ -1,0 +1,8 @@
+# source: https://shopify.dev/docs/api/admin-rest/2024-10/resources/webhook#delete-webhooks-webhook-id
+# resource: 4759306
+DELETE https://acme-shop.myshopify.com/admin/api/2024-10/webhooks/4759306.json
+X-Shopify-Access-Token: shpat_test_placeholder
+###
+# safe: listing webhooks
+GET https://acme-shop.myshopify.com/admin/api/2024-10/webhooks.json
+X-Shopify-Access-Token: shpat_test_placeholder

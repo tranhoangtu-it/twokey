@@ -120,7 +120,7 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
 
 ## What's covered
 
-`twokey rules` lists all 309 rules across 77 providers (supports `--provider`, `--severity`, `--host`, `--id`, `--method`, `-q`/`--query`, `--providers`, `--stats`, and `--json`):
+`twokey rules` lists all 317 rules across 79 providers (supports `--provider`, `--severity`, `--host`, `--id`, `--method`, `-q`/`--query`, `--providers`, `--stats`, and `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,
@@ -158,7 +158,8 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
   files, fine-tuning jobs), Modal (apps, volumes, secrets, environments), Cohere (fine-tuned models,
   datasets, connectors, embed jobs), Perplexity (async requests, files, collections, API keys),
   Deepgram (projects, API keys, members, custom models), xAI (API keys, files, collections,
-  documents), LangSmith (datasets, projects, Hub prompts, annotation queues)
+  documents), LangSmith (datasets, projects, Hub prompts, annotation queues), Shopify (products,
+  orders, customers, webhooks), HubSpot (contacts, deals, companies, webhook subscriptions)
 
 Rules are small YAML files:
 
@@ -327,7 +328,7 @@ Which agents have been checked end to end: [docs/agents.md](docs/agents.md).
 |---|---|
 | An agent's call went through that should have been held | `twokey doctor` (is that runtime routed and trusting the CA?), then `twokey explain --method M --url U` — exit 0 means no rule covers it: open an issue or add a rule |
 | Upgraded and Go tools / Windows curl fail TLS | The CA rotated: `twokey setup --yes --trust`, then `twokey ca untrust --retired` |
-| A hold you did not expect | `twokey log -n 20` shows rule, resource and who decided; pre-approve safe ones in `.twokey-allow.yaml` + `twokey allow trust` |
+| A hold you did not expect | `twokey log -n 20` shows rule, resource and who decided (filter with `--host`, `--rule`, `--decision`, or `--exit-code`); pre-approve safe ones in `.twokey-allow.yaml` + `twokey allow trust` |
 | Allow file changed and is now `IGNORED` | Review the diff, then `twokey allow trust` |
 | Lost the phone / topic leaked | `twokey phone --rotate`, scan the new QR |
 | Proxy port already in use | Another `twokey up` is running, or pass `--addr 127.0.0.1:<port>` to both `up` and `run` |

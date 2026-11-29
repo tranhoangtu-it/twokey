@@ -1,0 +1,31 @@
+provider: shopify
+docs: https://shopify.dev/docs/api/admin-rest
+rules:
+  - id: shopify.product.delete
+    hosts: ["*.myshopify.com"]
+    methods: [DELETE]
+    path: /admin/api/{version}/products/{productId}.json
+    resource: "{productId}"
+    severity: high
+    message: Permanently deletes a Shopify catalog product.
+  - id: shopify.order.delete
+    hosts: ["*.myshopify.com"]
+    methods: [DELETE]
+    path: /admin/api/{version}/orders/{orderId}.json
+    resource: "{orderId}"
+    severity: critical
+    message: Permanently deletes a Shopify order record.
+  - id: shopify.customer.delete
+    hosts: ["*.myshopify.com"]
+    methods: [DELETE]
+    path: /admin/api/{version}/customers/{customerId}.json
+    resource: "{customerId}"
+    severity: critical
+    message: Permanently deletes a Shopify customer profile.
+  - id: shopify.webhook.delete
+    hosts: ["*.myshopify.com"]
+    methods: [DELETE]
+    path: /admin/api/{version}/webhooks/{webhookId}.json
+    resource: "{webhookId}"
+    severity: high
+    message: Deletes a Shopify Admin API webhook subscription.

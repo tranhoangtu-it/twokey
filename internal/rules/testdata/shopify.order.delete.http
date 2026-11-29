@@ -1,0 +1,8 @@
+# source: https://shopify.dev/docs/api/admin-rest/2024-10/resources/order#delete-orders-order-id
+# resource: 450789469
+DELETE https://acme-shop.myshopify.com/admin/api/2024-10/orders/450789469.json
+X-Shopify-Access-Token: shpat_test_placeholder
+###
+# safe: listing orders
+GET https://acme-shop.myshopify.com/admin/api/2024-10/orders.json
+X-Shopify-Access-Token: shpat_test_placeholder

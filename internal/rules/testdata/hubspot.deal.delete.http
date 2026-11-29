@@ -1,0 +1,8 @@
+# source: https://developers.hubspot.com/docs/api/crm/deals
+# resource: 39201
+DELETE https://api.hubapi.com/crm/v3/objects/deals/39201
+Authorization: Bearer TOKEN
+###
+# safe: listing deals
+GET https://api.hubapi.com/crm/v3/objects/deals
+Authorization: Bearer TOKEN

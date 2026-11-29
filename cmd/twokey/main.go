@@ -59,7 +59,7 @@ Usage:
   twokey allow list|check [--status S] [--exit-code] [--json] [FILE]  list trusted allow files or check one against its SHA-256 trust record
   twokey pg --upstream HOST:5432 [--upstream-tls]      guard a Postgres database (DROP, TRUNCATE, …)
   twokey mysql --upstream HOST:3306                    guard a MySQL database
-  twokey log [-n 20] [--denied] [--decision D] [--method M] [--provider P] [--rule R] [--resource PAT] [--since 24h] [--stats] [--json]  what was held and decided
+  twokey log [-n 20] [--denied] [--decision D] [--method M] [--provider P] [--rule R] [--resource PAT] [--host PAT] [--since 24h] [--stats] [--json] [--exit-code]  what was held and decided
   twokey env [--shell sh|bash|zsh|powershell|fish|cmd] [--json]  print the variables 'run' sets
   twokey doctor [--addr A]                             check curl/python/node/go are covered
   twokey replay <scenario> [--live]                    replay a real-world incident

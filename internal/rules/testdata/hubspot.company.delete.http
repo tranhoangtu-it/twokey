@@ -1,0 +1,8 @@
+# source: https://developers.hubspot.com/docs/api/crm/companies
+# resource: 55192
+DELETE https://api.hubapi.com/crm/v3/objects/companies/55192
+Authorization: Bearer TOKEN
+###
+# safe: fetching company record
+GET https://api.hubapi.com/crm/v3/objects/companies/55192
+Authorization: Bearer TOKEN

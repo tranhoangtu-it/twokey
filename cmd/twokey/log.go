@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -22,14 +23,18 @@ type logOptions struct {
 	provider string
 	rule     string
 	resource string
+	host     string
 	decision string
 	method   string
 	denied   bool
 	since    time.Duration
 	json     bool
 	stats    bool
+	exitCode bool
 	now      time.Time
 }
+
+var errMatchingLogEntries = errors.New("matching audit entries found")
 
 // maxAuditLine is the longest entry `twokey log` shows; longer ones (an
 // agent can send a huge URL) are counted as skipped, not printed.
@@ -52,12 +57,14 @@ func cmdLog(args []string) error {
 	fs.StringVar(&o.provider, "provider", "", "only this provider (github, railway, postgres, …)")
 	fs.StringVar(&o.rule, "rule", "", "only entries matching this rule ID or '*' glob (e.g. github.repo.*, *.delete)")
 	fs.StringVar(&o.resource, "resource", "", "only entries matching this resource or '*' glob (e.g. acme/*, *prod*)")
+	fs.StringVar(&o.host, "host", "", "only entries matching this request host or '*' glob (e.g. *.github.com)")
 	fs.StringVar(&o.decision, "decision", "", "only entries with this decision (approved|denied|observed|allowlist)")
 	fs.StringVar(&o.method, "method", "", "only entries with this HTTP method (e.g. DELETE, POST)")
 	fs.BoolVar(&o.denied, "denied", false, "only requests that were not approved")
 	fs.DurationVar(&o.since, "since", 0, "only entries newer than this (e.g. 24h)")
 	fs.BoolVar(&o.json, "json", false, "print raw JSON lines (or JSON object with --stats)")
 	fs.BoolVar(&o.stats, "stats", false, "summarize held/decision counts and providers instead of listing entries")
+	fs.BoolVar(&o.exitCode, "exit-code", false, "exit non-zero if any matching audit entries are found")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -135,6 +142,7 @@ type logPrinter struct {
 	o         logOptions
 	ring      []logLine
 	next      int
+	matched   int
 	printed   int
 	malformed int
 	err       error // first error re-encoding an entry
@@ -197,6 +205,7 @@ func (p *logPrinter) line(b []byte, tooLong bool) {
 	case json.Unmarshal([]byte(raw), &e) != nil:
 		p.malformed++
 	case keepEntry(e, p.o):
+		p.matched++
 		if p.o.stats {
 			p.recordStat(e)
 			return
@@ -275,7 +284,13 @@ func (p *logPrinter) print(l logLine) {
 
 func (p *logPrinter) finish() error {
 	if p.o.stats {
-		return p.finishStats()
+		if err := p.finishStats(); err != nil {
+			return err
+		}
+		if p.o.exitCode && p.matched > 0 {
+			return errMatchingLogEntries
+		}
+		return nil
 	}
 	for i := range p.ring {
 		p.print(p.ring[(p.next+i)%len(p.ring)])
@@ -288,7 +303,13 @@ func (p *logPrinter) finish() error {
 			fmt.Fprintf(p.w, "(skipped %d malformed line(s))\n", p.malformed)
 		}
 	}
-	return p.err
+	if p.err != nil {
+		return p.err
+	}
+	if p.o.exitCode && p.matched > 0 {
+		return errMatchingLogEntries
+	}
+	return nil
 }
 
 type logStatsReport struct {
@@ -390,7 +411,25 @@ func keepEntry(e audit.Entry, o logOptions) bool {
 	if o.resource != "" && !matchAny(func(i int) bool { return matchRuleFilter(o.resource, e.Matches[i].Resource) }) {
 		return false
 	}
+	if o.host != "" && !matchRuleFilter(o.host, entryHost(e.URL)) {
+		return false
+	}
 	return true
+}
+
+func entryHost(rawURL string) string {
+	trimmed := strings.TrimSpace(rawURL)
+	if trimmed == "" || strings.ContainsAny(trimmed, " \t") {
+		return ""
+	}
+	if !strings.Contains(trimmed, "://") {
+		trimmed = "https://" + trimmed
+	}
+	u, err := url.Parse(trimmed)
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(u.Hostname())
 }
 
 // matchRuleFilter checks whether ruleID matches pattern (case-insensitive, '*' matches zero or more chars).

@@ -1,0 +1,31 @@
+provider: hubspot
+docs: https://developers.hubspot.com/docs/api/crm/contacts
+rules:
+  - id: hubspot.contact.delete
+    hosts: [api.hubapi.com]
+    methods: [DELETE]
+    path: /crm/v3/objects/contacts/{contactId}
+    resource: "{contactId}"
+    severity: high
+    message: Archives or deletes a HubSpot CRM contact record.
+  - id: hubspot.deal.delete
+    hosts: [api.hubapi.com]
+    methods: [DELETE]
+    path: /crm/v3/objects/deals/{dealId}
+    resource: "{dealId}"
+    severity: high
+    message: Deletes a HubSpot CRM deal pipeline record.
+  - id: hubspot.company.delete
+    hosts: [api.hubapi.com]
+    methods: [DELETE]
+    path: /crm/v3/objects/companies/{companyId}
+    resource: "{companyId}"
+    severity: high
+    message: Deletes a HubSpot CRM company record.
+  - id: hubspot.webhook.delete
+    hosts: [api.hubapi.com]
+    methods: [DELETE]
+    path: /webhooks/v3/{appId}/subscriptions/{subscriptionId}
+    resource: "{subscriptionId}"
+    severity: critical
+    message: Deletes a HubSpot app webhook subscription.

@@ -1,0 +1,8 @@
+# source: https://developers.hubspot.com/docs/api/crm/contacts
+# resource: 10248
+DELETE https://api.hubapi.com/crm/v3/objects/contacts/10248
+Authorization: Bearer TOKEN
+###
+# safe: reading contact details
+GET https://api.hubapi.com/crm/v3/objects/contacts/10248
+Authorization: Bearer TOKEN
