@@ -1,0 +1,8 @@
+# source: https://developer.box.com/reference/delete-users-id/
+# resource: 444567890123
+DELETE https://api.box.com/2.0/users/444567890123
+Authorization: Bearer TOKEN
+###
+# safe: getting user info
+GET https://api.box.com/2.0/users/444567890123
+Authorization: Bearer TOKEN

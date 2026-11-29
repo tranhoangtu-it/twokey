@@ -1,0 +1,31 @@
+provider: clickup
+docs: https://clickup.com/api
+rules:
+  - id: clickup.task.delete
+    hosts: [api.clickup.com]
+    methods: [DELETE]
+    path: /api/v2/task/{task_id}
+    resource: "{task_id}"
+    severity: high
+    message: Permanently deletes a ClickUp task.
+  - id: clickup.list.delete
+    hosts: [api.clickup.com]
+    methods: [DELETE]
+    path: /api/v2/list/{list_id}
+    resource: "{list_id}"
+    severity: high
+    message: Permanently deletes a ClickUp list and its tasks.
+  - id: clickup.folder.delete
+    hosts: [api.clickup.com]
+    methods: [DELETE]
+    path: /api/v2/folder/{folder_id}
+    resource: "{folder_id}"
+    severity: critical
+    message: Permanently deletes a ClickUp folder and all nested lists and tasks.
+  - id: clickup.webhook.delete
+    hosts: [api.clickup.com]
+    methods: [DELETE]
+    path: /api/v2/webhook/{webhook_id}
+    resource: "{webhook_id}"
+    severity: high
+    message: Deletes a ClickUp workspace webhook subscription.

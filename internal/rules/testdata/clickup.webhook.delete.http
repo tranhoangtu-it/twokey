@@ -1,0 +1,8 @@
+# source: https://clickup.com/api/clickupreference/operation/DeleteWebhook/
+# resource: wh_550e8400
+DELETE https://api.clickup.com/api/v2/webhook/wh_550e8400
+Authorization: pk_demo_token
+###
+# safe: listing team webhooks
+GET https://api.clickup.com/api/v2/team/123456/webhook
+Authorization: pk_demo_token

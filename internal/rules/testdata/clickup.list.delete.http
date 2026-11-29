@@ -1,0 +1,8 @@
+# source: https://clickup.com/api/clickupreference/operation/DeleteList/
+# resource: 9012048112
+DELETE https://api.clickup.com/api/v2/list/9012048112
+Authorization: pk_demo_token
+###
+# safe: retrieving a list
+GET https://api.clickup.com/api/v2/list/9012048112
+Authorization: pk_demo_token

@@ -1,0 +1,31 @@
+provider: box
+docs: https://developer.box.com/reference/
+rules:
+  - id: box.file.delete
+    hosts: [api.box.com]
+    methods: [DELETE]
+    path: /2.0/files/{file_id}
+    resource: "{file_id}"
+    severity: high
+    message: Deletes or moves a Box file to trash.
+  - id: box.folder.delete
+    hosts: [api.box.com]
+    methods: [DELETE]
+    path: /2.0/folders/{folder_id}
+    resource: "{folder_id}"
+    severity: critical
+    message: Deletes a Box folder and optionally its entire contents.
+  - id: box.webhook.delete
+    hosts: [api.box.com]
+    methods: [DELETE]
+    path: /2.0/webhooks/{webhook_id}
+    resource: "{webhook_id}"
+    severity: high
+    message: Permanently deletes a Box webhook subscription.
+  - id: box.user.delete
+    hosts: [api.box.com]
+    methods: [DELETE]
+    path: /2.0/users/{user_id}
+    resource: "{user_id}"
+    severity: critical
+    message: Permanently deletes a Box enterprise user account.

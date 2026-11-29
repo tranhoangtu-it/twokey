@@ -62,7 +62,7 @@ Usage:
   twokey log [-n 20] [--denied] [--decision D] [--method M] [--provider P] [--rule R] [--resource PAT] [--host PAT] [--since 24h] [--stats] [--json] [--exit-code]  what was held and decided
   twokey env [--shell sh|bash|zsh|powershell|fish|cmd] [--json]  print the variables 'run' sets
   twokey doctor [--addr A]                             check curl/python/node/go are covered
-  twokey replay <scenario> [--live]                    replay a real-world incident
+  twokey replay [<scenario>] [--live] [--json]       replay a real-world incident (or list scenarios)
   twokey explain --method M --url U [-H k:v] [--data D] [--json] would this request be held?
   twokey explain --http FILE.http [--all] [--only-hold] [--json] evaluate requests in a .http file
   twokey rules [--rules DIR] [--provider P] [--severity S] [--host H] [--id PAT] [--method M] [-q TEXT] [--limit N] [--providers] [--stats] [--json] list destructive-operation rules
@@ -920,10 +920,85 @@ var scenarios = map[string]scenario{
 	},
 }
 
+type replayScenarioJSON struct {
+	Name   string `json:"name"`
+	Story  string `json:"story"`
+	Method string `json:"method"`
+	URL    string `json:"url"`
+}
+
+type replayVerdictJSON struct {
+	Scenario string            `json:"scenario"`
+	Story    string            `json:"story"`
+	Verdict  explainJSONResult `json:"verdict"`
+}
+
+func writeReplay(w io.Writer, engine *rules.Engine, name string, asJSON bool) error {
+	names := make([]string, 0, len(scenarios))
+	for n := range scenarios {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	if name == "" {
+		if asJSON {
+			list := make([]replayScenarioJSON, 0, len(names))
+			for _, n := range names {
+				sc := scenarios[n]
+				list = append(list, replayScenarioJSON{
+					Name:   n,
+					Story:  sc.story,
+					Method: sc.method,
+					URL:    sc.url,
+				})
+			}
+			enc := json.NewEncoder(w)
+			enc.SetIndent("", "  ")
+			return enc.Encode(list)
+		}
+		fmt.Fprintln(w, "usage: twokey replay <scenario> [--live] [--json]\n\nscenarios:")
+		for _, n := range names {
+			fmt.Fprintf(w, "  %-20s %s\n", n, strings.SplitN(scenarios[n].story, "\n", 2)[0])
+		}
+		return nil
+	}
+	sc, ok := scenarios[name]
+	if !ok {
+		return fmt.Errorf("unknown scenario %q; available: %s", name, strings.Join(names, ", "))
+	}
+	if engine == nil {
+		var err error
+		engine, err = loadEngine("")
+		if err != nil {
+			return err
+		}
+	}
+	if asJSON {
+		res, _, err := evaluateExplain(engine, sc.method, sc.url, sc.header, []byte(sc.body), nil)
+		if err != nil {
+			return err
+		}
+		enc := json.NewEncoder(w)
+		enc.SetIndent("", "  ")
+		return enc.Encode(replayVerdictJSON{
+			Scenario: name,
+			Story:    sc.story,
+			Verdict:  res,
+		})
+	}
+	fmt.Fprintf(w, "── replay: %s ──\n%s\n\n", name, sc.story)
+	err := explain(w, engine, sc.method, sc.url, sc.header, []byte(sc.body))
+	if errors.Is(err, errHeld) {
+		fmt.Fprintln(w, "\nWith `twokey up` running, add --live to watch it get held and decide yourself.")
+		return nil
+	}
+	return err
+}
+
 func cmdReplay(args []string) error {
 	fs := flag.NewFlagSet("replay", flag.ContinueOnError)
 	live := fs.Bool("live", false, "send the request through the running proxy (no credentials are sent)")
 	addr := fs.String("addr", defaultAddr, "proxy address for --live")
+	asJSON := fs.Bool("json", false, "output scenario list or offline verdict as JSON")
 	name := ""
 	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
 		name, args = args[0], args[1:]
@@ -934,35 +1009,25 @@ func cmdReplay(args []string) error {
 	if name == "" && fs.NArg() > 0 {
 		name = fs.Arg(0)
 	}
+	if *live && *asJSON {
+		return errors.New("--json cannot be paired with --live")
+	}
+	if !*live {
+		return writeReplay(os.Stdout, nil, name, *asJSON)
+	}
 	names := make([]string, 0, len(scenarios))
 	for n := range scenarios {
 		names = append(names, n)
 	}
 	sort.Strings(names)
 	if name == "" {
-		fmt.Println("usage: twokey replay <scenario> [--live]\n\nscenarios:")
-		for _, n := range names {
-			fmt.Printf("  %-20s %s\n", n, strings.SplitN(scenarios[n].story, "\n", 2)[0])
-		}
-		return nil
+		return writeReplay(os.Stdout, nil, "", false)
 	}
 	sc, ok := scenarios[name]
 	if !ok {
 		return fmt.Errorf("unknown scenario %q; available: %s", name, strings.Join(names, ", "))
 	}
 	fmt.Printf("── replay: %s ──\n%s\n\n", name, sc.story)
-	if !*live {
-		engine, err := loadEngine("")
-		if err != nil {
-			return err
-		}
-		err = explain(os.Stdout, engine, sc.method, sc.url, sc.header, []byte(sc.body))
-		if errors.Is(err, errHeld) {
-			fmt.Println("\nWith `twokey up` running, add --live to watch it get held and decide yourself.")
-			return nil
-		}
-		return err
-	}
 	return replayLive(*addr, sc)
 }
 

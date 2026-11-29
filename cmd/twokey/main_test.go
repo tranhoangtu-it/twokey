@@ -458,10 +458,10 @@ func TestRulesStatsHumanAndJSON(t *testing.T) {
 	if err := json.Unmarshal(jsonBuf.Bytes(), &report); err != nil {
 		t.Fatalf("invalid stats json: %v\n%s", err, jsonBuf.String())
 	}
-	if report.TotalRules != 325 || report.TotalProviders != 81 {
-		t.Fatalf("expected 325 rules across 81 providers, got %d across %d", report.TotalRules, report.TotalProviders)
+	if report.TotalRules != 333 || report.TotalProviders != 83 {
+		t.Fatalf("expected 333 rules across 83 providers, got %d across %d", report.TotalRules, report.TotalProviders)
 	}
-	if report.ByProvider["airtable"] != 4 || report.ByProvider["asana"] != 4 || report.ByProvider["shopify"] != 4 || report.ByProvider["hubspot"] != 4 || report.ByProvider["xai"] != 4 || report.ByProvider["langsmith"] != 4 || report.ByProvider["perplexity"] != 4 || report.ByProvider["deepgram"] != 4 || report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
+	if report.ByProvider["clickup"] != 4 || report.ByProvider["box"] != 4 || report.ByProvider["airtable"] != 4 || report.ByProvider["asana"] != 4 || report.ByProvider["shopify"] != 4 || report.ByProvider["hubspot"] != 4 || report.ByProvider["xai"] != 4 || report.ByProvider["langsmith"] != 4 || report.ByProvider["perplexity"] != 4 || report.ByProvider["deepgram"] != 4 || report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
 		t.Fatalf("missing new packs in stats: %+v", report.ByProvider)
 	}
 
@@ -835,5 +835,40 @@ func TestRulesLimitFlag(t *testing.T) {
 	}
 	if len(got) != 2 {
 		t.Fatalf("expected 2 rules with --limit 2, got %d", len(got))
+	}
+}
+
+func TestReplayJSONListAndScenario(t *testing.T) {
+	engine, err := loadEngine("")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var listBuf bytes.Buffer
+	if err := writeReplay(&listBuf, engine, "", true); err != nil {
+		t.Fatal(err)
+	}
+	var listed []replayScenarioJSON
+	if err := json.Unmarshal(listBuf.Bytes(), &listed); err != nil {
+		t.Fatalf("invalid replay list json: %v\n%s", err, listBuf.String())
+	}
+	if len(listed) != len(scenarios) || listed[0].Name == "" {
+		t.Fatalf("unexpected scenario list: %+v", listed)
+	}
+
+	var scenarioBuf bytes.Buffer
+	if err := writeReplay(&scenarioBuf, engine, "pocketos", true); err != nil {
+		t.Fatal(err)
+	}
+	var res replayVerdictJSON
+	if err := json.Unmarshal(scenarioBuf.Bytes(), &res); err != nil {
+		t.Fatalf("invalid replay verdict json: %v\n%s", err, scenarioBuf.String())
+	}
+	if res.Scenario != "pocketos" || !res.Verdict.Hold || len(res.Verdict.Matches) == 0 {
+		t.Fatalf("expected pocketos to hold with match details, got %+v", res)
+	}
+
+	if err := cmdReplay([]string{"pocketos", "--live", "--json"}); err == nil {
+		t.Fatal("expected error combining --live and --json")
 	}
 }

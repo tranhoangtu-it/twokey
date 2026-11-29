@@ -1,0 +1,8 @@
+# source: https://developer.box.com/reference/delete-folders-id/
+# resource: 224567890123
+DELETE https://api.box.com/2.0/folders/224567890123?recursive=true
+Authorization: Bearer TOKEN
+###
+# safe: getting folder info
+GET https://api.box.com/2.0/folders/224567890123
+Authorization: Bearer TOKEN

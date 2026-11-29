@@ -1,0 +1,8 @@
+# source: https://clickup.com/api/clickupreference/operation/DeleteTask/
+# resource: 9hz9v4m
+DELETE https://api.clickup.com/api/v2/task/9hz9v4m
+Authorization: pk_demo_token
+###
+# safe: retrieving a task
+GET https://api.clickup.com/api/v2/task/9hz9v4m
+Authorization: pk_demo_token

@@ -44,6 +44,7 @@ traffic — is tunneled untouched.
 
 ```sh
 twokey replay pocketos
+twokey replay pocketos --json
 twokey explain --method DELETE --url https://api.github.com/repos/acme/prod-api   # exit 2 = held
 twokey explain --http request.http --allow .twokey-allow.yaml --json
 ```
@@ -120,7 +121,7 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
 
 ## What's covered
 
-`twokey rules` lists all 325 rules across 81 providers (supports `--provider`, `--severity`, `--host`, `--id`, `--method`, `-q`/`--query`, `--limit`, `--providers`, `--stats`, and `--json`):
+`twokey rules` lists all 333 rules across 83 providers (supports `--provider`, `--severity`, `--host`, `--id`, `--method`, `-q`/`--query`, `--limit`, `--providers`, `--stats`, and `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,
@@ -160,7 +161,8 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
   Deepgram (projects, API keys, members, custom models), xAI (API keys, files, collections,
   documents), LangSmith (datasets, projects, Hub prompts, annotation queues), Shopify (products,
   orders, customers, webhooks), HubSpot (contacts, deals, companies, webhook subscriptions),
-  Airtable (records, comments, webhooks, enterprise users), Asana (tasks, projects, portfolios, webhooks)
+  Airtable (records, comments, webhooks, enterprise users), Asana (tasks, projects, portfolios, webhooks),
+  ClickUp (tasks, lists, folders, webhooks), Box (files, folders, webhooks, enterprise users)
 
 Rules are small YAML files:
 

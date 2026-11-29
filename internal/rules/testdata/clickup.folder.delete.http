@@ -1,0 +1,8 @@
+# source: https://clickup.com/api/clickupreference/operation/DeleteFolder/
+# resource: 9012031944
+DELETE https://api.clickup.com/api/v2/folder/9012031944
+Authorization: pk_demo_token
+###
+# safe: retrieving a folder
+GET https://api.clickup.com/api/v2/folder/9012031944
+Authorization: pk_demo_token
