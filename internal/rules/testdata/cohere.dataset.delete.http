@@ -1,0 +1,9 @@
+# source: https://docs.cohere.com/reference/delete-dataset
+# resource: ds-rag-corpus
+DELETE https://api.cohere.com/v1/datasets/ds-rag-corpus
+Authorization: Bearer TOKEN
+
+###
+# safe: inspecting a Cohere dataset
+GET https://api.cohere.com/v1/datasets/ds-rag-corpus
+Authorization: Bearer TOKEN

@@ -1,0 +1,31 @@
+provider: cohere
+docs: https://docs.cohere.com/reference/about
+rules:
+  - id: cohere.finetuned_model.delete
+    hosts: [api.cohere.com]
+    methods: [DELETE]
+    path: /v1/finetuning/finetuned-models/{finetuned_model_id}
+    resource: "{finetuned_model_id}"
+    severity: critical
+    message: Permanently deletes a fine-tuned Cohere model.
+  - id: cohere.dataset.delete
+    hosts: [api.cohere.com]
+    methods: [DELETE]
+    path: /v1/datasets/{id}
+    resource: "{id}"
+    severity: high
+    message: Permanently deletes an uploaded Cohere training or evaluation dataset.
+  - id: cohere.connector.delete
+    hosts: [api.cohere.com]
+    methods: [DELETE]
+    path: /v1/connectors/{id}
+    resource: "{id}"
+    severity: high
+    message: Removes a Cohere RAG data connector configuration.
+  - id: cohere.embed_job.cancel
+    hosts: [api.cohere.com]
+    methods: [POST]
+    path: /v1/embed-jobs/{id}/cancel
+    resource: "{id}"
+    severity: high
+    message: Cancels an active Cohere bulk embedding job.

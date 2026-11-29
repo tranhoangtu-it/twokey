@@ -1,0 +1,9 @@
+# source: https://modal.com/docs/reference
+# resource: vol-checkpoints
+DELETE https://api.modal.com/v1/volumes/vol-checkpoints
+Authorization: Bearer TOKEN
+
+###
+# safe: inspecting a Modal persistent volume
+GET https://api.modal.com/v1/volumes/vol-checkpoints
+Authorization: Bearer TOKEN

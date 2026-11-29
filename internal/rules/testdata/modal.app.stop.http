@@ -1,0 +1,9 @@
+# source: https://modal.com/docs/reference
+# resource: ap-prod-worker
+POST https://api.modal.com/v1/apps/ap-prod-worker/stop
+Authorization: Bearer TOKEN
+
+###
+# safe: fetching Modal app status
+GET https://api.modal.com/v1/apps/ap-prod-worker
+Authorization: Bearer TOKEN

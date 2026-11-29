@@ -1,0 +1,9 @@
+# source: https://docs.cohere.com/reference/cancel-embed-job
+# resource: emb-job-77
+POST https://api.cohere.com/v1/embed-jobs/emb-job-77/cancel
+Authorization: Bearer TOKEN
+
+###
+# safe: inspecting a Cohere embed job
+GET https://api.cohere.com/v1/embed-jobs/emb-job-77
+Authorization: Bearer TOKEN

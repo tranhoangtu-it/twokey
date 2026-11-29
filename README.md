@@ -116,11 +116,11 @@ If the resource name itself ends in `--for <duration>`, typing it exactly approv
 
 Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB to
 `audit.jsonl.1` … `.3`; very long URLs or SQL are truncated in the log); read it with `twokey log`
-(`--denied`, `--decision approved|denied|observed|allowlist`, `--method DELETE`, `--provider railway`, `--rule '*.delete'`, `--since 24h`, `--stats`, `--json`), which also reads the rotated files.
+(`--denied`, `--decision approved|denied|observed|allowlist`, `--method DELETE`, `--provider railway`, `--rule '*.delete'`, `--resource 'acme/*'`, `--since 24h`, `--stats`, `--json`), which also reads the rotated files.
 
 ## What's covered
 
-`twokey rules` lists all 285 rules across 71 providers (supports `--provider`, `--severity`, `--host`, `--id`, `--method`, `-q`/`--query`, `--stats`, and `--json`):
+`twokey rules` lists all 293 rules across 73 providers (supports `--provider`, `--severity`, `--host`, `--id`, `--method`, `-q`/`--query`, `--stats`, and `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,
@@ -155,7 +155,8 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
   (voices, Conversational AI agents, knowledge base docs, pronunciation dictionaries), Fireworks AI
   (models, deployments, fine-tuning jobs, datasets), Groq (files, batch cancellations, fine-tunings,
   webhooks), Together AI (endpoints, fine-tunes, files, cancellations), Mistral AI (models, agents,
-  files, fine-tuning jobs)
+  files, fine-tuning jobs), Modal (apps, volumes, secrets, environments), Cohere (fine-tuned models,
+  datasets, connectors, embed jobs)
 
 Rules are small YAML files:
 

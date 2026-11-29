@@ -1,0 +1,9 @@
+# source: https://docs.cohere.com/reference/delete-connector
+# resource: conn-drive-99
+DELETE https://api.cohere.com/v1/connectors/conn-drive-99
+Authorization: Bearer TOKEN
+
+###
+# safe: reading a Cohere connector
+GET https://api.cohere.com/v1/connectors/conn-drive-99
+Authorization: Bearer TOKEN

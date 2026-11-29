@@ -198,3 +198,27 @@ func TestLogMethodFilterAndEmptyJSON(t *testing.T) {
 		t.Fatalf("empty log --json must emit no prose, got %q", buf.String())
 	}
 }
+
+func TestLogResourceGlobFilter(t *testing.T) {
+	acmeOut := runLog(t, logOptions{n: 20, resource: "acme/*"})
+	if !strings.Contains(acmeOut, "acme/old") || !strings.Contains(acmeOut, "acme/x") {
+		t.Fatalf("expected acme/* entries in:\n%s", acmeOut)
+	}
+	if strings.Contains(acmeOut, "pg-data-prod") || strings.Contains(acmeOut, "users") {
+		t.Fatalf("non-acme resource leaked into acme/* filter:\n%s", acmeOut)
+	}
+
+	ordersOut := runLog(t, logOptions{n: 20, resource: "orders"})
+	if !strings.Contains(ordersOut, "users (+1 more)") || strings.Contains(ordersOut, "acme/old") {
+		t.Fatalf("expected multi-match entry with resource 'orders' in:\n%s", ordersOut)
+	}
+
+	prodStats := runLog(t, logOptions{stats: true, json: true, resource: "*prod*"})
+	var doc logStatsReport
+	if err := json.Unmarshal([]byte(strings.TrimSpace(prodStats)), &doc); err != nil {
+		t.Fatalf("resource stats JSON parse failed: %v\n%s", err, prodStats)
+	}
+	if doc.Total != 1 || doc.Providers["railway"] != 1 {
+		t.Fatalf("unexpected *prod* stats: %+v", doc)
+	}
+}

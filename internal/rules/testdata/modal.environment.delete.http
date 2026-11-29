@@ -1,0 +1,9 @@
+# source: https://modal.com/docs/reference
+# resource: prod-us-east
+DELETE https://api.modal.com/v1/environments/prod-us-east
+Authorization: Bearer TOKEN
+
+###
+# safe: inspecting a Modal environment
+GET https://api.modal.com/v1/environments/prod-us-east
+Authorization: Bearer TOKEN

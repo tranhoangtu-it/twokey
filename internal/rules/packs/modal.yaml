@@ -1,0 +1,31 @@
+provider: modal
+docs: https://modal.com/docs/reference
+rules:
+  - id: modal.app.stop
+    hosts: [api.modal.com]
+    methods: [POST, DELETE]
+    path: /v1/apps/{app_id}/stop
+    resource: "{app_id}"
+    severity: critical
+    message: Stops a running Modal production app and terminates active serverless containers.
+  - id: modal.volume.delete
+    hosts: [api.modal.com]
+    methods: [DELETE]
+    path: /v1/volumes/{volume_id}
+    resource: "{volume_id}"
+    severity: critical
+    message: Permanently deletes a persistent Modal distributed volume and all stored files.
+  - id: modal.secret.delete
+    hosts: [api.modal.com]
+    methods: [DELETE]
+    path: /v1/secrets/{secret_id}
+    resource: "{secret_id}"
+    severity: high
+    message: Deletes a stored secret bundle from Modal Labs.
+  - id: modal.environment.delete
+    hosts: [api.modal.com]
+    methods: [DELETE]
+    path: /v1/environments/{env_name}
+    resource: "{env_name}"
+    severity: critical
+    message: Deletes an entire Modal environment and detaches scoped resources.

@@ -21,6 +21,7 @@ type logOptions struct {
 	n        int
 	provider string
 	rule     string
+	resource string
 	decision string
 	method   string
 	denied   bool
@@ -50,6 +51,7 @@ func cmdLog(args []string) error {
 	fs.IntVar(&o.n, "n", 20, "show the last N entries")
 	fs.StringVar(&o.provider, "provider", "", "only this provider (github, railway, postgres, …)")
 	fs.StringVar(&o.rule, "rule", "", "only entries matching this rule ID or '*' glob (e.g. github.repo.*, *.delete)")
+	fs.StringVar(&o.resource, "resource", "", "only entries matching this resource or '*' glob (e.g. acme/*, *prod*)")
 	fs.StringVar(&o.decision, "decision", "", "only entries with this decision (approved|denied|observed|allowlist)")
 	fs.StringVar(&o.method, "method", "", "only entries with this HTTP method (e.g. DELETE, POST)")
 	fs.BoolVar(&o.denied, "denied", false, "only requests that were not approved")
@@ -371,29 +373,22 @@ func keepEntry(e audit.Entry, o logOptions) bool {
 	if o.since > 0 && e.Time.Before(o.now.Add(-o.since)) {
 		return false
 	}
-	if o.provider != "" {
-		matched := false
-		for _, m := range e.Matches {
-			if strings.EqualFold(m.Provider, o.provider) {
-				matched = true
-				break
+	matchAny := func(pred func(i int) bool) bool {
+		for i := range e.Matches {
+			if pred(i) {
+				return true
 			}
 		}
-		if !matched {
-			return false
-		}
+		return false
 	}
-	if o.rule != "" {
-		matched := false
-		for _, m := range e.Matches {
-			if matchRuleFilter(o.rule, m.RuleID) {
-				matched = true
-				break
-			}
-		}
-		if !matched {
-			return false
-		}
+	if o.provider != "" && !matchAny(func(i int) bool { return strings.EqualFold(e.Matches[i].Provider, o.provider) }) {
+		return false
+	}
+	if o.rule != "" && !matchAny(func(i int) bool { return matchRuleFilter(o.rule, e.Matches[i].RuleID) }) {
+		return false
+	}
+	if o.resource != "" && !matchAny(func(i int) bool { return matchRuleFilter(o.resource, e.Matches[i].Resource) }) {
+		return false
 	}
 	return true
 }
