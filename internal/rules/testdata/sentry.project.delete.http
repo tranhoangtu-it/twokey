@@ -1,0 +1,9 @@
+# source: https://docs.sentry.io/api/projects/delete-a-project/
+# resource: acme/backend
+DELETE https://sentry.io/api/0/projects/acme/backend/
+Authorization: Bearer sntrys_test
+
+###
+# safe: fetching project details
+GET https://sentry.io/api/0/projects/acme/backend/
+Authorization: Bearer sntrys_test

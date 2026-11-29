@@ -1,0 +1,31 @@
+provider: twilio
+docs: https://www.twilio.com/docs/usage/api
+rules:
+  - id: twilio.phone-number.release
+    hosts: [api.twilio.com]
+    methods: [DELETE]
+    path: /2010-04-01/Accounts/{account_sid}/IncomingPhoneNumbers/{sid}.json
+    resource: "{sid}"
+    severity: critical
+    message: Releases a provisioned Twilio incoming phone number permanently.
+  - id: twilio.api-key.delete
+    hosts: [api.twilio.com]
+    methods: [DELETE]
+    path: /2010-04-01/Accounts/{account_sid}/Keys/{sid}.json
+    resource: "{sid}"
+    severity: critical
+    message: Permanently revokes and deletes a Twilio API key.
+  - id: twilio.message.delete
+    hosts: [api.twilio.com]
+    methods: [DELETE]
+    path: /2010-04-01/Accounts/{account_sid}/Messages/{sid}.json
+    resource: "{sid}"
+    severity: high
+    message: Permanently deletes a Twilio SMS/MMS message record.
+  - id: twilio.recording.delete
+    hosts: [api.twilio.com]
+    methods: [DELETE]
+    path: /2010-04-01/Accounts/{account_sid}/Recordings/{sid}.json
+    resource: "{sid}"
+    severity: high
+    message: Permanently deletes a Twilio voice recording.

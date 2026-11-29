@@ -1,0 +1,9 @@
+# source: https://docs.sentry.io/api/crons/delete-a-monitor/
+# resource: nightly-backup
+DELETE https://sentry.io/api/0/organizations/acme/monitors/nightly-backup/
+Authorization: Bearer sntrys_test
+
+###
+# safe: getting monitor details
+GET https://sentry.io/api/0/organizations/acme/monitors/nightly-backup/
+Authorization: Bearer sntrys_test

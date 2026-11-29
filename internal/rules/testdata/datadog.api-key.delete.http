@@ -1,0 +1,11 @@
+# source: https://docs.datadoghq.com/api/latest/key-management/#delete-an-api-key
+# resource: key_01abc
+DELETE https://api.datadoghq.com/api/v2/api_keys/key_01abc
+DD-API-KEY: test-key
+DD-APPLICATION-KEY: test-app-key
+
+###
+# safe: fetching API key metadata
+GET https://api.datadoghq.com/api/v2/api_keys/key_01abc
+DD-API-KEY: test-key
+DD-APPLICATION-KEY: test-app-key

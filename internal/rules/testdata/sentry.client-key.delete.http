@@ -1,0 +1,9 @@
+# source: https://docs.sentry.io/api/projects/delete-a-client-key/
+# resource: key_abc123
+DELETE https://de.sentry.io/api/0/projects/acme/backend/keys/key_abc123/
+Authorization: Bearer sntrys_test
+
+###
+# safe: listing project keys
+GET https://de.sentry.io/api/0/projects/acme/backend/keys/
+Authorization: Bearer sntrys_test

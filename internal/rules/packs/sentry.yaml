@@ -1,0 +1,31 @@
+provider: sentry
+docs: https://docs.sentry.io/api/
+rules:
+  - id: sentry.project.delete
+    hosts: [sentry.io, us.sentry.io, de.sentry.io]
+    methods: [DELETE]
+    path: /api/0/projects/{org}/{project}/
+    resource: "{org}/{project}"
+    severity: critical
+    message: Schedules permanent deletion of a Sentry project and all its events.
+  - id: sentry.team.delete
+    hosts: [sentry.io, us.sentry.io, de.sentry.io]
+    methods: [DELETE]
+    path: /api/0/organizations/{org}/teams/{team}/
+    resource: "{org}/{team}"
+    severity: high
+    message: Deletes a Sentry team from the organization.
+  - id: sentry.client-key.delete
+    hosts: [sentry.io, us.sentry.io, de.sentry.io]
+    methods: [DELETE]
+    path: /api/0/projects/{org}/{project}/keys/{key_id}/
+    resource: "{key_id}"
+    severity: high
+    message: Deletes a Sentry DSN client key (breaks error ingestion).
+  - id: sentry.monitor.delete
+    hosts: [sentry.io, us.sentry.io, de.sentry.io]
+    methods: [DELETE]
+    path: /api/0/organizations/{org}/monitors/{monitor_slug}/
+    resource: "{monitor_slug}"
+    severity: high
+    message: Permanently deletes a Sentry Cron monitor and its check-in history.

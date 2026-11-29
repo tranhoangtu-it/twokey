@@ -21,23 +21,37 @@ func (t *pathTemplate) match(p string) (map[string]string, bool) {
 	parts := splitPath(p)
 	vars := map[string]string{}
 	for i, seg := range t.segments {
-		name, isVar := strings.CutPrefix(seg, "{")
+		rest, isVar := strings.CutPrefix(seg, "{")
 		if isVar {
-			name = strings.TrimSuffix(name, "}")
-			if greedy, ok := strings.CutSuffix(name, "..."); ok && i == len(t.segments)-1 {
-				if i >= len(parts) {
+			closeIdx := strings.IndexByte(rest, '}')
+			if closeIdx <= 0 {
+				return nil, false
+			}
+			varName := rest[:closeIdx]
+			suffix := rest[closeIdx+1:]
+			if suffix == "" {
+				if greedy, ok := strings.CutSuffix(varName, "..."); ok && i == len(t.segments)-1 {
+					if i >= len(parts) {
+						return nil, false
+					}
+					vars[greedy] = strings.Join(parts[i:], "/")
+					return vars, true
+				}
+			}
+			if i >= len(parts) {
+				return nil, false
+			}
+			if suffix == "" {
+				vars[varName] = parts[i]
+			} else {
+				if len(parts[i]) <= len(suffix) || !strings.EqualFold(parts[i][len(parts[i])-len(suffix):], suffix) {
 					return nil, false
 				}
-				vars[greedy] = strings.Join(parts[i:], "/")
-				return vars, true
+				vars[varName] = parts[i][:len(parts[i])-len(suffix)]
 			}
+			continue
 		}
-		if i >= len(parts) {
-			return nil, false
-		}
-		if isVar {
-			vars[name] = parts[i]
-		} else if !strings.EqualFold(seg, parts[i]) {
+		if i >= len(parts) || !strings.EqualFold(seg, parts[i]) {
 			return nil, false
 		}
 	}

@@ -1,0 +1,9 @@
+# source: https://www.twilio.com/docs/phone-numbers/api/incomingphonenumber-resource#delete-an-incomingphonenumber-resource
+# resource: PN1234567890abcdef
+DELETE https://api.twilio.com/2010-04-01/Accounts/AC123456/IncomingPhoneNumbers/PN1234567890abcdef.json
+Authorization: Basic dGVzdDp0ZXN0
+
+###
+# safe: fetching phone number resource
+GET https://api.twilio.com/2010-04-01/Accounts/AC123456/IncomingPhoneNumbers/PN1234567890abcdef.json
+Authorization: Basic dGVzdDp0ZXN0

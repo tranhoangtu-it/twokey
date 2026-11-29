@@ -1,0 +1,11 @@
+# source: https://docs.datadoghq.com/api/latest/monitors/#delete-a-monitor
+# resource: 123456
+DELETE https://api.datadoghq.com/api/v1/monitor/123456
+DD-API-KEY: test-key
+DD-APPLICATION-KEY: test-app-key
+
+###
+# safe: reading a monitor
+GET https://api.datadoghq.com/api/v1/monitor/123456
+DD-API-KEY: test-key
+DD-APPLICATION-KEY: test-app-key

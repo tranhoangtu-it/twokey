@@ -292,3 +292,20 @@ func TestExpandResource(t *testing.T) {
 		}
 	}
 }
+
+func TestPathTemplateSuffixMatch(t *testing.T) {
+	tpl := parsePathTemplate("/2010-04-01/Accounts/{account_sid}/Keys/{sid}.json")
+	vars, ok := tpl.match("/2010-04-01/Accounts/AC123/Keys/SK123.json")
+	if !ok {
+		t.Fatal("expected match for Keys/SK123.json")
+	}
+	if vars["account_sid"] != "AC123" || vars["sid"] != "SK123" {
+		t.Fatalf("unexpected captured vars: %#v", vars)
+	}
+	if _, ok := tpl.match("/2010-04-01/Accounts/AC123/Keys/SK123.xml"); ok {
+		t.Fatal("expected non-matching suffix .xml to fail")
+	}
+	if _, ok := tpl.match("/2010-04-01/Accounts/AC123/Keys/.json"); ok {
+		t.Fatal("expected empty var before .json to fail")
+	}
+}

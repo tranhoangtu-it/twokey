@@ -119,7 +119,7 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
 
 ## What's covered
 
-`twokey rules` lists all 137 rules across 34 providers (also supports `--json`):
+`twokey rules` lists all 149 rules across 37 providers (also supports `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,
@@ -128,9 +128,11 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
 - **App platforms:** Railway, Vercel, Fly.io, Render, Heroku, Netlify, Cloudflare (incl. Pages, R2, D1)
 - **Databases:** Supabase, Neon, PlanetScale, Turso, MongoDB Atlas, Upstash, Redis Cloud, Aiven,
   ClickHouse Cloud, Elastic Cloud, Databricks (Unity Catalog), Pinecone
-- **Code, AI & payments:** GitHub (REST + GraphQL), GitLab, Bitbucket, Terraform Cloud (incl. destroy
+- **Code, AI & SaaS APIs:** GitHub (REST + GraphQL), GitLab, Bitbucket, Terraform Cloud (incl. destroy
   runs), npm (unpublish), OpenAI (files, vector stores, assistants, fine-tuned models, projects),
-  Stripe (customers, subscriptions, webhooks, products), Docker Hub (repositories & tags)
+  Datadog (monitors, dashboards, SLOs, API keys), Stripe (customers, subscriptions, webhooks,
+  products), Docker Hub (repositories & tags), Sentry (projects, teams, client keys, cron monitors),
+  Twilio (phone numbers, API keys, messages, recordings)
 
 Rules are small YAML files:
 

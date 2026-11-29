@@ -1,0 +1,31 @@
+provider: datadog
+docs: https://docs.datadoghq.com/api/latest/
+rules:
+  - id: datadog.monitor.delete
+    hosts: [api.datadoghq.com, api.datadoghq.eu, us3.datadoghq.com, us5.datadoghq.com, ap1.datadoghq.com]
+    methods: [DELETE]
+    path: /api/v1/monitor/{monitor_id}
+    resource: "{monitor_id}"
+    severity: high
+    message: Permanently deletes a Datadog monitor.
+  - id: datadog.dashboard.delete
+    hosts: [api.datadoghq.com, api.datadoghq.eu, us3.datadoghq.com, us5.datadoghq.com, ap1.datadoghq.com]
+    methods: [DELETE]
+    path: /api/v1/dashboard/{dashboard_id}
+    resource: "{dashboard_id}"
+    severity: high
+    message: Permanently deletes a Datadog dashboard.
+  - id: datadog.slo.delete
+    hosts: [api.datadoghq.com, api.datadoghq.eu, us3.datadoghq.com, us5.datadoghq.com, ap1.datadoghq.com]
+    methods: [DELETE]
+    path: /api/v1/slo/{slo_id}
+    resource: "{slo_id}"
+    severity: high
+    message: Permanently deletes a Datadog Service Level Objective (SLO).
+  - id: datadog.api-key.delete
+    hosts: [api.datadoghq.com, api.datadoghq.eu, us3.datadoghq.com, us5.datadoghq.com, ap1.datadoghq.com]
+    methods: [DELETE]
+    path: /api/v2/api_keys/{api_key_id}
+    resource: "{api_key_id}"
+    severity: critical
+    message: Permanently revokes and deletes a Datadog API key.

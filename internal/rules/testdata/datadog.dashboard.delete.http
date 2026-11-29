@@ -1,0 +1,11 @@
+# source: https://docs.datadoghq.com/api/latest/dashboards/#delete-a-dashboard
+# resource: abc-def-123
+DELETE https://api.datadoghq.eu/api/v1/dashboard/abc-def-123
+DD-API-KEY: test-key
+DD-APPLICATION-KEY: test-app-key
+
+###
+# safe: fetching a dashboard
+GET https://api.datadoghq.eu/api/v1/dashboard/abc-def-123
+DD-API-KEY: test-key
+DD-APPLICATION-KEY: test-app-key

@@ -1,0 +1,9 @@
+# source: https://docs.sentry.io/api/teams/delete-a-team/
+# resource: acme/platform
+DELETE https://us.sentry.io/api/0/organizations/acme/teams/platform/
+Authorization: Bearer sntrys_test
+
+###
+# safe: reading team details
+GET https://us.sentry.io/api/0/organizations/acme/teams/platform/
+Authorization: Bearer sntrys_test

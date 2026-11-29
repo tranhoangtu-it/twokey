@@ -1,0 +1,9 @@
+# source: https://www.twilio.com/docs/voice/api/recording#delete-a-recording-resource
+# resource: RE1234567890abcdef
+DELETE https://api.twilio.com/2010-04-01/Accounts/AC123456/Recordings/RE1234567890abcdef.json
+Authorization: Basic dGVzdDp0ZXN0
+
+###
+# safe: fetching recording metadata
+GET https://api.twilio.com/2010-04-01/Accounts/AC123456/Recordings/RE1234567890abcdef.json
+Authorization: Basic dGVzdDp0ZXN0

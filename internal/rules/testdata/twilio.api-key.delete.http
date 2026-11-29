@@ -1,0 +1,9 @@
+# source: https://www.twilio.com/docs/iam/api/keys#delete-a-key-resource
+# resource: SK1234567890abcdef
+DELETE https://api.twilio.com/2010-04-01/Accounts/AC123456/Keys/SK1234567890abcdef.json
+Authorization: Basic dGVzdDp0ZXN0
+
+###
+# safe: reading API key metadata
+GET https://api.twilio.com/2010-04-01/Accounts/AC123456/Keys/SK1234567890abcdef.json
+Authorization: Basic dGVzdDp0ZXN0

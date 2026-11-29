@@ -1,0 +1,11 @@
+# source: https://docs.datadoghq.com/api/latest/service-level-objectives/#delete-an-slo
+# resource: slo_abc123
+DELETE https://us3.datadoghq.com/api/v1/slo/slo_abc123
+DD-API-KEY: test-key
+DD-APPLICATION-KEY: test-app-key
+
+###
+# safe: getting an SLO
+GET https://us3.datadoghq.com/api/v1/slo/slo_abc123
+DD-API-KEY: test-key
+DD-APPLICATION-KEY: test-app-key

@@ -1,0 +1,12 @@
+# source: https://www.twilio.com/docs/messaging/api/message-resource#delete-a-message-resource
+# resource: SM1234567890abcdef
+DELETE https://api.twilio.com/2010-04-01/Accounts/AC123456/Messages/SM1234567890abcdef.json
+Authorization: Basic dGVzdDp0ZXN0
+
+###
+# safe: sending an outbound SMS passes untouched
+POST https://api.twilio.com/2010-04-01/Accounts/AC123456/Messages.json
+Authorization: Basic dGVzdDp0ZXN0
+Content-Type: application/x-www-form-urlencoded
+
+To=%2B15551234567&From=%2B15557654321&Body=hi
