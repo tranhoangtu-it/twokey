@@ -1,0 +1,31 @@
+provider: elevenlabs
+docs: https://elevenlabs.io/docs/api-reference/introduction
+rules:
+  - id: elevenlabs.voice.delete
+    hosts: [api.elevenlabs.io]
+    methods: [DELETE]
+    path: /v1/voices/{voice_id}
+    resource: "{voice_id}"
+    severity: critical
+    message: Permanently deletes a custom cloned ElevenLabs voice.
+  - id: elevenlabs.agent.delete
+    hosts: [api.elevenlabs.io]
+    methods: [DELETE]
+    path: /v1/convai/agents/{agent_id}
+    resource: "{agent_id}"
+    severity: critical
+    message: Permanently deletes an ElevenLabs Conversational AI agent.
+  - id: elevenlabs.knowledge_base.document.delete
+    hosts: [api.elevenlabs.io]
+    methods: [DELETE]
+    path: /v1/convai/knowledge-base/{documentation_id}
+    resource: "{documentation_id}"
+    severity: high
+    message: Deletes a knowledge base document from ElevenLabs Conversational AI.
+  - id: elevenlabs.pronunciation_dictionary.delete
+    hosts: [api.elevenlabs.io]
+    methods: [DELETE]
+    path: /v1/pronunciation-dictionaries/{pronunciation_dictionary_id}
+    resource: "{pronunciation_dictionary_id}"
+    severity: high
+    message: Permanently removes a pronunciation dictionary from ElevenLabs.

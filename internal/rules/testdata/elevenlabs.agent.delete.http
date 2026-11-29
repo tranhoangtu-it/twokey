@@ -1,0 +1,8 @@
+# source: https://elevenlabs.io/docs/api-reference/agents/delete
+# resource: agent-prod-1
+DELETE https://api.elevenlabs.io/v1/convai/agents/agent-prod-1
+xi-api-key: TOKEN
+###
+# safe: reading agent configuration
+GET https://api.elevenlabs.io/v1/convai/agents/agent-prod-1
+xi-api-key: TOKEN

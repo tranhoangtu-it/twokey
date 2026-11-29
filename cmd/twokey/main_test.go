@@ -457,10 +457,10 @@ func TestRulesStatsHumanAndJSON(t *testing.T) {
 	if err := json.Unmarshal(jsonBuf.Bytes(), &report); err != nil {
 		t.Fatalf("invalid stats json: %v\n%s", err, jsonBuf.String())
 	}
-	if report.TotalRules != 261 || report.TotalProviders != 65 {
-		t.Fatalf("expected 261 rules across 65 providers, got %d across %d", report.TotalRules, report.TotalProviders)
+	if report.TotalRules != 269 || report.TotalProviders != 67 {
+		t.Fatalf("expected 269 rules across 67 providers, got %d across %d", report.TotalRules, report.TotalProviders)
 	}
-	if report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 {
+	if report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 {
 		t.Fatalf("missing new packs in stats: %+v", report.ByProvider)
 	}
 
@@ -630,5 +630,48 @@ func TestRulesQueryFilterHumanStatsAndJSON(t *testing.T) {
 		if !strings.Contains(statsBuf.String(), want) {
 			t.Fatalf("missing %q in stats output:\n%s", want, statsBuf.String())
 		}
+	}
+}
+
+func TestExplainHTTPAllOnlyHold(t *testing.T) {
+	if err := cmdExplain([]string{"--only-hold", "--url", "https://api.replicate.com/v1/models/a/b"}); err == nil {
+		t.Fatal("expected error when --only-hold is passed without --all")
+	}
+
+	httpDoc := strings.Join([]string{
+		"# held replicate delete",
+		"DELETE https://api.replicate.com/v1/models/acme/v1",
+		"###",
+		"# safe elevenlabs read",
+		"GET https://api.elevenlabs.io/v1/voices/v1",
+		"",
+	}, "\n")
+	items, err := rules.ParseHTTPRequests([]byte(httpDoc))
+	if err != nil {
+		t.Fatal(err)
+	}
+	engine, err := loadEngine("")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var onlyHeldJSON bytes.Buffer
+	if err := explainHTTPAllWithOptions(&onlyHeldJSON, engine, items, nil, true, true); !errors.Is(err, errHeld) {
+		t.Fatalf("expected errHeld, got %v", err)
+	}
+	var filtered []explainJSONResult
+	if err := json.Unmarshal(onlyHeldJSON.Bytes(), &filtered); err != nil {
+		t.Fatalf("invalid json: %v\n%s", err, onlyHeldJSON.String())
+	}
+	if len(filtered) != 1 || !filtered[0].Hold || !strings.Contains(filtered[0].URL, "api.replicate.com") {
+		t.Fatalf("expected only the 1 held request, got %+v", filtered)
+	}
+
+	var emptyHoldHuman bytes.Buffer
+	if err := explainHTTPAllWithOptions(&emptyHoldHuman, engine, items[1:], nil, false, true); err != nil {
+		t.Fatalf("expected safe batch with --only-hold to succeed, got %v", err)
+	}
+	if !strings.Contains(emptyHoldHuman.String(), "0 requests would be held") {
+		t.Fatalf("unexpected --only-hold safe output:\n%s", emptyHoldHuman.String())
 	}
 }

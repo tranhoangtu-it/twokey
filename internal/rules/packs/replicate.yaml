@@ -1,0 +1,31 @@
+provider: replicate
+docs: https://replicate.com/docs/reference/http
+rules:
+  - id: replicate.model.delete
+    hosts: [api.replicate.com]
+    methods: [DELETE]
+    path: /v1/models/{model_owner}/{model_name}
+    resource: "{model_owner}/{model_name}"
+    severity: critical
+    message: Permanently deletes a Replicate model repository.
+  - id: replicate.model.version.delete
+    hosts: [api.replicate.com]
+    methods: [DELETE]
+    path: /v1/models/{model_owner}/{model_name}/versions/{version_id}
+    resource: "{model_owner}/{model_name}/{version_id}"
+    severity: critical
+    message: Deletes a deployed model version and its artifacts on Replicate.
+  - id: replicate.deployment.delete
+    hosts: [api.replicate.com]
+    methods: [DELETE]
+    path: /v1/deployments/{deployment_owner}/{deployment_name}
+    resource: "{deployment_owner}/{deployment_name}"
+    severity: critical
+    message: Destroys a Replicate dedicated inference deployment.
+  - id: replicate.training.cancel
+    hosts: [api.replicate.com]
+    methods: [POST]
+    path: /v1/trainings/{training_id}/cancel
+    resource: "{training_id}"
+    severity: high
+    message: Cancels a running GPU fine-tuning training job on Replicate.

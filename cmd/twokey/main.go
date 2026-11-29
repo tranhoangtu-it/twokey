@@ -64,7 +64,7 @@ Usage:
   twokey doctor [--addr A]                             check curl/python/node/go are covered
   twokey replay <scenario> [--live]                    replay a real-world incident
   twokey explain --method M --url U [-H k:v] [--data D] [--json] would this request be held?
-  twokey explain --http FILE.http [--all] [--json]     evaluate the first (or --all) requests in a .http file
+  twokey explain --http FILE.http [--all] [--only-hold] [--json] evaluate requests in a .http file
   twokey rules [--rules DIR] [--provider P] [--severity S] [--host H] [--id PAT] [--method M] [-q TEXT] [--stats] [--json] list destructive-operation rules
   twokey rules test --rules DIR [--fixtures DIR]       check your rules against .http fixtures
   twokey ca init|path|trust|reset                      manage the local CA
@@ -540,6 +540,7 @@ func cmdExplain(args []string) error {
 	rawURL := fs.String("url", "", "full request URL")
 	httpFile := fs.String("http", "", "evaluate first request from a .http file")
 	explainAll := fs.Bool("all", false, "evaluate all ###-separated requests in --http FILE.http")
+	onlyHold := fs.Bool("only-hold", false, "when paired with --all, print only requests that would be held")
 	data := fs.String("data", "", "request body, or @file")
 	dir := fs.String("rules", "", "extra rule pack directory")
 	allowFile := fs.String("allow", "", "apply allowlist YAML file to verdict")
@@ -557,6 +558,9 @@ func cmdExplain(args []string) error {
 	}
 	if *explainAll && *httpFile == "" {
 		return errors.New("--all requires --http FILE.http")
+	}
+	if *onlyHold && !*explainAll {
+		return errors.New("--only-hold requires --all")
 	}
 
 	var allows []rules.Allow
@@ -586,7 +590,7 @@ func cmdExplain(args []string) error {
 			if err != nil {
 				return err
 			}
-			return explainHTTPAll(os.Stdout, engine, items, allows, *asJSON)
+			return explainHTTPAllWithOptions(os.Stdout, engine, items, allows, *asJSON, *onlyHold)
 		}
 		parsedReq, fullURL, err := rules.ParseHTTPRequest(raw)
 		if err != nil {
@@ -712,6 +716,10 @@ func explainWithAllow(w io.Writer, engine *rules.Engine, method, rawURL string, 
 }
 
 func explainHTTPAll(w io.Writer, engine *rules.Engine, items []rules.NamedHTTPRequest, allows []rules.Allow, asJSON bool) error {
+	return explainHTTPAllWithOptions(w, engine, items, allows, asJSON, false)
+}
+
+func explainHTTPAllWithOptions(w io.Writer, engine *rules.Engine, items []rules.NamedHTTPRequest, allows []rules.Allow, asJSON, onlyHold bool) error {
 	results := make([]explainJSONResult, 0, len(items))
 	verdicts := make([]rules.Verdict, 0, len(items))
 	anyHeld := false
@@ -722,6 +730,9 @@ func explainHTTPAll(w io.Writer, engine *rules.Engine, items []rules.NamedHTTPRe
 		}
 		if res.Hold {
 			anyHeld = true
+		}
+		if onlyHold && !res.Hold {
+			continue
 		}
 		results = append(results, res)
 		verdicts = append(verdicts, v)
@@ -735,6 +746,10 @@ func explainHTTPAll(w io.Writer, engine *rules.Engine, items []rules.NamedHTTPRe
 		if anyHeld {
 			return errHeld
 		}
+		return nil
+	}
+	if len(results) == 0 && onlyHold {
+		fmt.Fprintln(w, "✓ 0 requests would be held")
 		return nil
 	}
 	for i := range results {

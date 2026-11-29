@@ -1,0 +1,8 @@
+# source: https://elevenlabs.io/docs/api-reference/knowledge-base/delete
+# resource: doc-88
+DELETE https://api.elevenlabs.io/v1/convai/knowledge-base/doc-88
+xi-api-key: TOKEN
+###
+# safe: reading a knowledge base document
+GET https://api.elevenlabs.io/v1/convai/knowledge-base/doc-88
+xi-api-key: TOKEN

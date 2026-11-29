@@ -120,7 +120,7 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
 
 ## What's covered
 
-`twokey rules` lists all 261 rules across 65 providers (supports `--provider`, `--severity`, `--host`, `--id`, `--method`, `-q`/`--query`, `--stats`, and `--json`):
+`twokey rules` lists all 269 rules across 67 providers (supports `--provider`, `--severity`, `--host`, `--id`, `--method`, `-q`/`--query`, `--stats`, and `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,
@@ -151,7 +151,8 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
   (indexes, record clears, API keys, Query Rules), Qdrant Cloud (clusters, backups, API keys, backup
   schedules), Cloudinary (bulk resources, folders, upload presets, streaming profiles), Meilisearch
   Cloud (indexes, documents, batch deletes, keys), Weaviate Cloud (schema classes, objects, batch
-  deletes, tenants)
+  deletes, tenants), Replicate (models, model versions, deployments, training cancellations), ElevenLabs
+  (voices, Conversational AI agents, knowledge base docs, pronunciation dictionaries)
 
 Rules are small YAML files:
 

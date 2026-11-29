@@ -1,0 +1,8 @@
+# source: https://replicate.com/docs/reference/http#models.delete
+# resource: acme/vision-v1
+DELETE https://api.replicate.com/v1/models/acme/vision-v1
+Authorization: Bearer TOKEN
+###
+# safe: inspecting a Replicate model
+GET https://api.replicate.com/v1/models/acme/vision-v1
+Authorization: Bearer TOKEN

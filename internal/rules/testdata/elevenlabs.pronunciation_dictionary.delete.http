@@ -1,0 +1,8 @@
+# source: https://elevenlabs.io/docs/api-reference/pronunciation-dictionaries/delete
+# resource: dict-77
+DELETE https://api.elevenlabs.io/v1/pronunciation-dictionaries/dict-77
+xi-api-key: TOKEN
+###
+# safe: inspecting a pronunciation dictionary
+GET https://api.elevenlabs.io/v1/pronunciation-dictionaries/dict-77
+xi-api-key: TOKEN

@@ -1,0 +1,8 @@
+# source: https://replicate.com/docs/reference/http#trainings.cancel
+# resource: trn-001
+POST https://api.replicate.com/v1/trainings/trn-001/cancel
+Authorization: Bearer TOKEN
+###
+# safe: polling Replicate training status
+GET https://api.replicate.com/v1/trainings/trn-001
+Authorization: Bearer TOKEN

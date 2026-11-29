@@ -1,0 +1,8 @@
+# source: https://elevenlabs.io/docs/api-reference/voices/delete
+# resource: voice-99
+DELETE https://api.elevenlabs.io/v1/voices/voice-99
+xi-api-key: TOKEN
+###
+# safe: getting voice metadata
+GET https://api.elevenlabs.io/v1/voices/voice-99
+xi-api-key: TOKEN

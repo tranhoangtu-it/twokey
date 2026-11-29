@@ -1,0 +1,8 @@
+# source: https://replicate.com/docs/reference/http#deployments.delete
+# resource: acme/prod-cluster
+DELETE https://api.replicate.com/v1/deployments/acme/prod-cluster
+Authorization: Bearer TOKEN
+###
+# safe: fetching a Replicate deployment
+GET https://api.replicate.com/v1/deployments/acme/prod-cluster
+Authorization: Bearer TOKEN
