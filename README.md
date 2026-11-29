@@ -119,7 +119,7 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
 
 ## What's covered
 
-`twokey rules` lists all 157 rules across 39 providers (also supports `--json`):
+`twokey rules` lists all 165 rules across 41 providers (supports `--provider`, `--severity`, and `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,
@@ -130,10 +130,11 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
   ClickHouse Cloud, Elastic Cloud, Databricks (Unity Catalog), Pinecone
 - **Code, AI & SaaS APIs:** GitHub (REST + GraphQL), GitLab, Bitbucket, Terraform Cloud (incl. destroy
   runs), npm (unpublish), OpenAI (files, vector stores, assistants, fine-tuned models, projects),
-  Datadog (monitors, dashboards, SLOs, API keys), Stripe (customers, subscriptions, webhooks,
-  products), Docker Hub (repositories & tags), Sentry (projects, teams, client keys, cron monitors),
-  Twilio (phone numbers, API keys, messages, recordings), PagerDuty (services, escalation policies,
-  schedules, users), Resend (domains, API keys, audiences, webhooks)
+  Hugging Face (repos, collections, access tokens, webhooks), Auth0 (users, clients, connections,
+  organizations), Datadog (monitors, dashboards, SLOs, API keys), Stripe (customers, subscriptions,
+  webhooks, products), Docker Hub (repositories & tags), Sentry (projects, teams, client keys, cron
+  monitors), Twilio (phone numbers, API keys, messages, recordings), PagerDuty (services, escalation
+  policies, schedules, users), Resend (domains, API keys, audiences, webhooks)
 
 Rules are small YAML files:
 

@@ -156,9 +156,45 @@ func TestRulesJSONOutput(t *testing.T) {
 	for _, r := range rows {
 		seen[r.Provider] = true
 	}
-	for _, want := range []string{"openai", "stripe", "dockerhub"} {
+	for _, want := range []string{"openai", "stripe", "dockerhub", "auth0", "huggingface"} {
 		if !seen[want] {
 			t.Errorf("missing provider %q in rules JSON output", want)
 		}
+	}
+}
+
+func TestRulesProviderAndSeverityFilters(t *testing.T) {
+	engine, err := loadEngine("")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var buf bytes.Buffer
+	if err := writeRulesFiltered(&buf, engine, "auth0", "critical", true); err != nil {
+		t.Fatal(err)
+	}
+	var rows []ruleJSON
+	if err := json.Unmarshal(buf.Bytes(), &rows); err != nil {
+		t.Fatalf("invalid filtered json: %v\n%s", err, buf.String())
+	}
+	if len(rows) != 3 {
+		t.Fatalf("expected 3 critical auth0 rules, got %d (%+v)", len(rows), rows)
+	}
+	for _, r := range rows {
+		if r.Provider != "auth0" || r.Severity != "critical" {
+			t.Fatalf("unexpected filtered row: %+v", r)
+		}
+	}
+
+	var hfBuf bytes.Buffer
+	if err := writeRulesFiltered(&hfBuf, engine, "huggingface", "", false); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(hfBuf.String(), "4 rules across 1 providers") {
+		t.Fatalf("unexpected huggingface filtered summary:\n%s", hfBuf.String())
+	}
+
+	if err := writeRulesFiltered(&bytes.Buffer{}, engine, "", "bogus", false); err == nil {
+		t.Fatal("expected invalid severity error")
 	}
 }

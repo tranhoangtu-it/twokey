@@ -1,0 +1,9 @@
+# source: https://huggingface.co/docs/hub/en/api#delete-apisettingswebhooksid
+# resource: wh_11223344
+DELETE https://huggingface.co/api/settings/webhooks/wh_11223344
+Authorization: Bearer hf_test_token
+
+###
+# safe: listing webhooks
+GET https://huggingface.co/api/settings/webhooks
+Authorization: Bearer hf_test_token

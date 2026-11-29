@@ -1,0 +1,9 @@
+# source: https://auth0.com/docs/api/management/v2/connections/delete-connections-by-id
+# resource: con_0000000000000001
+DELETE https://tenant.eu.auth0.com/api/v2/connections/con_0000000000000001
+Authorization: Bearer auth0_mgmt_token
+
+###
+# safe: listing connections
+GET https://tenant.eu.auth0.com/api/v2/connections
+Authorization: Bearer auth0_mgmt_token

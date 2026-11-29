@@ -1,0 +1,9 @@
+# source: https://huggingface.co/docs/hub/en/api#delete-apisettingstokensid
+# resource: tok_987654321
+DELETE https://huggingface.co/api/settings/tokens/tok_987654321
+Authorization: Bearer hf_test_token
+
+###
+# safe: checking token identity
+GET https://huggingface.co/api/whoami-v2
+Authorization: Bearer hf_test_token

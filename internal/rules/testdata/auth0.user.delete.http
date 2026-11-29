@@ -1,0 +1,9 @@
+# source: https://auth0.com/docs/api/management/v2/users/delete-users-by-id
+# resource: auth0|507f1f77bcf86cd799439020
+DELETE https://tenant.us.auth0.com/api/v2/users/auth0|507f1f77bcf86cd799439020
+Authorization: Bearer auth0_mgmt_token
+
+###
+# safe: fetching a user profile
+GET https://tenant.us.auth0.com/api/v2/users/auth0|507f1f77bcf86cd799439020
+Authorization: Bearer auth0_mgmt_token

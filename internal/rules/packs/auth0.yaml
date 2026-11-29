@@ -1,0 +1,31 @@
+provider: auth0
+docs: https://auth0.com/docs/api/management/v2
+rules:
+  - id: auth0.user.delete
+    hosts: &auth0 ["*.auth0.com", "*.us.auth0.com", "*.eu.auth0.com", "*.au.auth0.com"]
+    methods: [DELETE]
+    path: /api/v2/users/{id}
+    resource: "{id}"
+    severity: high
+    message: Permanently deletes an Auth0 user account and all linked identities.
+  - id: auth0.client.delete
+    hosts: *auth0
+    methods: [DELETE]
+    path: /api/v2/clients/{id}
+    resource: "{id}"
+    severity: critical
+    message: Permanently deletes an Auth0 application client and revokes its credentials.
+  - id: auth0.connection.delete
+    hosts: *auth0
+    methods: [DELETE]
+    path: /api/v2/connections/{id}
+    resource: "{id}"
+    severity: critical
+    message: Deletes an Auth0 identity connection and breaks authentication for linked apps.
+  - id: auth0.organization.delete
+    hosts: *auth0
+    methods: [DELETE]
+    path: /api/v2/organizations/{id}
+    resource: "{id}"
+    severity: critical
+    message: Permanently deletes an Auth0 organization and all member associations.

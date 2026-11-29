@@ -1,0 +1,12 @@
+# source: https://huggingface.co/docs/hub/en/api#delete-apireposdelete
+# resource: acme/prod-llm-weights
+DELETE https://huggingface.co/api/repos/delete
+Authorization: Bearer hf_test_token
+Content-Type: application/json
+
+{"name":"acme/prod-llm-weights","type":"model"}
+
+###
+# safe: fetching model metadata
+GET https://huggingface.co/api/models/acme/prod-llm-weights
+Authorization: Bearer hf_test_token

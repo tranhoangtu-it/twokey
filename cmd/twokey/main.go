@@ -63,7 +63,7 @@ Usage:
   twokey doctor [--addr A]                             check curl/python/node/go are covered
   twokey replay <scenario> [--live]                    replay a real-world incident
   twokey explain --method M --url U [-H k:v] [--data D] [--json] would this request be held?
-  twokey rules [--rules DIR] [--json]                  list destructive-operation rules
+  twokey rules [--rules DIR] [--provider P] [--severity S] [--json] list destructive-operation rules
   twokey rules test --rules DIR [--fixtures DIR]       check your rules against .http fixtures
   twokey ca init|path|trust|reset                      manage the local CA
   twokey ca untrust [--retired]                        remove twokey CAs (or only old ones) from the OS store
@@ -217,6 +217,8 @@ func cmdRules(args []string) error {
 	}
 	fs := flag.NewFlagSet("rules", flag.ContinueOnError)
 	dir := fs.String("rules", "", "extra rule pack directory")
+	provider := fs.String("provider", "", "filter rules by provider name")
+	severity := fs.String("severity", "", "filter rules by severity (critical|high|medium|low)")
 	asJSON := fs.Bool("json", false, "output rules as JSON")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -225,7 +227,7 @@ func cmdRules(args []string) error {
 	if err != nil {
 		return err
 	}
-	return writeRules(os.Stdout, engine, *asJSON)
+	return writeRulesFiltered(os.Stdout, engine, *provider, *severity, *asJSON)
 }
 
 type ruleJSON struct {
@@ -239,8 +241,43 @@ type ruleJSON struct {
 }
 
 func writeRules(w io.Writer, engine *rules.Engine, asJSON bool) error {
-	list := engine.Rules()
-	sort.SliceStable(list, func(i, j int) bool { return list[i].Provider() < list[j].Provider() })
+	return writeRulesFiltered(w, engine, "", "", asJSON)
+}
+
+func normalizeSeverityFilter(raw string) (string, error) {
+	s := strings.ToLower(strings.TrimSpace(raw))
+	switch s {
+	case "", "critical", "high", "medium", "low":
+		return s, nil
+	default:
+		return "", fmt.Errorf("invalid --severity %q (want critical, high, medium, or low)", raw)
+	}
+}
+
+func writeRulesFiltered(w io.Writer, engine *rules.Engine, providerFilter, severityFilter string, asJSON bool) error {
+	wantProvider := strings.ToLower(strings.TrimSpace(providerFilter))
+	wantSeverity, err := normalizeSeverityFilter(severityFilter)
+	if err != nil {
+		return err
+	}
+
+	all := engine.Rules()
+	sort.SliceStable(all, func(i, j int) bool { return all[i].Provider() < all[j].Provider() })
+	list := make([]rules.Rule, 0, len(all))
+	for _, r := range all {
+		if wantProvider != "" && !strings.EqualFold(r.Provider(), wantProvider) {
+			continue
+		}
+		sev := strings.ToLower(strings.TrimSpace(r.Severity))
+		if sev == "" {
+			sev = "high"
+		}
+		if wantSeverity != "" && sev != wantSeverity {
+			continue
+		}
+		list = append(list, r)
+	}
+
 	if asJSON {
 		out := make([]ruleJSON, 0, len(list))
 		for _, r := range list {

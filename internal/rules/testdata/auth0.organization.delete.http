@@ -1,0 +1,9 @@
+# source: https://auth0.com/docs/api/management/v2/organizations/delete-organizations-by-id
+# resource: org_1234567890abcdef
+DELETE https://tenant.us.auth0.com/api/v2/organizations/org_1234567890abcdef
+Authorization: Bearer auth0_mgmt_token
+
+###
+# safe: listing organizations
+GET https://tenant.us.auth0.com/api/v2/organizations
+Authorization: Bearer auth0_mgmt_token

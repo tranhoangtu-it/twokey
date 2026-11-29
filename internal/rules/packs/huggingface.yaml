@@ -1,0 +1,31 @@
+provider: huggingface
+docs: https://huggingface.co/docs/hub/en/api
+rules:
+  - id: huggingface.repo.delete
+    hosts: [huggingface.co]
+    methods: [DELETE]
+    path: /api/repos/delete
+    resource: "{json.name}"
+    severity: critical
+    message: Permanently deletes a Hugging Face model, dataset, or Space repository.
+  - id: huggingface.collection.delete
+    hosts: [huggingface.co]
+    methods: [DELETE]
+    path: /api/collections/{namespace}/{slug}
+    resource: "{namespace}/{slug}"
+    severity: high
+    message: Permanently deletes a Hugging Face collection.
+  - id: huggingface.token.delete
+    hosts: [huggingface.co]
+    methods: [DELETE]
+    path: /api/settings/tokens/{id}
+    resource: "{id}"
+    severity: critical
+    message: Permanently deletes a Hugging Face user access token.
+  - id: huggingface.webhook.delete
+    hosts: [huggingface.co]
+    methods: [DELETE]
+    path: /api/settings/webhooks/{id}
+    resource: "{id}"
+    severity: high
+    message: Permanently deletes a Hugging Face Hub webhook.

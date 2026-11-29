@@ -1,0 +1,9 @@
+# source: https://huggingface.co/docs/hub/en/api#delete-apicollectionsslug
+# resource: acme/curated-evals
+DELETE https://huggingface.co/api/collections/acme/curated-evals
+Authorization: Bearer hf_test_token
+
+###
+# safe: reading a collection
+GET https://huggingface.co/api/collections/acme/curated-evals
+Authorization: Bearer hf_test_token

@@ -1,0 +1,9 @@
+# source: https://auth0.com/docs/api/management/v2/clients/delete-clients-by-id
+# resource: q8f9g2h1j3k4l5m6
+DELETE https://tenant.us.auth0.com/api/v2/clients/q8f9g2h1j3k4l5m6
+Authorization: Bearer auth0_mgmt_token
+
+###
+# safe: reading a client configuration
+GET https://tenant.us.auth0.com/api/v2/clients/q8f9g2h1j3k4l5m6
+Authorization: Bearer auth0_mgmt_token

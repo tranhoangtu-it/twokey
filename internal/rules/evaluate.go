@@ -122,6 +122,17 @@ func (ev *evaluation) apply(r *Rule, method string, vars map[string]string) {
 			ev.add(r.toMatch(method+" "+r.Path, mergeVars(vars, ev.body)))
 		}
 	default:
+		if strings.Contains(r.Resource, "{json.") {
+			if !ev.bodyDone {
+				ev.body, ev.bodyErr = flattenBody(ev.req.Body)
+				ev.bodyDone = true
+			}
+			if ev.bodyErr != nil {
+				ev.uninspectable("JSON body to %s could not be inspected: %v", ev.host, ev.bodyErr)
+				return
+			}
+			vars = mergeVars(vars, ev.body)
+		}
 		ev.add(r.toMatch(method+" "+r.Path, vars))
 	}
 }
