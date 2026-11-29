@@ -1,0 +1,9 @@
+# source: https://docs.mistral.ai/api/#tag/files/operation/files_api_routes_delete_file
+# resource: file-mistral-77
+DELETE https://api.mistral.ai/v1/files/file-mistral-77
+Authorization: Bearer TOKEN
+
+###
+# safe: fetching a Mistral file record
+GET https://api.mistral.ai/v1/files/file-mistral-77
+Authorization: Bearer TOKEN

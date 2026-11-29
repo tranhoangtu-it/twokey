@@ -1,0 +1,9 @@
+# source: https://docs.together.ai/reference/cancel-fine-tune
+# resource: ft-job-42
+POST https://api.together.xyz/v1/fine-tunes/ft-job-42/cancel
+Authorization: Bearer TOKEN
+
+###
+# safe: listing Together AI fine-tuning checkpoints
+GET https://api.together.xyz/v1/fine-tunes/ft-job-42/checkpoints
+Authorization: Bearer TOKEN

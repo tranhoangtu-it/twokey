@@ -1,0 +1,9 @@
+# source: https://docs.mistral.ai/api/#tag/fine-tuning/operation/jobs_api_routes_fine_tuning_cancel_job
+# resource: job-ft-90
+POST https://api.mistral.ai/v1/fine_tuning/jobs/job-ft-90/cancel
+Authorization: Bearer TOKEN
+
+###
+# safe: reading Mistral fine-tuning job status
+GET https://api.mistral.ai/v1/fine_tuning/jobs/job-ft-90
+Authorization: Bearer TOKEN

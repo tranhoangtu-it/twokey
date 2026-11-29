@@ -1,0 +1,9 @@
+# source: https://docs.mistral.ai/api/#tag/agents
+# resource: ag-prod-01
+DELETE https://api.mistral.ai/v1/agents/ag-prod-01
+Authorization: Bearer TOKEN
+
+###
+# safe: reading a Mistral hosted agent
+GET https://api.mistral.ai/v1/agents/ag-prod-01
+Authorization: Bearer TOKEN

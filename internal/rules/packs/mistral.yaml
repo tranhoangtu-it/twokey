@@ -1,0 +1,31 @@
+provider: mistral
+docs: https://docs.mistral.ai/api/
+rules:
+  - id: mistral.model.delete
+    hosts: [api.mistral.ai]
+    methods: [DELETE]
+    path: /v1/models/{model_id}
+    resource: "{model_id}"
+    severity: critical
+    message: Permanently deletes a fine-tuned Mistral AI model.
+  - id: mistral.agent.delete
+    hosts: [api.mistral.ai]
+    methods: [DELETE]
+    path: /v1/agents/{agent_id}
+    resource: "{agent_id}"
+    severity: high
+    message: Deletes a Mistral AI hosted agent configuration.
+  - id: mistral.file.delete
+    hosts: [api.mistral.ai]
+    methods: [DELETE]
+    path: /v1/files/{file_id}
+    resource: "{file_id}"
+    severity: high
+    message: Permanently deletes an uploaded training or batch file from Mistral AI.
+  - id: mistral.fine_tuning_job.cancel
+    hosts: [api.mistral.ai]
+    methods: [POST]
+    path: /v1/fine_tuning/jobs/{job_id}/cancel
+    resource: "{job_id}"
+    severity: high
+    message: Cancels an in-progress Mistral AI fine-tuning job.

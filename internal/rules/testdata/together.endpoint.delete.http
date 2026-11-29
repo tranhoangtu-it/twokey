@@ -1,0 +1,9 @@
+# source: https://docs.together.ai/reference/delete-endpoint
+# resource: ep-prod-70b
+DELETE https://api.together.xyz/v1/endpoints/ep-prod-70b
+Authorization: Bearer TOKEN
+
+###
+# safe: inspecting a Together AI endpoint
+GET https://api.together.xyz/v1/endpoints/ep-prod-70b
+Authorization: Bearer TOKEN

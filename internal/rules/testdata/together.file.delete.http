@@ -1,0 +1,9 @@
+# source: https://docs.together.ai/reference/delete-file
+# resource: file-9a8b7c
+DELETE https://api.together.xyz/v1/files/file-9a8b7c
+Authorization: Bearer TOKEN
+
+###
+# safe: reading metadata for a Together AI file
+GET https://api.together.xyz/v1/files/file-9a8b7c
+Authorization: Bearer TOKEN

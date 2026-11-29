@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/tranhoangtu-it/twokey/internal/rules"
+	"github.com/tranhoangtu-it/twokey/internal/runenv"
 )
 
 func TestEveryReplayScenarioIsHeld(t *testing.T) {
@@ -457,10 +458,10 @@ func TestRulesStatsHumanAndJSON(t *testing.T) {
 	if err := json.Unmarshal(jsonBuf.Bytes(), &report); err != nil {
 		t.Fatalf("invalid stats json: %v\n%s", err, jsonBuf.String())
 	}
-	if report.TotalRules != 277 || report.TotalProviders != 69 {
-		t.Fatalf("expected 277 rules across 69 providers, got %d across %d", report.TotalRules, report.TotalProviders)
+	if report.TotalRules != 285 || report.TotalProviders != 71 {
+		t.Fatalf("expected 285 rules across 71 providers, got %d across %d", report.TotalRules, report.TotalProviders)
 	}
-	if report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 {
+	if report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
 		t.Fatalf("missing new packs in stats: %+v", report.ByProvider)
 	}
 
@@ -673,5 +674,53 @@ func TestExplainHTTPAllOnlyHold(t *testing.T) {
 	}
 	if !strings.Contains(emptyHoldHuman.String(), "0 requests would be held") {
 		t.Fatalf("unexpected --only-hold safe output:\n%s", emptyHoldHuman.String())
+	}
+}
+
+func TestWriteEnvVarsShellsAndJSON(t *testing.T) {
+	vars := []runenv.KV{
+		{Key: "HTTPS_PROXY", Value: "http://127.0.0.1:7171"},
+		{Key: "SSL_CERT_FILE", Value: "/tmp/ca's/cert.pem"},
+	}
+
+	var fishBuf bytes.Buffer
+	if err := writeEnvVars(&fishBuf, vars, "fish", false); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(fishBuf.String(), "set -gx HTTPS_PROXY 'http://127.0.0.1:7171'") {
+		t.Fatalf("unexpected fish output:\n%s", fishBuf.String())
+	}
+
+	var cmdBuf bytes.Buffer
+	if err := writeEnvVars(&cmdBuf, vars, "cmd", false); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(cmdBuf.String(), "set HTTPS_PROXY=http://127.0.0.1:7171") {
+		t.Fatalf("unexpected cmd output:\n%s", cmdBuf.String())
+	}
+
+	var pwshBuf bytes.Buffer
+	if err := writeEnvVars(&pwshBuf, vars, "pwsh", false); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(pwshBuf.String(), "$env:SSL_CERT_FILE = '/tmp/ca''s/cert.pem'") {
+		t.Fatalf("unexpected pwsh output:\n%s", pwshBuf.String())
+	}
+
+	var jsonBuf bytes.Buffer
+	if err := writeEnvVars(&jsonBuf, vars, "ignored", true); err != nil {
+		t.Fatal(err)
+	}
+	var parsed []envVarJSON
+	if err := json.Unmarshal(jsonBuf.Bytes(), &parsed); err != nil {
+		t.Fatalf("invalid env json: %v\n%s", err, jsonBuf.String())
+	}
+	if len(parsed) != 2 || parsed[0].Key != "HTTPS_PROXY" {
+		t.Fatalf("unexpected env json: %+v", parsed)
+	}
+
+	var badBuf bytes.Buffer
+	if err := writeEnvVars(&badBuf, vars, "tcsh", false); err == nil {
+		t.Fatal("expected error for unsupported shell")
 	}
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -294,7 +295,8 @@ func cmdEnv(args []string) error {
 	if runtime.GOOS == "windows" {
 		defShell = "powershell"
 	}
-	shell := fs.String("shell", defShell, "sh | powershell")
+	shell := fs.String("shell", defShell, "sh | bash | zsh | powershell | pwsh | fish | cmd")
+	asJSON := fs.Bool("json", false, "output environment variables as JSON")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -302,12 +304,40 @@ func cmdEnv(args []string) error {
 	if err != nil {
 		return err
 	}
+	return writeEnvVars(os.Stdout, vars, *shell, *asJSON)
+}
+
+type envVarJSON struct {
+	Key   string `json:"key"`
+	Value string `json:"value"`
+}
+
+func writeEnvVars(w io.Writer, vars []runenv.KV, shell string, asJSON bool) error {
+	if asJSON {
+		items := make([]envVarJSON, 0, len(vars))
+		for _, kv := range vars {
+			items = append(items, envVarJSON{Key: kv.Key, Value: kv.Value})
+		}
+		enc := json.NewEncoder(w)
+		enc.SetIndent("", "  ")
+		return enc.Encode(items)
+	}
+	mode := strings.ToLower(strings.TrimSpace(shell))
+	if mode == "" {
+		mode = "sh"
+	}
 	for _, kv := range vars {
-		switch *shell {
+		switch mode {
+		case "sh", "bash", "zsh":
+			fmt.Fprintf(w, "export %s='%s'\n", kv.Key, strings.ReplaceAll(kv.Value, "'", `'\''`))
 		case "powershell", "pwsh":
-			fmt.Printf("$env:%s = '%s'\n", kv.Key, strings.ReplaceAll(kv.Value, "'", "''"))
+			fmt.Fprintf(w, "$env:%s = '%s'\n", kv.Key, strings.ReplaceAll(kv.Value, "'", "''"))
+		case "fish":
+			fmt.Fprintf(w, "set -gx %s '%s'\n", kv.Key, strings.ReplaceAll(kv.Value, "'", `\'`))
+		case "cmd":
+			fmt.Fprintf(w, "set %s=%s\n", kv.Key, kv.Value)
 		default:
-			fmt.Printf("export %s='%s'\n", kv.Key, strings.ReplaceAll(kv.Value, "'", `'\''`))
+			return fmt.Errorf("unsupported shell %q (expected sh|bash|zsh|powershell|pwsh|fish|cmd)", shell)
 		}
 	}
 	return nil

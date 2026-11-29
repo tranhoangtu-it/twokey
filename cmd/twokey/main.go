@@ -60,7 +60,7 @@ Usage:
   twokey pg --upstream HOST:5432 [--upstream-tls]      guard a Postgres database (DROP, TRUNCATE, …)
   twokey mysql --upstream HOST:3306                    guard a MySQL database
   twokey log [-n 20] [--denied] [--decision D] [--method M] [--provider P] [--since 24h] [--stats] [--json]  what was held and decided
-  twokey env [--shell sh|powershell]                 print the variables 'run' sets
+  twokey env [--shell sh|bash|zsh|powershell|fish|cmd] [--json]  print the variables 'run' sets
   twokey doctor [--addr A]                             check curl/python/node/go are covered
   twokey replay <scenario> [--live]                    replay a real-world incident
   twokey explain --method M --url U [-H k:v] [--data D] [--json] would this request be held?

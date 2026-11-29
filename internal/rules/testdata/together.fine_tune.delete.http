@@ -1,0 +1,9 @@
+# source: https://docs.together.ai/reference/delete-fine-tune
+# resource: ft-job-42
+DELETE https://api.together.xyz/v1/fine-tunes/ft-job-42
+Authorization: Bearer TOKEN
+
+###
+# safe: inspecting a Together AI fine-tuning job
+GET https://api.together.xyz/v1/fine-tunes/ft-job-42
+Authorization: Bearer TOKEN
