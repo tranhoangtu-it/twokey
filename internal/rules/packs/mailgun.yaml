@@ -1,0 +1,31 @@
+provider: mailgun
+docs: https://documentation.mailgun.com/docs/mailgun/api-reference/
+rules:
+  - id: mailgun.domain.delete
+    hosts: [api.mailgun.net]
+    methods: [DELETE]
+    path: /v3/domains/{domain}
+    resource: "{domain}"
+    severity: critical
+    message: Deletes a Mailgun sending domain and its DNS/webhook configuration.
+  - id: mailgun.route.delete
+    hosts: [api.mailgun.net]
+    methods: [DELETE]
+    path: /v3/routes/{id}
+    resource: "{id}"
+    severity: high
+    message: Deletes an inbound Mailgun message routing rule.
+  - id: mailgun.webhook.delete
+    hosts: [api.mailgun.net]
+    methods: [DELETE]
+    path: /v3/domains/{domain}/webhooks/{webhook_name}
+    resource: "{domain}:{webhook_name}"
+    severity: high
+    message: Removes a configured event webhook from a Mailgun domain.
+  - id: mailgun.mailinglist.delete
+    hosts: [api.mailgun.net]
+    methods: [DELETE]
+    path: /v3/lists/{address}
+    resource: "{address}"
+    severity: high
+    message: Permanently deletes a Mailgun mailing list and its subscribers.

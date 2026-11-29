@@ -1,0 +1,8 @@
+# source: https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/routes/delete-v3-routes--id-
+# resource: 66aabbccddeeff0011223344
+DELETE https://api.mailgun.net/v3/routes/66aabbccddeeff0011223344
+Authorization: Basic TOKEN
+###
+# safe: fetching a Mailgun route
+GET https://api.mailgun.net/v3/routes/66aabbccddeeff0011223344
+Authorization: Basic TOKEN

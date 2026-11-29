@@ -1,0 +1,31 @@
+provider: sendgrid
+docs: https://www.twilio.com/docs/sendgrid/api-reference
+rules:
+  - id: sendgrid.apikey.delete
+    hosts: [api.sendgrid.com]
+    methods: [DELETE]
+    path: /v3/api_keys/{api_key_id}
+    resource: "{api_key_id}"
+    severity: critical
+    message: Revokes and deletes a Twilio SendGrid API key.
+  - id: sendgrid.domain.delete
+    hosts: [api.sendgrid.com]
+    methods: [DELETE]
+    path: /v3/whitelabel/domains/{id}
+    resource: "{id}"
+    severity: critical
+    message: Deletes an authenticated sending domain from SendGrid.
+  - id: sendgrid.subuser.delete
+    hosts: [api.sendgrid.com]
+    methods: [DELETE]
+    path: /v3/subusers/{subuser_name}
+    resource: "{subuser_name}"
+    severity: critical
+    message: Permanently deletes a SendGrid subuser account and its isolation settings.
+  - id: sendgrid.template.delete
+    hosts: [api.sendgrid.com]
+    methods: [DELETE]
+    path: /v3/templates/{template_id}
+    resource: "{template_id}"
+    severity: high
+    message: Permanently deletes a transactional SendGrid dynamic template.

@@ -1,0 +1,8 @@
+# source: https://www.twilio.com/docs/sendgrid/api-reference/api-keys/delete-api-key
+# resource: SG_KEY_001
+DELETE https://api.sendgrid.com/v3/api_keys/SG_KEY_001
+Authorization: Bearer TOKEN
+###
+# safe: inspecting a SendGrid API key
+GET https://api.sendgrid.com/v3/api_keys/SG_KEY_001
+Authorization: Bearer TOKEN

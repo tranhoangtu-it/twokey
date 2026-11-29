@@ -1,0 +1,8 @@
+# source: https://www.twilio.com/docs/sendgrid/api-reference/transactional-templates/delete-a-template
+# resource: d-1234567890abcdef1234567890abcdef
+DELETE https://api.sendgrid.com/v3/templates/d-1234567890abcdef1234567890abcdef
+Authorization: Bearer TOKEN
+###
+# safe: inspecting a transactional template
+GET https://api.sendgrid.com/v3/templates/d-1234567890abcdef1234567890abcdef
+Authorization: Bearer TOKEN

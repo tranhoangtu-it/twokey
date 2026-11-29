@@ -64,7 +64,7 @@ Usage:
   twokey replay <scenario> [--live]                    replay a real-world incident
   twokey explain --method M --url U [-H k:v] [--data D] [--json] would this request be held?
   twokey explain --http FILE.http [--json]             evaluate the first request in a .http file
-  twokey rules [--rules DIR] [--provider P] [--severity S] [--json] list destructive-operation rules
+  twokey rules [--rules DIR] [--provider P] [--severity S] [--host H] [--json] list destructive-operation rules
   twokey rules test --rules DIR [--fixtures DIR]       check your rules against .http fixtures
   twokey ca init|path|trust|reset                      manage the local CA
   twokey ca untrust [--retired]                        remove twokey CAs (or only old ones) from the OS store
@@ -220,6 +220,7 @@ func cmdRules(args []string) error {
 	dir := fs.String("rules", "", "extra rule pack directory")
 	provider := fs.String("provider", "", "filter rules by provider name")
 	severity := fs.String("severity", "", "filter rules by severity (critical|high|medium|low)")
+	host := fs.String("host", "", "filter rules watching this hostname or domain suffix")
 	asJSON := fs.Bool("json", false, "output rules as JSON")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -228,7 +229,7 @@ func cmdRules(args []string) error {
 	if err != nil {
 		return err
 	}
-	return writeRulesFiltered(os.Stdout, engine, *provider, *severity, *asJSON)
+	return writeRulesWithFilters(os.Stdout, engine, *provider, *severity, *host, *asJSON)
 }
 
 type ruleJSON struct {
@@ -242,7 +243,11 @@ type ruleJSON struct {
 }
 
 func writeRules(w io.Writer, engine *rules.Engine, asJSON bool) error {
-	return writeRulesFiltered(w, engine, "", "", asJSON)
+	return writeRulesWithFilters(w, engine, "", "", "", asJSON)
+}
+
+func writeRulesFiltered(w io.Writer, engine *rules.Engine, providerFilter, severityFilter string, asJSON bool) error {
+	return writeRulesWithFilters(w, engine, providerFilter, severityFilter, "", asJSON)
 }
 
 func normalizeSeverityFilter(raw string) (string, error) {
@@ -255,12 +260,49 @@ func normalizeSeverityFilter(raw string) (string, error) {
 	}
 }
 
-func writeRulesFiltered(w io.Writer, engine *rules.Engine, providerFilter, severityFilter string, asJSON bool) error {
+func normalizeHostFilter(raw string) string {
+	s := strings.ToLower(strings.TrimSpace(raw))
+	if s == "" {
+		return ""
+	}
+	if idx := strings.Index(s, "://"); idx >= 0 {
+		s = s[idx+3:]
+	}
+	if slash := strings.IndexByte(s, '/'); slash >= 0 {
+		s = s[:slash]
+	}
+	if colon := strings.LastIndexByte(s, ':'); colon >= 0 && !strings.Contains(s, "]") {
+		s = s[:colon]
+	}
+	return strings.TrimSpace(s)
+}
+
+func ruleMatchesHostFilter(r rules.Rule, wantHost string) bool {
+	if wantHost == "" {
+		return true
+	}
+	for _, h := range r.Hosts {
+		lh := strings.ToLower(strings.TrimSpace(h))
+		if lh == "" {
+			continue
+		}
+		if strings.Contains(lh, wantHost) {
+			return true
+		}
+		if strings.HasPrefix(lh, "*.") && (strings.HasSuffix(wantHost, lh[1:]) || wantHost == lh[2:]) {
+			return true
+		}
+	}
+	return false
+}
+
+func writeRulesWithFilters(w io.Writer, engine *rules.Engine, providerFilter, severityFilter, hostFilter string, asJSON bool) error {
 	wantProvider := strings.ToLower(strings.TrimSpace(providerFilter))
 	wantSeverity, err := normalizeSeverityFilter(severityFilter)
 	if err != nil {
 		return err
 	}
+	wantHost := normalizeHostFilter(hostFilter)
 
 	all := engine.Rules()
 	sort.SliceStable(all, func(i, j int) bool { return all[i].Provider() < all[j].Provider() })
@@ -274,6 +316,9 @@ func writeRulesFiltered(w io.Writer, engine *rules.Engine, providerFilter, sever
 			sev = "high"
 		}
 		if wantSeverity != "" && sev != wantSeverity {
+			continue
+		}
+		if !ruleMatchesHostFilter(r, wantHost) {
 			continue
 		}
 		list = append(list, r)

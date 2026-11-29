@@ -1,0 +1,8 @@
+# source: https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/webhooks/delete-v3-domains--domain--webhooks--webhook-name-
+# resource: mg.acme.com:delivered
+DELETE https://api.mailgun.net/v3/domains/mg.acme.com/webhooks/delivered
+Authorization: Basic TOKEN
+###
+# safe: inspecting domain webhook settings
+GET https://api.mailgun.net/v3/domains/mg.acme.com/webhooks/delivered
+Authorization: Basic TOKEN

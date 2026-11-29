@@ -1,0 +1,8 @@
+# source: https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/domains/delete-v3-domains--name-
+# resource: mg.acme.com
+DELETE https://api.mailgun.net/v3/domains/mg.acme.com
+Authorization: Basic TOKEN
+###
+# safe: inspecting a Mailgun sending domain
+GET https://api.mailgun.net/v3/domains/mg.acme.com
+Authorization: Basic TOKEN

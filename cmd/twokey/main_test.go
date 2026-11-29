@@ -363,3 +363,38 @@ func TestAllowListDetectsTrustedModifiedAndMissing(t *testing.T) {
 		t.Fatalf("unexpected text allow list output:\n%s", textBuf.String())
 	}
 }
+
+func TestRulesHostFilter(t *testing.T) {
+	engine, err := loadEngine("")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var sendgridJSON bytes.Buffer
+	if err := writeRulesWithFilters(&sendgridJSON, engine, "", "", "sendgrid.com", true); err != nil {
+		t.Fatal(err)
+	}
+	var sgRules []ruleJSON
+	if err := json.Unmarshal(sendgridJSON.Bytes(), &sgRules); err != nil {
+		t.Fatalf("invalid json: %v\n%s", err, sendgridJSON.String())
+	}
+	if len(sgRules) != 4 {
+		t.Fatalf("expected 4 sendgrid rules, got %d: %+v", len(sgRules), sgRules)
+	}
+
+	var wildcardText bytes.Buffer
+	if err := writeRulesWithFilters(&wildcardText, engine, "", "critical", "https://acme.grafana.net/api/datasources", false); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(wildcardText.String(), "grafana.datasource.delete") || !strings.Contains(wildcardText.String(), "1 rules across 1 providers") {
+		t.Fatalf("unexpected wildcard host filter output:\n%s", wildcardText.String())
+	}
+
+	var mailgunText bytes.Buffer
+	if err := writeRulesWithFilters(&mailgunText, engine, "mailgun", "", "api.mailgun.net", false); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(mailgunText.String(), "4 rules across 1 providers") {
+		t.Fatalf("unexpected mailgun host filter output:\n%s", mailgunText.String())
+	}
+}

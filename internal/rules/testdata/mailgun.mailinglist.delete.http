@@ -1,0 +1,8 @@
+# source: https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/mailing-lists/delete-v3-lists--address-
+# resource: updates@mg.acme.com
+DELETE https://api.mailgun.net/v3/lists/updates@mg.acme.com
+Authorization: Basic TOKEN
+###
+# safe: retrieving mailing list metadata
+GET https://api.mailgun.net/v3/lists/updates@mg.acme.com
+Authorization: Basic TOKEN

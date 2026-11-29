@@ -1,0 +1,8 @@
+# source: https://www.twilio.com/docs/sendgrid/api-reference/domain-authentication/delete-an-authenticated-domain
+# resource: 19283746
+DELETE https://api.sendgrid.com/v3/whitelabel/domains/19283746
+Authorization: Bearer TOKEN
+###
+# safe: viewing authenticated domain DNS validation
+GET https://api.sendgrid.com/v3/whitelabel/domains/19283746
+Authorization: Bearer TOKEN

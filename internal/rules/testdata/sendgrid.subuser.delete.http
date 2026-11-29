@@ -1,0 +1,8 @@
+# source: https://www.twilio.com/docs/sendgrid/api-reference/subusers-api/delete-a-subuser
+# resource: billing-subuser
+DELETE https://api.sendgrid.com/v3/subusers/billing-subuser
+Authorization: Bearer TOKEN
+###
+# safe: retrieving subuser profile
+GET https://api.sendgrid.com/v3/subusers/billing-subuser
+Authorization: Bearer TOKEN
