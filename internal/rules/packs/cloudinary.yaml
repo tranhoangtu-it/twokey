@@ -1,0 +1,31 @@
+provider: cloudinary
+docs: https://cloudinary.com/documentation/admin_api
+rules:
+  - id: cloudinary.resources.delete
+    hosts: [api.cloudinary.com]
+    methods: [DELETE]
+    path: /v1_1/{cloud_name}/resources/{resource_type}/{delivery_type}
+    resource: "{cloud_name}/{resource_type}/{delivery_type}"
+    severity: critical
+    message: Deletes bulk uploaded assets from a Cloudinary cloud environment.
+  - id: cloudinary.folder.delete
+    hosts: [api.cloudinary.com]
+    methods: [DELETE]
+    path: /v1_1/{cloud_name}/folders/{folder}
+    resource: "{cloud_name}/{folder}"
+    severity: critical
+    message: Deletes a Cloudinary asset folder and its folder structure.
+  - id: cloudinary.upload-preset.delete
+    hosts: [api.cloudinary.com]
+    methods: [DELETE]
+    path: /v1_1/{cloud_name}/upload_presets/{preset_name}
+    resource: "{cloud_name}/{preset_name}"
+    severity: high
+    message: Deletes a Cloudinary upload preset configuration.
+  - id: cloudinary.streaming-profile.delete
+    hosts: [api.cloudinary.com]
+    methods: [DELETE]
+    path: /v1_1/{cloud_name}/streaming_profiles/{name}
+    resource: "{cloud_name}/{name}"
+    severity: high
+    message: Deletes an adaptive bitrate streaming profile in Cloudinary.

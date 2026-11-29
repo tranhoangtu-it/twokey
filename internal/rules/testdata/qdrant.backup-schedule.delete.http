@@ -1,0 +1,8 @@
+# source: https://api.cloud.qdrant.io/api/platform/v1#tag/BackupSchedules/operation/DeleteBackupSchedule
+# resource: acct-prod/sched-7
+DELETE https://api.cloud.qdrant.io/api/cluster/v1/accounts/acct-prod/backup-schedules/sched-7
+Authorization: apikey TOKEN
+###
+# safe: reading a Qdrant Cloud backup schedule
+GET https://api.cloud.qdrant.io/api/cluster/v1/accounts/acct-prod/backup-schedules/sched-7
+Authorization: apikey TOKEN

@@ -1,0 +1,8 @@
+# source: https://cloudinary.com/documentation/admin_api#delete_a_streaming_profile
+# resource: acme-media/hd-hls
+DELETE https://api.cloudinary.com/v1_1/acme-media/streaming_profiles/hd-hls
+Authorization: Basic SECRET
+###
+# safe: inspecting a streaming profile in Cloudinary
+GET https://api.cloudinary.com/v1_1/acme-media/streaming_profiles/hd-hls
+Authorization: Basic SECRET

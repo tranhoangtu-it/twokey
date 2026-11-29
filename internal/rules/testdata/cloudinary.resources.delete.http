@@ -1,0 +1,8 @@
+# source: https://cloudinary.com/documentation/admin_api#delete_resources
+# resource: acme-media/image/upload
+DELETE https://api.cloudinary.com/v1_1/acme-media/resources/image/upload
+Authorization: Basic SECRET
+###
+# safe: listing Cloudinary resources
+GET https://api.cloudinary.com/v1_1/acme-media/resources/image/upload
+Authorization: Basic SECRET

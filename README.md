@@ -120,7 +120,7 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
 
 ## What's covered
 
-`twokey rules` lists all 245 rules across 61 providers (supports `--provider`, `--severity`, `--host`, `--id`, `--method`, `--stats`, and `--json`):
+`twokey rules` lists all 253 rules across 63 providers (supports `--provider`, `--severity`, `--host`, `--id`, `--method`, `--stats`, and `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,
@@ -148,7 +148,8 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
   envvars, contexts, webhooks), ngrok (API keys, reserved domains/addrs, TLS certificates), Pulumi
   Cloud (stacks, ESC environments, webhooks, access tokens), CockroachDB Cloud (clusters, databases,
   SQL users, service accounts), Doppler (projects, environments, configs, service tokens), Algolia
-  (indexes, record clears, API keys, Query Rules)
+  (indexes, record clears, API keys, Query Rules), Qdrant Cloud (clusters, backups, API keys, backup
+  schedules), Cloudinary (bulk resources, folders, upload presets, streaming profiles)
 
 Rules are small YAML files:
 

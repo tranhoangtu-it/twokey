@@ -1,0 +1,8 @@
+# source: https://cloudinary.com/documentation/admin_api#delete_an_upload_preset
+# resource: acme-media/avatar-preset
+DELETE https://api.cloudinary.com/v1_1/acme-media/upload_presets/avatar-preset
+Authorization: Basic SECRET
+###
+# safe: inspecting an upload preset in Cloudinary
+GET https://api.cloudinary.com/v1_1/acme-media/upload_presets/avatar-preset
+Authorization: Basic SECRET

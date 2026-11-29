@@ -1,0 +1,8 @@
+# source: https://api.cloud.qdrant.io/api/platform/v1#tag/DatabaseApiKeys/operation/DeleteDatabaseApiKey
+# resource: acct-prod/key-123
+DELETE https://api.cloud.qdrant.io/api/cluster/v2/accounts/acct-prod/database-api-keys/key-123
+Authorization: apikey TOKEN
+###
+# safe: listing Qdrant Cloud database API keys
+GET https://api.cloud.qdrant.io/api/cluster/v2/accounts/acct-prod/database-api-keys/key-123
+Authorization: apikey TOKEN

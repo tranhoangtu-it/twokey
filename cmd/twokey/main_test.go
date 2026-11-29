@@ -457,10 +457,10 @@ func TestRulesStatsHumanAndJSON(t *testing.T) {
 	if err := json.Unmarshal(jsonBuf.Bytes(), &report); err != nil {
 		t.Fatalf("invalid stats json: %v\n%s", err, jsonBuf.String())
 	}
-	if report.TotalRules != 245 || report.TotalProviders != 61 {
-		t.Fatalf("expected 245 rules across 61 providers, got %d across %d", report.TotalRules, report.TotalProviders)
+	if report.TotalRules != 253 || report.TotalProviders != 63 {
+		t.Fatalf("expected 253 rules across 63 providers, got %d across %d", report.TotalRules, report.TotalProviders)
 	}
-	if report.ByProvider["doppler"] != 4 || report.ByProvider["algolia"] != 4 {
+	if report.ByProvider["qdrant"] != 4 || report.ByProvider["cloudinary"] != 4 {
 		t.Fatalf("missing new packs in stats: %+v", report.ByProvider)
 	}
 
@@ -554,5 +554,52 @@ func TestAllowCheckLifecycleAndJSON(t *testing.T) {
 	}
 	if !strings.Contains(modBuf.String(), "modified (2 rule(s))") {
 		t.Fatalf("unexpected human check output: %q", modBuf.String())
+	}
+}
+
+func TestExplainHTTPAllAndJSON(t *testing.T) {
+	if err := cmdExplain([]string{"--all", "--url", "https://api.cloud.qdrant.io/x"}); err == nil {
+		t.Fatal("expected error when --all is passed without --http")
+	}
+
+	httpDoc := strings.Join([]string{
+		"# destructive cluster delete",
+		"DELETE https://api.cloud.qdrant.io/api/cluster/v1/accounts/acct-1/clusters/cls-9",
+		"###",
+		"# safe read request",
+		"GET https://api.cloudinary.com/v1_1/acme/folders/prod",
+		"",
+	}, "\n")
+	items, err := rules.ParseHTTPRequests([]byte(httpDoc))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(items) != 2 {
+		t.Fatalf("expected 2 requests, got %d", len(items))
+	}
+
+	engine, err := loadEngine("")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var jsonBuf bytes.Buffer
+	if err := explainHTTPAll(&jsonBuf, engine, items, nil, true); !errors.Is(err, errHeld) {
+		t.Fatalf("expected errHeld when multi-request fixture includes destructive call, got %v", err)
+	}
+	var results []explainJSONResult
+	if err := json.Unmarshal(jsonBuf.Bytes(), &results); err != nil {
+		t.Fatalf("invalid json: %v\n%s", err, jsonBuf.String())
+	}
+	if len(results) != 2 || !results[0].Hold || results[1].Hold {
+		t.Fatalf("unexpected explain --all results: %+v", results)
+	}
+
+	var safeHuman bytes.Buffer
+	if err := explainHTTPAll(&safeHuman, engine, items[1:], nil, false); err != nil {
+		t.Fatalf("expected safe-only batch to pass, got %v", err)
+	}
+	if !strings.Contains(safeHuman.String(), "[1/1]") || !strings.Contains(safeHuman.String(), "would pass") {
+		t.Fatalf("unexpected human batch output:\n%s", safeHuman.String())
 	}
 }

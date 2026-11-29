@@ -1,0 +1,8 @@
+# source: https://api.cloud.qdrant.io/api/platform/v1#tag/Backups/operation/DeleteClusterBackup
+# resource: acct-prod/bak-99
+DELETE https://api.cloud.qdrant.io/api/cluster/v1/accounts/acct-prod/backups/bak-99
+Authorization: apikey TOKEN
+###
+# safe: reading a Qdrant Cloud backup
+GET https://api.cloud.qdrant.io/api/cluster/v1/accounts/acct-prod/backups/bak-99
+Authorization: apikey TOKEN

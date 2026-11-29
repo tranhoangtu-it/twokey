@@ -1,0 +1,8 @@
+# source: https://api.cloud.qdrant.io/api/platform/v1#tag/Clusters/operation/DeleteCluster
+# resource: acct-prod/cls-001
+DELETE https://api.cloud.qdrant.io/api/cluster/v1/accounts/acct-prod/clusters/cls-001
+Authorization: apikey TOKEN
+###
+# safe: retrieving a Qdrant Cloud cluster
+GET https://api.cloud.qdrant.io/api/cluster/v1/accounts/acct-prod/clusters/cls-001
+Authorization: apikey TOKEN

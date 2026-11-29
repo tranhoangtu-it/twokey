@@ -1,0 +1,8 @@
+# source: https://cloudinary.com/documentation/admin_api#delete_folder
+# resource: acme-media/prod-assets
+DELETE https://api.cloudinary.com/v1_1/acme-media/folders/prod-assets
+Authorization: Basic SECRET
+###
+# safe: inspecting Cloudinary folders
+GET https://api.cloudinary.com/v1_1/acme-media/folders/prod-assets
+Authorization: Basic SECRET

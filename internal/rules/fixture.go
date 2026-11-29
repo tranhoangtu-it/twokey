@@ -65,6 +65,12 @@ func splitFixtureSections(data []byte) [][]string {
 	return append(sections, cur)
 }
 
+// NamedHTTPRequest pairs a parsed Request with its redacted/raw URL line.
+type NamedHTTPRequest struct {
+	Req Request
+	URL string
+}
+
 // ParseHTTPRequest parses the first HTTP request from a .http file (ignoring
 // any subsequent "###" sections) and returns the Request plus its full URL.
 func ParseHTTPRequest(data []byte) (Request, string, error) {
@@ -75,6 +81,34 @@ func ParseHTTPRequest(data []byte) (Request, string, error) {
 	}
 	parts := strings.Fields(c.Line)
 	return c.Req, parts[1], nil
+}
+
+// ParseHTTPRequests parses all "###"-separated requests in a .http file in order.
+func ParseHTTPRequests(data []byte) ([]NamedHTTPRequest, error) {
+	sections := splitFixtureSections(data)
+	out := make([]NamedHTTPRequest, 0, len(sections))
+	for _, sec := range sections {
+		hasContent := false
+		for _, line := range sec {
+			if strings.TrimSpace(line) != "" {
+				hasContent = true
+				break
+			}
+		}
+		if !hasContent {
+			continue
+		}
+		c, err := parseCase(sec)
+		if err != nil {
+			return nil, fmt.Errorf("request %d: %w", len(out)+1, err)
+		}
+		parts := strings.Fields(c.Line)
+		out = append(out, NamedHTTPRequest{Req: c.Req, URL: parts[1]})
+	}
+	if len(out) == 0 {
+		return nil, errors.New("no HTTP requests found")
+	}
+	return out, nil
 }
 
 // ParseFixture parses a .http fixture for rule name.

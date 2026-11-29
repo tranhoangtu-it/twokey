@@ -64,7 +64,7 @@ Usage:
   twokey doctor [--addr A]                             check curl/python/node/go are covered
   twokey replay <scenario> [--live]                    replay a real-world incident
   twokey explain --method M --url U [-H k:v] [--data D] [--json] would this request be held?
-  twokey explain --http FILE.http [--json]             evaluate the first request in a .http file
+  twokey explain --http FILE.http [--all] [--json]     evaluate the first (or --all) requests in a .http file
   twokey rules [--rules DIR] [--provider P] [--severity S] [--host H] [--id PAT] [--method M] [--stats] [--json] list destructive-operation rules
   twokey rules test --rules DIR [--fixtures DIR]       check your rules against .http fixtures
   twokey ca init|path|trust|reset                      manage the local CA
@@ -511,6 +511,7 @@ func cmdExplain(args []string) error {
 	method := fs.String("method", "GET", "HTTP method")
 	rawURL := fs.String("url", "", "full request URL")
 	httpFile := fs.String("http", "", "evaluate first request from a .http file")
+	explainAll := fs.Bool("all", false, "evaluate all ###-separated requests in --http FILE.http")
 	data := fs.String("data", "", "request body, or @file")
 	dir := fs.String("rules", "", "extra rule pack directory")
 	allowFile := fs.String("allow", "", "apply allowlist YAML file to verdict")
@@ -526,40 +527,8 @@ func cmdExplain(args []string) error {
 	if *httpFile == "" && *rawURL == "" {
 		return errors.New("--url or --http is required")
 	}
-
-	reqMethod := strings.ToUpper(*method)
-	reqURL := *rawURL
-	h := http.Header{}
-	var body []byte
-	if *httpFile != "" {
-		raw, err := os.ReadFile(*httpFile)
-		if err != nil {
-			return err
-		}
-		parsedReq, fullURL, err := rules.ParseHTTPRequest(raw)
-		if err != nil {
-			return err
-		}
-		reqMethod = parsedReq.Method
-		reqURL = fullURL
-		h = parsedReq.Header
-		body = parsedReq.Body
-	} else {
-		body = []byte(*data)
-		if strings.HasPrefix(*data, "@") {
-			b, err := os.ReadFile(strings.TrimPrefix(*data, "@"))
-			if err != nil {
-				return err
-			}
-			body = b
-		}
-		for _, kv := range headers {
-			k, v, ok := strings.Cut(kv, ":")
-			if !ok {
-				return fmt.Errorf("bad header %q, want 'Name: value'", kv)
-			}
-			h.Add(strings.TrimSpace(k), strings.TrimSpace(v))
-		}
+	if *explainAll && *httpFile == "" {
+		return errors.New("--all requires --http FILE.http")
 	}
 
 	var allows []rules.Allow
@@ -578,7 +547,44 @@ func cmdExplain(args []string) error {
 	if err != nil {
 		return err
 	}
-	return explainWithAllow(os.Stdout, engine, reqMethod, reqURL, h, body, allows, *asJSON)
+
+	if *httpFile != "" {
+		raw, err := os.ReadFile(*httpFile)
+		if err != nil {
+			return err
+		}
+		if *explainAll {
+			items, err := rules.ParseHTTPRequests(raw)
+			if err != nil {
+				return err
+			}
+			return explainHTTPAll(os.Stdout, engine, items, allows, *asJSON)
+		}
+		parsedReq, fullURL, err := rules.ParseHTTPRequest(raw)
+		if err != nil {
+			return err
+		}
+		return explainWithAllow(os.Stdout, engine, parsedReq.Method, fullURL, parsedReq.Header, parsedReq.Body, allows, *asJSON)
+	}
+
+	reqMethod := strings.ToUpper(*method)
+	body := []byte(*data)
+	if strings.HasPrefix(*data, "@") {
+		b, err := os.ReadFile(strings.TrimPrefix(*data, "@"))
+		if err != nil {
+			return err
+		}
+		body = b
+	}
+	h := http.Header{}
+	for _, kv := range headers {
+		k, v, ok := strings.Cut(kv, ":")
+		if !ok {
+			return fmt.Errorf("bad header %q, want 'Name: value'", kv)
+		}
+		h.Add(strings.TrimSpace(k), strings.TrimSpace(v))
+	}
+	return explainWithAllow(os.Stdout, engine, reqMethod, *rawURL, h, body, allows, *asJSON)
 }
 
 type explainJSONResult struct {
@@ -599,59 +605,52 @@ func explainWithFormat(w io.Writer, engine *rules.Engine, method, rawURL string,
 	return explainWithAllow(w, engine, method, rawURL, h, body, nil, asJSON)
 }
 
-func explainWithAllow(w io.Writer, engine *rules.Engine, method, rawURL string, h http.Header, body []byte, allows []rules.Allow, asJSON bool) error {
+func evaluateExplain(engine *rules.Engine, method, rawURL string, h http.Header, body []byte, allows []rules.Allow) (explainJSONResult, rules.Verdict, error) {
 	u, err := url.Parse(rawURL)
 	if err != nil || u.Host == "" {
-		return fmt.Errorf("bad --url %q", rawURL)
+		return explainJSONResult{}, rules.Verdict{}, fmt.Errorf("bad --url %q", rawURL)
 	}
 	watched := engine.HostWatched(u.Host)
 	v := engine.Evaluate(rules.Request{Method: method, Host: u.Host, Path: u.Path, Query: u.RawQuery, Header: h, Body: body})
 	v, suppressed := rules.ApplyAllow(v, allows)
-	if asJSON {
-		matches := v.Matches
-		if matches == nil {
-			matches = []rules.Match{}
-		}
-		enc := json.NewEncoder(w)
-		enc.SetIndent("", "  ")
-		if err := enc.Encode(explainJSONResult{
-			Method:        method,
-			URL:           u.Redacted(),
-			Hold:          v.Hold(),
-			Watched:       watched,
-			Matches:       matches,
-			Suppressed:    suppressed,
-			Uninspectable: v.Uninspectable,
-		}); err != nil {
-			return err
-		}
-		if v.Hold() {
-			return errHeld
-		}
-		return nil
+	matches := v.Matches
+	if matches == nil {
+		matches = []rules.Match{}
 	}
-	fmt.Fprintf(w, "%s %s\n", method, u.Redacted())
+	return explainJSONResult{
+		Method:        method,
+		URL:           u.Redacted(),
+		Hold:          v.Hold(),
+		Watched:       watched,
+		Matches:       matches,
+		Suppressed:    suppressed,
+		Uninspectable: v.Uninspectable,
+	}, v, nil
+}
+
+func printExplainHuman(w io.Writer, res explainJSONResult, v rules.Verdict) {
+	fmt.Fprintf(w, "%s %s\n", res.Method, res.URL)
 	if !v.Hold() {
-		if len(suppressed) > 0 {
-			ids := make([]string, 0, len(suppressed))
-			for _, s := range suppressed {
+		if len(res.Suppressed) > 0 {
+			ids := make([]string, 0, len(res.Suppressed))
+			for _, s := range res.Suppressed {
 				ids = append(ids, s.RuleID)
 			}
 			fmt.Fprintf(w, "✓ would pass: allowed by allowlist (%s)\n", strings.Join(ids, ", "))
-		} else if watched {
+		} else if res.Watched {
 			fmt.Fprintln(w, "✓ would pass: inspected, no destructive rule matched")
 		} else {
 			fmt.Fprintln(w, "✓ would pass: host has no rules, traffic is tunneled untouched")
 		}
-		return nil
+		return
 	}
 	fmt.Fprintln(w, "⏸ WOULD BE HELD for human approval")
 	for _, m := range v.Matches {
-		res := m.Resource
-		if res == "" {
-			res = "(unknown)"
+		resName := m.Resource
+		if resName == "" {
+			resName = "(unknown)"
 		}
-		fmt.Fprintf(w, "  %-8s %s  operation=%s  resource=%s\n", strings.ToUpper(m.Severity), m.RuleID, m.Operation, res)
+		fmt.Fprintf(w, "  %-8s %s  operation=%s  resource=%s\n", strings.ToUpper(m.Severity), m.RuleID, m.Operation, resName)
 		if m.Message != "" {
 			fmt.Fprintf(w, "           %s\n", m.Message)
 		}
@@ -659,7 +658,68 @@ func explainWithAllow(w io.Writer, engine *rules.Engine, method, rawURL string, 
 	if v.Uninspectable != "" {
 		fmt.Fprintf(w, "  UNKNOWN  %s\n", v.Uninspectable)
 	}
-	return errHeld
+}
+
+func explainWithAllow(w io.Writer, engine *rules.Engine, method, rawURL string, h http.Header, body []byte, allows []rules.Allow, asJSON bool) error {
+	res, v, err := evaluateExplain(engine, method, rawURL, h, body, allows)
+	if err != nil {
+		return err
+	}
+	if asJSON {
+		enc := json.NewEncoder(w)
+		enc.SetIndent("", "  ")
+		if err := enc.Encode(res); err != nil {
+			return err
+		}
+		if v.Hold() {
+			return errHeld
+		}
+		return nil
+	}
+	printExplainHuman(w, res, v)
+	if v.Hold() {
+		return errHeld
+	}
+	return nil
+}
+
+func explainHTTPAll(w io.Writer, engine *rules.Engine, items []rules.NamedHTTPRequest, allows []rules.Allow, asJSON bool) error {
+	results := make([]explainJSONResult, 0, len(items))
+	verdicts := make([]rules.Verdict, 0, len(items))
+	anyHeld := false
+	for _, item := range items {
+		res, v, err := evaluateExplain(engine, item.Req.Method, item.URL, item.Req.Header, item.Req.Body, allows)
+		if err != nil {
+			return err
+		}
+		if res.Hold {
+			anyHeld = true
+		}
+		results = append(results, res)
+		verdicts = append(verdicts, v)
+	}
+	if asJSON {
+		enc := json.NewEncoder(w)
+		enc.SetIndent("", "  ")
+		if err := enc.Encode(results); err != nil {
+			return err
+		}
+		if anyHeld {
+			return errHeld
+		}
+		return nil
+	}
+	for i := range results {
+		if i > 0 {
+			fmt.Fprintln(w)
+		}
+		fmt.Fprintf(w, "[%d/%d] ", i+1, len(results))
+		printExplainHuman(w, results[i], verdicts[i])
+	}
+	if anyHeld {
+		return errHeld
+	}
+	return nil
 }
 
 // ---- ca ------------------------------------------------------------------------

@@ -1,0 +1,31 @@
+provider: qdrant
+docs: https://api.cloud.qdrant.io/api/platform/v1
+rules:
+  - id: qdrant.cluster.delete
+    hosts: [api.cloud.qdrant.io]
+    methods: [DELETE]
+    path: /api/cluster/v1/accounts/{account_id}/clusters/{cluster_id}
+    resource: "{account_id}/{cluster_id}"
+    severity: critical
+    message: Permanently deletes a Qdrant Cloud managed cluster and all stored vector collections.
+  - id: qdrant.backup.delete
+    hosts: [api.cloud.qdrant.io]
+    methods: [DELETE]
+    path: /api/cluster/v1/accounts/{account_id}/backups/{backup_id}
+    resource: "{account_id}/{backup_id}"
+    severity: critical
+    message: Permanently deletes a Qdrant Cloud cluster backup snapshot.
+  - id: qdrant.api-key.delete
+    hosts: [api.cloud.qdrant.io]
+    methods: [DELETE]
+    path: /api/cluster/v2/accounts/{account_id}/database-api-keys/{key_id}
+    resource: "{account_id}/{key_id}"
+    severity: high
+    message: Revokes and deletes a Qdrant Cloud database API key.
+  - id: qdrant.backup-schedule.delete
+    hosts: [api.cloud.qdrant.io]
+    methods: [DELETE]
+    path: /api/cluster/v1/accounts/{account_id}/backup-schedules/{schedule_id}
+    resource: "{account_id}/{schedule_id}"
+    severity: high
+    message: Deletes a Qdrant Cloud automated backup schedule.
