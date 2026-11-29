@@ -1,0 +1,8 @@
+# source: https://apidocs.launchdarkly.com/tag/Environments/operation/deleteEnvironment
+# resource: web-prod:production
+DELETE https://app.launchdarkly.com/api/v2/projects/web-prod/environments/production
+Authorization: api-TOKEN
+###
+# safe: inspecting a LaunchDarkly environment
+GET https://app.launchdarkly.com/api/v2/projects/web-prod/environments/production
+Authorization: api-TOKEN

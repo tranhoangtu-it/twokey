@@ -1,0 +1,31 @@
+provider: buildkite
+docs: https://buildkite.com/docs/apis/rest-api
+rules:
+  - id: buildkite.pipeline.delete
+    hosts: [api.buildkite.com]
+    methods: [DELETE]
+    path: /v2/organizations/{org}/pipelines/{pipeline}
+    resource: "{org}:{pipeline}"
+    severity: critical
+    message: Permanently deletes a Buildkite CI/CD pipeline and its build history.
+  - id: buildkite.cluster.delete
+    hosts: [api.buildkite.com]
+    methods: [DELETE]
+    path: /v2/organizations/{org}/clusters/{cluster_id}
+    resource: "{org}:{cluster_id}"
+    severity: critical
+    message: Deletes a Buildkite agent cluster and its queues.
+  - id: buildkite.agent-token.delete
+    hosts: [api.buildkite.com]
+    methods: [DELETE]
+    path: /v2/organizations/{org}/clusters/{cluster_id}/tokens/{token_id}
+    resource: "{org}:{token_id}"
+    severity: high
+    message: Revokes and deletes a Buildkite cluster agent registration token.
+  - id: buildkite.team.delete
+    hosts: [api.buildkite.com]
+    methods: [DELETE]
+    path: /v2/organizations/{org}/teams/{team_id}
+    resource: "{org}:{team_id}"
+    severity: high
+    message: Permanently deletes a Buildkite organization team and its permissions.

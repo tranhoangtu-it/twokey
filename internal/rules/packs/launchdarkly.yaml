@@ -1,0 +1,31 @@
+provider: launchdarkly
+docs: https://apidocs.launchdarkly.com/
+rules:
+  - id: launchdarkly.project.delete
+    hosts: [app.launchdarkly.com]
+    methods: [DELETE]
+    path: /api/v2/projects/{projectKey}
+    resource: "{projectKey}"
+    severity: critical
+    message: Permanently deletes a LaunchDarkly project and all its flags and environments.
+  - id: launchdarkly.environment.delete
+    hosts: [app.launchdarkly.com]
+    methods: [DELETE]
+    path: /api/v2/projects/{projectKey}/environments/{environmentKey}
+    resource: "{projectKey}:{environmentKey}"
+    severity: critical
+    message: Permanently deletes a LaunchDarkly environment and its targeting rules.
+  - id: launchdarkly.flag.delete
+    hosts: [app.launchdarkly.com]
+    methods: [DELETE]
+    path: /api/v2/projects/{projectKey}/flags/{featureFlagKey}
+    resource: "{projectKey}:{featureFlagKey}"
+    severity: high
+    message: Permanently deletes a LaunchDarkly feature flag from all environments.
+  - id: launchdarkly.webhook.delete
+    hosts: [app.launchdarkly.com]
+    methods: [DELETE]
+    path: /api/v2/webhooks/{id}
+    resource: "{id}"
+    severity: high
+    message: Deletes a LaunchDarkly event webhook integration.

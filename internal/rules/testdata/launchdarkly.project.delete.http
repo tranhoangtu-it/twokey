@@ -1,0 +1,8 @@
+# source: https://apidocs.launchdarkly.com/tag/Projects/operation/deleteProject
+# resource: web-prod
+DELETE https://app.launchdarkly.com/api/v2/projects/web-prod
+Authorization: api-TOKEN
+###
+# safe: inspecting a LaunchDarkly project
+GET https://app.launchdarkly.com/api/v2/projects/web-prod
+Authorization: api-TOKEN

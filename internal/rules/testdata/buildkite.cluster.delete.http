@@ -1,0 +1,8 @@
+# source: https://buildkite.com/docs/apis/rest-api/clusters#delete-a-cluster
+# resource: acme:521c8e2a-9a0b-4f1e-8c1b-112233445566
+DELETE https://api.buildkite.com/v2/organizations/acme/clusters/521c8e2a-9a0b-4f1e-8c1b-112233445566
+Authorization: Bearer TOKEN
+###
+# safe: inspecting a Buildkite cluster
+GET https://api.buildkite.com/v2/organizations/acme/clusters/521c8e2a-9a0b-4f1e-8c1b-112233445566
+Authorization: Bearer TOKEN

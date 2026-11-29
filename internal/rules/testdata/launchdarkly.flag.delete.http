@@ -1,0 +1,8 @@
+# source: https://apidocs.launchdarkly.com/tag/Feature-flags/operation/deleteFeatureFlag
+# resource: web-prod:enable-checkout
+DELETE https://app.launchdarkly.com/api/v2/projects/web-prod/flags/enable-checkout
+Authorization: api-TOKEN
+###
+# safe: retrieving a LaunchDarkly feature flag
+GET https://app.launchdarkly.com/api/v2/projects/web-prod/flags/enable-checkout
+Authorization: api-TOKEN

@@ -1,0 +1,8 @@
+# source: https://buildkite.com/docs/apis/rest-api/pipelines#delete-a-pipeline
+# resource: acme:billing-prod
+DELETE https://api.buildkite.com/v2/organizations/acme/pipelines/billing-prod
+Authorization: Bearer TOKEN
+###
+# safe: retrieving a Buildkite pipeline
+GET https://api.buildkite.com/v2/organizations/acme/pipelines/billing-prod
+Authorization: Bearer TOKEN

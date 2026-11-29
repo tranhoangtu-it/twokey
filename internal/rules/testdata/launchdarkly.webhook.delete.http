@@ -1,0 +1,8 @@
+# source: https://apidocs.launchdarkly.com/tag/Webhooks/operation/deleteWebhook
+# resource: 55a7b8c9d0e1f20011223344
+DELETE https://app.launchdarkly.com/api/v2/webhooks/55a7b8c9d0e1f20011223344
+Authorization: api-TOKEN
+###
+# safe: retrieving a LaunchDarkly webhook
+GET https://app.launchdarkly.com/api/v2/webhooks/55a7b8c9d0e1f20011223344
+Authorization: api-TOKEN

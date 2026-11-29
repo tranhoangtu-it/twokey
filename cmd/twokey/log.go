@@ -21,6 +21,7 @@ type logOptions struct {
 	n        int
 	provider string
 	rule     string
+	decision string
 	denied   bool
 	since    time.Duration
 	json     bool
@@ -32,12 +33,23 @@ type logOptions struct {
 // agent can send a huge URL) are counted as skipped, not printed.
 const maxAuditLine = 1 << 20
 
+func normalizeDecisionFilter(raw string) (string, error) {
+	d := strings.ToUpper(strings.TrimSpace(raw))
+	switch d {
+	case "", "APPROVED", "DENIED", "OBSERVED", "ALLOWLIST":
+		return d, nil
+	default:
+		return "", fmt.Errorf("invalid --decision %q (want approved, denied, observed, or allowlist)", raw)
+	}
+}
+
 func cmdLog(args []string) error {
 	fs := flag.NewFlagSet("log", flag.ContinueOnError)
 	var o logOptions
 	fs.IntVar(&o.n, "n", 20, "show the last N entries")
 	fs.StringVar(&o.provider, "provider", "", "only this provider (github, railway, postgres, …)")
 	fs.StringVar(&o.rule, "rule", "", "only entries matching this rule ID or '*' glob (e.g. github.repo.*, *.delete)")
+	fs.StringVar(&o.decision, "decision", "", "only entries with this decision (approved|denied|observed|allowlist)")
 	fs.BoolVar(&o.denied, "denied", false, "only requests that were not approved")
 	fs.DurationVar(&o.since, "since", 0, "only entries newer than this (e.g. 24h)")
 	fs.BoolVar(&o.json, "json", false, "print raw JSON lines (or JSON object with --stats)")
@@ -51,6 +63,11 @@ func cmdLog(args []string) error {
 	if o.since < 0 {
 		return fmt.Errorf("--since must be a positive duration such as 24h, got %s", o.since)
 	}
+	normDecision, err := normalizeDecisionFilter(o.decision)
+	if err != nil {
+		return err
+	}
+	o.decision = normDecision
 	home, err := homeDir()
 	if err != nil {
 		return err
@@ -333,6 +350,9 @@ func (p *logPrinter) finishStats() error {
 
 func keepEntry(e audit.Entry, o logOptions) bool {
 	if o.denied && e.Approved {
+		return false
+	}
+	if o.decision != "" && !strings.EqualFold(decisionLabel(e), strings.TrimSpace(o.decision)) {
 		return false
 	}
 	if o.since > 0 && e.Time.Before(o.now.Add(-o.since)) {

@@ -145,3 +145,19 @@ func TestLogRuleFilterAndRuleStats(t *testing.T) {
 		}
 	}
 }
+
+func TestLogDecisionFilter(t *testing.T) {
+	observed := runLog(t, logOptions{n: 20, decision: "observed"})
+	if !strings.Contains(observed, "OBSERVED") || strings.Contains(observed, "DENIED") || strings.Contains(observed, "APPROVED") {
+		t.Fatalf("expected only OBSERVED entries, got:\n%s", observed)
+	}
+
+	approved := runLog(t, logOptions{n: 20, decision: "APPROVED"})
+	if !strings.Contains(approved, "acme/old") || strings.Contains(approved, "acme/x") {
+		t.Fatalf("expected only APPROVED entry, got:\n%s", approved)
+	}
+
+	if _, err := normalizeDecisionFilter("bogus"); err == nil {
+		t.Fatal("expected invalid --decision error")
+	}
+}
