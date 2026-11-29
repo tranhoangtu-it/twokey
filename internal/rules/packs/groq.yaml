@@ -1,0 +1,31 @@
+provider: groq
+docs: https://console.groq.com/docs/api-reference
+rules:
+  - id: groq.file.delete
+    hosts: [api.groq.com]
+    methods: [DELETE]
+    path: /openai/v1/files/{file_id}
+    resource: "{file_id}"
+    severity: high
+    message: Permanently deletes an uploaded batch/training file from Groq.
+  - id: groq.batch.cancel
+    hosts: [api.groq.com]
+    methods: [POST]
+    path: /openai/v1/batches/{batch_id}/cancel
+    resource: "{batch_id}"
+    severity: high
+    message: Cancels an in-progress Groq batch inference job.
+  - id: groq.fine_tuning.delete
+    hosts: [api.groq.com]
+    methods: [DELETE]
+    path: /v1/fine_tunings/{fine_tuning_id}
+    resource: "{fine_tuning_id}"
+    severity: critical
+    message: Permanently deletes a fine-tuned LoRA/model resource on Groq.
+  - id: groq.webhook.delete
+    hosts: [api.groq.com]
+    methods: [DELETE]
+    path: /v1/webhooks/{webhook_id}
+    resource: "{webhook_id}"
+    severity: high
+    message: Deletes a Groq workspace event webhook subscription.

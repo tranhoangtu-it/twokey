@@ -1,0 +1,8 @@
+# source: https://docs.fireworks.ai/api-reference/delete-model
+# resource: acme-org/llama-prod
+DELETE https://api.fireworks.ai/v1/accounts/acme-org/models/llama-prod
+Authorization: Bearer TOKEN
+###
+# safe: listing/reading a Fireworks model
+GET https://api.fireworks.ai/v1/accounts/acme-org/models/llama-prod
+Authorization: Bearer TOKEN

@@ -152,7 +152,9 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
   schedules), Cloudinary (bulk resources, folders, upload presets, streaming profiles), Meilisearch
   Cloud (indexes, documents, batch deletes, keys), Weaviate Cloud (schema classes, objects, batch
   deletes, tenants), Replicate (models, model versions, deployments, training cancellations), ElevenLabs
-  (voices, Conversational AI agents, knowledge base docs, pronunciation dictionaries)
+  (voices, Conversational AI agents, knowledge base docs, pronunciation dictionaries), Fireworks AI
+  (models, deployments, fine-tuning jobs, datasets), Groq (files, batch cancellations, fine-tunings,
+  webhooks)
 
 Rules are small YAML files:
 
@@ -172,7 +174,7 @@ Resources can use path, GraphQL/AWS arguments, `{query.<key>}` and `{json.<dotte
 
 Every builtin rule ships a fixture: the destructive request copied from the provider's official
 API reference, plus look-alike requests that must pass — CI fails without one. Load your own rules
-with `--rules ./my-rules` and check them with `twokey rules test --rules ./my-rules`.
+with `--rules ./my-rules` and check them with `twokey rules test --rules ./my-rules --json`.
 **Adding a provider is the best first PR** — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Pre-approve what's safe in this project

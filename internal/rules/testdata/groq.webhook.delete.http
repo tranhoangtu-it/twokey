@@ -1,0 +1,8 @@
+# source: https://console.groq.com/docs/api-reference#webhooks
+# resource: wh_01jprod33
+DELETE https://api.groq.com/v1/webhooks/wh_01jprod33
+Authorization: Bearer TOKEN
+###
+# safe: retrieving a Groq webhook
+GET https://api.groq.com/v1/webhooks/wh_01jprod33
+Authorization: Bearer TOKEN

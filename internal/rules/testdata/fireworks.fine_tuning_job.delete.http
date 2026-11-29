@@ -1,0 +1,8 @@
+# source: https://docs.fireworks.ai/api-reference/delete-fine-tuning-job
+# resource: acme-org/ft-job-99
+DELETE https://api.fireworks.ai/v1/accounts/acme-org/fineTuningJobs/ft-job-99
+Authorization: Bearer TOKEN
+###
+# safe: reading a Fireworks fine-tuning job
+GET https://api.fireworks.ai/v1/accounts/acme-org/fineTuningJobs/ft-job-99
+Authorization: Bearer TOKEN

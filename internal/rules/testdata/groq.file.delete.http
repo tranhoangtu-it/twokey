@@ -1,0 +1,8 @@
+# source: https://console.groq.com/docs/api-reference#files-delete
+# resource: file_01jprod99
+DELETE https://api.groq.com/openai/v1/files/file_01jprod99
+Authorization: Bearer TOKEN
+###
+# safe: inspecting a Groq uploaded file
+GET https://api.groq.com/openai/v1/files/file_01jprod99
+Authorization: Bearer TOKEN

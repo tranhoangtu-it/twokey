@@ -1,0 +1,8 @@
+# source: https://console.groq.com/docs/api-reference#batches-cancel
+# resource: batch_01jprod77
+POST https://api.groq.com/openai/v1/batches/batch_01jprod77/cancel
+Authorization: Bearer TOKEN
+###
+# safe: retrieving Groq batch status
+GET https://api.groq.com/openai/v1/batches/batch_01jprod77
+Authorization: Bearer TOKEN

@@ -1,0 +1,8 @@
+# source: https://console.groq.com/docs/api-reference#fine-tunings
+# resource: ft_01jprod55
+DELETE https://api.groq.com/v1/fine_tunings/ft_01jprod55
+Authorization: Bearer TOKEN
+###
+# safe: retrieving a Groq fine-tuning
+GET https://api.groq.com/v1/fine_tunings/ft_01jprod55
+Authorization: Bearer TOKEN

@@ -1,0 +1,31 @@
+provider: fireworks
+docs: https://docs.fireworks.ai/api-reference/introduction
+rules:
+  - id: fireworks.model.delete
+    hosts: [api.fireworks.ai]
+    methods: [DELETE]
+    path: /v1/accounts/{account_id}/models/{model_id}
+    resource: "{account_id}/{model_id}"
+    severity: critical
+    message: Permanently deletes a fine-tuned or uploaded model from Fireworks AI.
+  - id: fireworks.deployment.delete
+    hosts: [api.fireworks.ai]
+    methods: [DELETE]
+    path: /v1/accounts/{account_id}/deployments/{deployment_id}
+    resource: "{account_id}/{deployment_id}"
+    severity: critical
+    message: Deletes a dedicated Fireworks AI inference deployment and tears down capacity.
+  - id: fireworks.fine_tuning_job.delete
+    hosts: [api.fireworks.ai]
+    methods: [DELETE]
+    path: /v1/accounts/{account_id}/fineTuningJobs/{job_id}
+    resource: "{account_id}/{job_id}"
+    severity: high
+    message: Deletes a Fireworks AI fine-tuning job record and artifacts.
+  - id: fireworks.dataset.delete
+    hosts: [api.fireworks.ai]
+    methods: [DELETE]
+    path: /v1/accounts/{account_id}/datasets/{dataset_id}
+    resource: "{account_id}/{dataset_id}"
+    severity: high
+    message: Permanently removes a training dataset from Fireworks AI.

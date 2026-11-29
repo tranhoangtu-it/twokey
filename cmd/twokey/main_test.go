@@ -457,10 +457,10 @@ func TestRulesStatsHumanAndJSON(t *testing.T) {
 	if err := json.Unmarshal(jsonBuf.Bytes(), &report); err != nil {
 		t.Fatalf("invalid stats json: %v\n%s", err, jsonBuf.String())
 	}
-	if report.TotalRules != 269 || report.TotalProviders != 67 {
-		t.Fatalf("expected 269 rules across 67 providers, got %d across %d", report.TotalRules, report.TotalProviders)
+	if report.TotalRules != 277 || report.TotalProviders != 69 {
+		t.Fatalf("expected 277 rules across 69 providers, got %d across %d", report.TotalRules, report.TotalProviders)
 	}
-	if report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 {
+	if report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 {
 		t.Fatalf("missing new packs in stats: %+v", report.ByProvider)
 	}
 

@@ -1,0 +1,8 @@
+# source: https://docs.fireworks.ai/api-reference/delete-dataset
+# resource: acme-org/ds-prod
+DELETE https://api.fireworks.ai/v1/accounts/acme-org/datasets/ds-prod
+Authorization: Bearer TOKEN
+###
+# safe: inspecting a Fireworks dataset
+GET https://api.fireworks.ai/v1/accounts/acme-org/datasets/ds-prod
+Authorization: Bearer TOKEN

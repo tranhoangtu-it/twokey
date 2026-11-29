@@ -66,7 +66,7 @@ Usage:
   twokey explain --method M --url U [-H k:v] [--data D] [--json] would this request be held?
   twokey explain --http FILE.http [--all] [--only-hold] [--json] evaluate requests in a .http file
   twokey rules [--rules DIR] [--provider P] [--severity S] [--host H] [--id PAT] [--method M] [-q TEXT] [--stats] [--json] list destructive-operation rules
-  twokey rules test --rules DIR [--fixtures DIR]       check your rules against .http fixtures
+  twokey rules test --rules DIR [--fixtures DIR] [--json]       check your rules against .http fixtures
   twokey ca init|path|trust|reset                      manage the local CA
   twokey ca untrust [--retired]                        remove twokey CAs (or only old ones) from the OS store
   twokey uninstall [--purge]                           remove OS trust + Docker objects (and ~/.twokey)
