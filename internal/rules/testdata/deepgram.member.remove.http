@@ -1,0 +1,9 @@
+# source: https://developers.deepgram.com/reference
+# resource: usr_member_42
+DELETE https://api.deepgram.com/v1/projects/proj_voice_prod/members/usr_member_42
+Authorization: Token TOKEN
+
+###
+# safe: listing Deepgram project members
+GET https://api.deepgram.com/v1/projects/proj_voice_prod/members
+Authorization: Token TOKEN

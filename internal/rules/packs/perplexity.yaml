@@ -1,0 +1,31 @@
+provider: perplexity
+docs: https://docs.perplexity.ai
+rules:
+  - id: perplexity.async_chat.delete
+    hosts: [api.perplexity.ai]
+    methods: [DELETE]
+    path: /async/chat/completions/{request_id}
+    resource: "{request_id}"
+    severity: high
+    message: Cancels and deletes an asynchronous Perplexity Sonar request and its stored response.
+  - id: perplexity.file.delete
+    hosts: [api.perplexity.ai]
+    methods: [DELETE]
+    path: /files/{file_id}
+    resource: "{file_id}"
+    severity: high
+    message: Permanently deletes an uploaded file from your Perplexity workspace.
+  - id: perplexity.collection.delete
+    hosts: [api.perplexity.ai]
+    methods: [DELETE]
+    path: /collections/{collection_id}
+    resource: "{collection_id}"
+    severity: critical
+    message: Permanently deletes a shared Perplexity Space/Collection and removes member access.
+  - id: perplexity.api_key.revoke
+    hosts: [api.perplexity.ai]
+    methods: [DELETE]
+    path: /api-keys/{key_id}
+    resource: "{key_id}"
+    severity: critical
+    message: Revokes a Perplexity API key, breaking all services and agents using it.

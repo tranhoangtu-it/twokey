@@ -1,0 +1,9 @@
+# source: https://docs.perplexity.ai
+# resource: req_demo_async_01
+DELETE https://api.perplexity.ai/async/chat/completions/req_demo_async_01
+Authorization: Bearer TOKEN
+
+###
+# safe: fetching async Perplexity completion status
+GET https://api.perplexity.ai/async/chat/completions/req_demo_async_01
+Authorization: Bearer TOKEN

@@ -1,0 +1,9 @@
+# source: https://developers.deepgram.com/reference
+# resource: mdl_custom_v2
+DELETE https://api.deepgram.com/v1/projects/proj_voice_prod/models/mdl_custom_v2
+Authorization: Token TOKEN
+
+###
+# safe: reading custom Deepgram model details
+GET https://api.deepgram.com/v1/projects/proj_voice_prod/models/mdl_custom_v2
+Authorization: Token TOKEN

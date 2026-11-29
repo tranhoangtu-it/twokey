@@ -1,0 +1,9 @@
+# source: https://developers.deepgram.com/reference
+# resource: proj_voice_prod
+DELETE https://api.deepgram.com/v1/projects/proj_voice_prod
+Authorization: Token TOKEN
+
+###
+# safe: inspecting a Deepgram project
+GET https://api.deepgram.com/v1/projects/proj_voice_prod
+Authorization: Token TOKEN

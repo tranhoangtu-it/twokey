@@ -1,0 +1,9 @@
+# source: https://docs.perplexity.ai
+# resource: file_demo_901
+DELETE https://api.perplexity.ai/files/file_demo_901
+Authorization: Bearer TOKEN
+
+###
+# safe: listing Perplexity files
+GET https://api.perplexity.ai/files
+Authorization: Bearer TOKEN

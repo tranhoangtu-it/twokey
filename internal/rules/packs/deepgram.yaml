@@ -1,0 +1,31 @@
+provider: deepgram
+docs: https://developers.deepgram.com/reference
+rules:
+  - id: deepgram.project.delete
+    hosts: [api.deepgram.com]
+    methods: [DELETE]
+    path: /v1/projects/{project_id}
+    resource: "{project_id}"
+    severity: critical
+    message: Permanently deletes a Deepgram project along with all keys, models, and usage data.
+  - id: deepgram.key.delete
+    hosts: [api.deepgram.com]
+    methods: [DELETE]
+    path: /v1/projects/{project_id}/keys/{key_id}
+    resource: "{key_id}"
+    severity: critical
+    message: Revokes and deletes a Deepgram API key immediately.
+  - id: deepgram.member.remove
+    hosts: [api.deepgram.com]
+    methods: [DELETE]
+    path: /v1/projects/{project_id}/members/{member_id}
+    resource: "{member_id}"
+    severity: high
+    message: Removes a collaborator from a Deepgram project.
+  - id: deepgram.model.delete
+    hosts: [api.deepgram.com]
+    methods: [DELETE]
+    path: /v1/projects/{project_id}/models/{model_id}
+    resource: "{model_id}"
+    severity: critical
+    message: Permanently deletes a custom trained Deepgram speech model.

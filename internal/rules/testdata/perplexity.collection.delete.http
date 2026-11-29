@@ -1,0 +1,9 @@
+# source: https://docs.perplexity.ai
+# resource: col_team_kb
+DELETE https://api.perplexity.ai/collections/col_team_kb
+Authorization: Bearer TOKEN
+
+###
+# safe: reading a Perplexity collection
+GET https://api.perplexity.ai/collections/col_team_kb
+Authorization: Bearer TOKEN

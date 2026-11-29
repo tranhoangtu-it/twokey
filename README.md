@@ -120,7 +120,7 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
 
 ## What's covered
 
-`twokey rules` lists all 293 rules across 73 providers (supports `--provider`, `--severity`, `--host`, `--id`, `--method`, `-q`/`--query`, `--stats`, and `--json`):
+`twokey rules` lists all 301 rules across 75 providers (supports `--provider`, `--severity`, `--host`, `--id`, `--method`, `-q`/`--query`, `--providers`, `--stats`, and `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,
@@ -156,7 +156,8 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
   (models, deployments, fine-tuning jobs, datasets), Groq (files, batch cancellations, fine-tunings,
   webhooks), Together AI (endpoints, fine-tunes, files, cancellations), Mistral AI (models, agents,
   files, fine-tuning jobs), Modal (apps, volumes, secrets, environments), Cohere (fine-tuned models,
-  datasets, connectors, embed jobs)
+  datasets, connectors, embed jobs), Perplexity (async requests, files, collections, API keys),
+  Deepgram (projects, API keys, members, custom models)
 
 Rules are small YAML files:
 

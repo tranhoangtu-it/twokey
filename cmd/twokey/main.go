@@ -65,7 +65,7 @@ Usage:
   twokey replay <scenario> [--live]                    replay a real-world incident
   twokey explain --method M --url U [-H k:v] [--data D] [--json] would this request be held?
   twokey explain --http FILE.http [--all] [--only-hold] [--json] evaluate requests in a .http file
-  twokey rules [--rules DIR] [--provider P] [--severity S] [--host H] [--id PAT] [--method M] [-q TEXT] [--stats] [--json] list destructive-operation rules
+  twokey rules [--rules DIR] [--provider P] [--severity S] [--host H] [--id PAT] [--method M] [-q TEXT] [--providers] [--stats] [--json] list destructive-operation rules
   twokey rules test --rules DIR [--fixtures DIR] [--json]       check your rules against .http fixtures
   twokey ca init|path|trust|reset                      manage the local CA
   twokey ca untrust [--retired]                        remove twokey CAs (or only old ones) from the OS store
@@ -227,6 +227,7 @@ func cmdRules(args []string) error {
 	var queryFilter string
 	fs.StringVar(&queryFilter, "query", "", "search rule ID, provider, message, path, or host by keyword")
 	fs.StringVar(&queryFilter, "q", "", "shorthand for --query")
+	providersOnly := fs.Bool("providers", false, "list unique matching providers and rule counts")
 	statsFlag := fs.Bool("stats", false, "summarize rule counts by severity and provider")
 	asJSON := fs.Bool("json", false, "output rules as JSON")
 	if err := fs.Parse(args); err != nil {
@@ -237,13 +238,14 @@ func cmdRules(args []string) error {
 		return err
 	}
 	return writeRulesWithQuery(os.Stdout, engine, ruleListFilter{
-		Provider: *provider,
-		Severity: *severity,
-		Host:     *host,
-		ID:       *idPattern,
-		Method:   *methodFilter,
-		Query:    queryFilter,
-		Stats:    *statsFlag,
+		Provider:      *provider,
+		Severity:      *severity,
+		Host:          *host,
+		ID:            *idPattern,
+		Method:        *methodFilter,
+		Query:         queryFilter,
+		ProvidersOnly: *providersOnly,
+		Stats:         *statsFlag,
 	}, *asJSON)
 }
 
@@ -265,13 +267,19 @@ type rulesStatsReport struct {
 }
 
 type ruleListFilter struct {
-	Provider string
-	Severity string
-	Host     string
-	ID       string
-	Method   string
-	Query    string
-	Stats    bool
+	Provider      string
+	Severity      string
+	Host          string
+	ID            string
+	Method        string
+	Query         string
+	ProvidersOnly bool
+	Stats         bool
+}
+
+type providerRuleCount struct {
+	Provider string `json:"provider"`
+	Rules    int    `json:"rules"`
 }
 
 func writeRules(w io.Writer, engine *rules.Engine, asJSON bool) error {
@@ -439,7 +447,7 @@ func writeRulesWithQuery(w io.Writer, engine *rules.Engine, f ruleListFilter, as
 		list = append(list, r)
 	}
 
-	if f.Stats {
+	if f.Stats || f.ProvidersOnly {
 		bySeverity := map[string]int{"critical": 0, "high": 0, "medium": 0, "low": 0}
 		byProvider := map[string]int{}
 		for _, r := range list {
@@ -450,6 +458,29 @@ func writeRulesWithQuery(w io.Writer, engine *rules.Engine, f ruleListFilter, as
 			bySeverity[sev]++
 			byProvider[r.Provider()]++
 		}
+		provNames := make([]string, 0, len(byProvider))
+		for p := range byProvider {
+			provNames = append(provNames, p)
+		}
+		sort.Strings(provNames)
+
+		if f.ProvidersOnly {
+			if asJSON {
+				rows := make([]providerRuleCount, 0, len(provNames))
+				for _, p := range provNames {
+					rows = append(rows, providerRuleCount{Provider: p, Rules: byProvider[p]})
+				}
+				enc := json.NewEncoder(w)
+				enc.SetIndent("", "  ")
+				return enc.Encode(rows)
+			}
+			for _, p := range provNames {
+				fmt.Fprintf(w, "%s (%d)\n", p, byProvider[p])
+			}
+			fmt.Fprintf(w, "\n%d provider(s) (%d rules)\n", len(provNames), len(list))
+			return nil
+		}
+
 		if asJSON {
 			enc := json.NewEncoder(w)
 			enc.SetIndent("", "  ")
@@ -470,12 +501,7 @@ func writeRulesWithQuery(w io.Writer, engine *rules.Engine, f ruleListFilter, as
 			bySeverity["medium"],
 			bySeverity["low"],
 		)
-		if len(byProvider) > 0 {
-			provNames := make([]string, 0, len(byProvider))
-			for p := range byProvider {
-				provNames = append(provNames, p)
-			}
-			sort.Strings(provNames)
+		if len(provNames) > 0 {
 			fmt.Fprintln(w, "Providers:")
 			for _, p := range provNames {
 				fmt.Fprintf(w, "  %-18s %d\n", p, byProvider[p])

@@ -1,0 +1,9 @@
+# source: https://docs.perplexity.ai
+# resource: key_pplx_demo
+DELETE https://api.perplexity.ai/api-keys/key_pplx_demo
+Authorization: Bearer TOKEN
+
+###
+# safe: listing Perplexity API keys
+GET https://api.perplexity.ai/api-keys
+Authorization: Bearer TOKEN

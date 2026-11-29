@@ -458,10 +458,10 @@ func TestRulesStatsHumanAndJSON(t *testing.T) {
 	if err := json.Unmarshal(jsonBuf.Bytes(), &report); err != nil {
 		t.Fatalf("invalid stats json: %v\n%s", err, jsonBuf.String())
 	}
-	if report.TotalRules != 293 || report.TotalProviders != 73 {
-		t.Fatalf("expected 293 rules across 73 providers, got %d across %d", report.TotalRules, report.TotalProviders)
+	if report.TotalRules != 301 || report.TotalProviders != 75 {
+		t.Fatalf("expected 301 rules across 75 providers, got %d across %d", report.TotalRules, report.TotalProviders)
 	}
-	if report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
+	if report.ByProvider["perplexity"] != 4 || report.ByProvider["deepgram"] != 4 || report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
 		t.Fatalf("missing new packs in stats: %+v", report.ByProvider)
 	}
 
@@ -722,5 +722,39 @@ func TestWriteEnvVarsShellsAndJSON(t *testing.T) {
 	var badBuf bytes.Buffer
 	if err := writeEnvVars(&badBuf, vars, "tcsh", false); err == nil {
 		t.Fatal("expected error for unsupported shell")
+	}
+}
+
+func TestRulesProvidersListHumanAndJSON(t *testing.T) {
+	engine, err := loadEngine("")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var humanBuf bytes.Buffer
+	if err := writeRulesWithQuery(&humanBuf, engine, ruleListFilter{
+		Severity:      "critical",
+		Query:         "perplexity",
+		ProvidersOnly: true,
+	}, false); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(humanBuf.String(), "perplexity (2)") || !strings.Contains(humanBuf.String(), "1 provider(s) (2 rules)") {
+		t.Fatalf("unexpected providers human output:\n%s", humanBuf.String())
+	}
+
+	var jsonBuf bytes.Buffer
+	if err := writeRulesWithQuery(&jsonBuf, engine, ruleListFilter{
+		Host:          "api.deepgram.com",
+		ProvidersOnly: true,
+	}, true); err != nil {
+		t.Fatal(err)
+	}
+	var got []providerRuleCount
+	if err := json.Unmarshal(jsonBuf.Bytes(), &got); err != nil {
+		t.Fatalf("invalid providers json: %v\n%s", err, jsonBuf.String())
+	}
+	if len(got) != 1 || got[0].Provider != "deepgram" || got[0].Rules != 4 {
+		t.Fatalf("unexpected providers json: %+v", got)
 	}
 }
