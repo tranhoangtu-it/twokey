@@ -398,3 +398,47 @@ func TestRulesHostFilter(t *testing.T) {
 		t.Fatalf("unexpected mailgun host filter output:\n%s", mailgunText.String())
 	}
 }
+
+func TestRulesIDAndMethodFilters(t *testing.T) {
+	engine, err := loadEngine("")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var idJSON bytes.Buffer
+	if err := writeRulesWithQuery(&idJSON, engine, ruleListFilter{
+		ID:     "tailscale.*.delete",
+		Method: "delete",
+	}, true); err != nil {
+		t.Fatal(err)
+	}
+	var tailscaleRules []ruleJSON
+	if err := json.Unmarshal(idJSON.Bytes(), &tailscaleRules); err != nil {
+		t.Fatalf("invalid json: %v\n%s", err, idJSON.String())
+	}
+	if len(tailscaleRules) != 4 {
+		t.Fatalf("expected 4 tailscale delete rules, got %d: %+v", len(tailscaleRules), tailscaleRules)
+	}
+
+	var clerkText bytes.Buffer
+	if err := writeRulesWithQuery(&clerkText, engine, ruleListFilter{
+		Provider: "clerk",
+		Method:   "POST",
+	}, false); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(clerkText.String(), "0 rules across 0 providers") {
+		t.Fatalf("expected 0 clerk POST rules, got:\n%s", clerkText.String())
+	}
+
+	var postBuf bytes.Buffer
+	if err := writeRulesWithQuery(&postBuf, engine, ruleListFilter{
+		ID:     "railway.volume.*",
+		Method: "post",
+	}, false); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(postBuf.String(), "railway.volume.delete") || !strings.Contains(postBuf.String(), "1 rules across 1 providers") {
+		t.Fatalf("expected graphql mutation rule to match POST method, got:\n%s", postBuf.String())
+	}
+}

@@ -1,0 +1,8 @@
+# source: https://clerk.com/docs/reference/backend-api/tag/users/delete/users/{user_id}
+# resource: user_2abc123def
+DELETE https://api.clerk.com/v1/users/user_2abc123def
+Authorization: Bearer TOKEN
+###
+# safe: fetching a Clerk user
+GET https://api.clerk.com/v1/users/user_2abc123def
+Authorization: Bearer TOKEN

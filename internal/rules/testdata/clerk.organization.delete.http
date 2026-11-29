@@ -1,0 +1,8 @@
+# source: https://clerk.com/docs/reference/backend-api/tag/organizations/delete/organizations/{organization_id}
+# resource: org_2xyz987uvw
+DELETE https://api.clerk.com/v1/organizations/org_2xyz987uvw
+Authorization: Bearer TOKEN
+###
+# safe: retrieving a Clerk organization
+GET https://api.clerk.com/v1/organizations/org_2xyz987uvw
+Authorization: Bearer TOKEN

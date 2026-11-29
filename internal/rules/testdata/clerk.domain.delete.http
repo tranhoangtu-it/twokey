@@ -1,0 +1,8 @@
+# source: https://clerk.com/docs/reference/backend-api/tag/domains/delete/domains/{domain_id}
+# resource: dmn_2mno456pqr
+DELETE https://api.clerk.com/v1/domains/dmn_2mno456pqr
+Authorization: Bearer TOKEN
+###
+# safe: listing Clerk domains
+GET https://api.clerk.com/v1/domains
+Authorization: Bearer TOKEN

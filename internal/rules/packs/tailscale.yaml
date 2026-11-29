@@ -1,0 +1,31 @@
+provider: tailscale
+docs: https://tailscale.com/api
+rules:
+  - id: tailscale.device.delete
+    hosts: [api.tailscale.com]
+    methods: [DELETE]
+    path: /api/v2/device/{device_id}
+    resource: "{device_id}"
+    severity: critical
+    message: Deletes a device from a Tailscale tailnet.
+  - id: tailscale.key.delete
+    hosts: [api.tailscale.com]
+    methods: [DELETE]
+    path: /api/v2/tailnet/{tailnet}/keys/{key_id}
+    resource: "{tailnet}:{key_id}"
+    severity: high
+    message: Deletes a Tailscale auth key or API access token.
+  - id: tailscale.webhook.delete
+    hosts: [api.tailscale.com]
+    methods: [DELETE]
+    path: /api/v2/webhooks/{endpoint_id}
+    resource: "{endpoint_id}"
+    severity: high
+    message: Deletes a Tailscale tailnet event webhook endpoint.
+  - id: tailscale.posture-integration.delete
+    hosts: [api.tailscale.com]
+    methods: [DELETE]
+    path: /api/v2/posture/integrations/{id}
+    resource: "{id}"
+    severity: high
+    message: Deletes a device posture integration from a Tailscale tailnet.

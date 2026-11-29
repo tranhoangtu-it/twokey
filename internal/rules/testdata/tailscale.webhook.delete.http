@@ -1,0 +1,8 @@
+# source: https://tailscale.com/api#tag/webhooks/delete/webhooks/{endpointId}
+# resource: whk_0011223344
+DELETE https://api.tailscale.com/api/v2/webhooks/whk_0011223344
+Authorization: Bearer TOKEN
+###
+# safe: inspecting a Tailscale webhook endpoint
+GET https://api.tailscale.com/api/v2/webhooks/whk_0011223344
+Authorization: Bearer TOKEN

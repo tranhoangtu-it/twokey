@@ -1,0 +1,8 @@
+# source: https://tailscale.com/api#tag/devices/delete/device/{deviceId}
+# resource: 1234567890
+DELETE https://api.tailscale.com/api/v2/device/1234567890
+Authorization: Bearer TOKEN
+###
+# safe: inspecting a Tailscale device
+GET https://api.tailscale.com/api/v2/device/1234567890
+Authorization: Bearer TOKEN

@@ -64,7 +64,7 @@ Usage:
   twokey replay <scenario> [--live]                    replay a real-world incident
   twokey explain --method M --url U [-H k:v] [--data D] [--json] would this request be held?
   twokey explain --http FILE.http [--json]             evaluate the first request in a .http file
-  twokey rules [--rules DIR] [--provider P] [--severity S] [--host H] [--json] list destructive-operation rules
+  twokey rules [--rules DIR] [--provider P] [--severity S] [--host H] [--id PAT] [--method M] [--json] list destructive-operation rules
   twokey rules test --rules DIR [--fixtures DIR]       check your rules against .http fixtures
   twokey ca init|path|trust|reset                      manage the local CA
   twokey ca untrust [--retired]                        remove twokey CAs (or only old ones) from the OS store
@@ -221,6 +221,8 @@ func cmdRules(args []string) error {
 	provider := fs.String("provider", "", "filter rules by provider name")
 	severity := fs.String("severity", "", "filter rules by severity (critical|high|medium|low)")
 	host := fs.String("host", "", "filter rules watching this hostname or domain suffix")
+	idPattern := fs.String("id", "", "filter rules by ID substring or * wildcard pattern")
+	methodFilter := fs.String("method", "", "filter rules matching HTTP method (e.g. DELETE, POST)")
 	asJSON := fs.Bool("json", false, "output rules as JSON")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -229,7 +231,13 @@ func cmdRules(args []string) error {
 	if err != nil {
 		return err
 	}
-	return writeRulesWithFilters(os.Stdout, engine, *provider, *severity, *host, *asJSON)
+	return writeRulesWithQuery(os.Stdout, engine, ruleListFilter{
+		Provider: *provider,
+		Severity: *severity,
+		Host:     *host,
+		ID:       *idPattern,
+		Method:   *methodFilter,
+	}, *asJSON)
 }
 
 type ruleJSON struct {
@@ -242,12 +250,23 @@ type ruleJSON struct {
 	Message  string   `json:"message"`
 }
 
+type ruleListFilter struct {
+	Provider string
+	Severity string
+	Host     string
+	ID       string
+	Method   string
+}
+
 func writeRules(w io.Writer, engine *rules.Engine, asJSON bool) error {
-	return writeRulesWithFilters(w, engine, "", "", "", asJSON)
+	return writeRulesWithQuery(w, engine, ruleListFilter{}, asJSON)
 }
 
 func writeRulesFiltered(w io.Writer, engine *rules.Engine, providerFilter, severityFilter string, asJSON bool) error {
-	return writeRulesWithFilters(w, engine, providerFilter, severityFilter, "", asJSON)
+	return writeRulesWithQuery(w, engine, ruleListFilter{
+		Provider: providerFilter,
+		Severity: severityFilter,
+	}, asJSON)
 }
 
 func normalizeSeverityFilter(raw string) (string, error) {
@@ -296,13 +315,64 @@ func ruleMatchesHostFilter(r rules.Rule, wantHost string) bool {
 	return false
 }
 
+func wildcardMatchFold(pattern, candidate string) bool {
+	p := strings.ToLower(strings.TrimSpace(pattern))
+	if p == "" {
+		return true
+	}
+	s := strings.ToLower(candidate)
+	if !strings.Contains(p, "*") {
+		return strings.Contains(s, p)
+	}
+	parts := strings.Split(p, "*")
+	if parts[0] != "" && !strings.HasPrefix(s, parts[0]) {
+		return false
+	}
+	s = s[len(parts[0]):]
+	for _, part := range parts[1 : len(parts)-1] {
+		if part == "" {
+			continue
+		}
+		idx := strings.Index(s, part)
+		if idx < 0 {
+			return false
+		}
+		s = s[idx+len(part):]
+	}
+	last := parts[len(parts)-1]
+	return last == "" || strings.HasSuffix(s, last)
+}
+
+func ruleMatchesMethodFilter(r rules.Rule, wantMethod string) bool {
+	want := strings.ToUpper(strings.TrimSpace(wantMethod))
+	if want == "" {
+		return true
+	}
+	for _, m := range r.Methods {
+		if strings.EqualFold(strings.TrimSpace(m), want) {
+			return true
+		}
+	}
+	return len(r.Methods) == 0 && (r.GraphQL != nil || r.AWS != nil) && want == http.MethodPost
+}
+
 func writeRulesWithFilters(w io.Writer, engine *rules.Engine, providerFilter, severityFilter, hostFilter string, asJSON bool) error {
-	wantProvider := strings.ToLower(strings.TrimSpace(providerFilter))
-	wantSeverity, err := normalizeSeverityFilter(severityFilter)
+	return writeRulesWithQuery(w, engine, ruleListFilter{
+		Provider: providerFilter,
+		Severity: severityFilter,
+		Host:     hostFilter,
+	}, asJSON)
+}
+
+func writeRulesWithQuery(w io.Writer, engine *rules.Engine, f ruleListFilter, asJSON bool) error {
+	wantProvider := strings.ToLower(strings.TrimSpace(f.Provider))
+	wantSeverity, err := normalizeSeverityFilter(f.Severity)
 	if err != nil {
 		return err
 	}
-	wantHost := normalizeHostFilter(hostFilter)
+	wantHost := normalizeHostFilter(f.Host)
+	wantID := strings.TrimSpace(f.ID)
+	wantMethod := strings.TrimSpace(f.Method)
 
 	all := engine.Rules()
 	sort.SliceStable(all, func(i, j int) bool { return all[i].Provider() < all[j].Provider() })
@@ -319,6 +389,12 @@ func writeRulesWithFilters(w io.Writer, engine *rules.Engine, providerFilter, se
 			continue
 		}
 		if !ruleMatchesHostFilter(r, wantHost) {
+			continue
+		}
+		if !wildcardMatchFold(wantID, r.ID) {
+			continue
+		}
+		if !ruleMatchesMethodFilter(r, wantMethod) {
 			continue
 		}
 		list = append(list, r)

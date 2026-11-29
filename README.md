@@ -120,7 +120,7 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
 
 ## What's covered
 
-`twokey rules` lists all 205 rules across 51 providers (supports `--provider`, `--severity`, `--host`, and `--json`):
+`twokey rules` lists all 213 rules across 53 providers (supports `--provider`, `--severity`, `--host`, `--id`, `--method`, and `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,
@@ -142,7 +142,8 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
   Grafana (dashboards, folders, data sources, alert rules), Postmark (servers, domains, sender
   signatures, webhooks), Bunny.net (pull zones, storage zones, DNS zones, cache purge), Mailgun
   (domains, routes, webhooks, mailing lists), SendGrid (API keys, authenticated domains, subusers,
-  templates)
+  templates), Tailscale (devices, auth keys, webhooks, device posture integrations), Clerk (users,
+  organizations, domains, Svix webhooks)
 
 Rules are small YAML files:
 

@@ -1,0 +1,8 @@
+# source: https://clerk.com/docs/reference/backend-api/tag/webhooks/delete/webhooks/svix
+# resource: svix
+DELETE https://api.clerk.com/v1/webhooks/svix
+Authorization: Bearer TOKEN
+###
+# safe: inspecting Svix webhook integration
+GET https://api.clerk.com/v1/webhooks/svix
+Authorization: Bearer TOKEN

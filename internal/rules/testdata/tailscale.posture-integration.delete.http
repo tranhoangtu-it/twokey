@@ -1,0 +1,8 @@
+# source: https://tailscale.com/api#tag/deviceposture/delete/posture/integrations/{id}
+# resource: pi_99887766
+DELETE https://api.tailscale.com/api/v2/posture/integrations/pi_99887766
+Authorization: Bearer TOKEN
+###
+# safe: retrieving Tailscale posture integrations
+GET https://api.tailscale.com/api/v2/posture/integrations/pi_99887766
+Authorization: Bearer TOKEN
