@@ -116,11 +116,11 @@ If the resource name itself ends in `--for <duration>`, typing it exactly approv
 
 Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB to
 `audit.jsonl.1` … `.3`; very long URLs or SQL are truncated in the log); read it with `twokey log`
-(`--denied`, `--provider railway`, `--since 24h`, `--stats`, `--json`), which also reads the rotated files.
+(`--denied`, `--provider railway`, `--rule '*.delete'`, `--since 24h`, `--stats`, `--json`), which also reads the rotated files.
 
 ## What's covered
 
-`twokey rules` lists all 189 rules across 47 providers (supports `--provider`, `--severity`, and `--json`):
+`twokey rules` lists all 197 rules across 49 providers (supports `--provider`, `--severity`, and `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,
@@ -139,7 +139,8 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
   policies, schedules, users), Resend (domains, API keys, audiences, webhooks), Linear (issues,
   projects, teams, webhooks), Okta (users, apps, groups, identity providers), Fastly (services,
   domains, backends, purge_all), Confluent Cloud (clusters, environments, API keys, connectors),
-  Grafana (dashboards, folders, data sources, alert rules)
+  Grafana (dashboards, folders, data sources, alert rules), Postmark (servers, domains, sender
+  signatures, webhooks), Bunny.net (pull zones, storage zones, DNS zones, cache purge)
 
 Rules are small YAML files:
 

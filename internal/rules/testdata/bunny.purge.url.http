@@ -1,0 +1,8 @@
+# source: https://docs.bunny.net/reference/purgepublic_index
+# resource: cache-purge
+POST https://api.bunny.net/purge?url=https://cdn.example.com/app.js
+AccessKey: TOKEN
+###
+# safe: listing pull zones is read-only
+GET https://api.bunny.net/pullzone
+AccessKey: TOKEN

@@ -1,0 +1,8 @@
+# source: https://postmarkapp.com/developer/api/servers-api#delete-a-server
+# resource: 123456
+DELETE https://api.postmarkapp.com/servers/123456
+X-Postmark-Account-Token: TOKEN
+###
+# safe: inspecting a Postmark server
+GET https://api.postmarkapp.com/servers/123456
+X-Postmark-Account-Token: TOKEN

@@ -1,0 +1,8 @@
+# source: https://postmarkapp.com/developer/api/domains-api#delete-domain
+# resource: 98765
+DELETE https://api.postmarkapp.com/domains/98765
+X-Postmark-Account-Token: TOKEN
+###
+# safe: retrieving domain DKIM status
+GET https://api.postmarkapp.com/domains/98765
+X-Postmark-Account-Token: TOKEN

@@ -1,0 +1,31 @@
+provider: postmark
+docs: https://postmarkapp.com/developer/api/overview
+rules:
+  - id: postmark.server.delete
+    hosts: [api.postmarkapp.com]
+    methods: [DELETE]
+    path: /servers/{server_id}
+    resource: "{server_id}"
+    severity: critical
+    message: Permanently deletes a Postmark mail server and its message streams.
+  - id: postmark.domain.delete
+    hosts: [api.postmarkapp.com]
+    methods: [DELETE]
+    path: /domains/{domain_id}
+    resource: "{domain_id}"
+    severity: high
+    message: Deletes a verified sender domain from Postmark.
+  - id: postmark.signature.delete
+    hosts: [api.postmarkapp.com]
+    methods: [DELETE]
+    path: /senders/{signature_id}
+    resource: "{signature_id}"
+    severity: high
+    message: Deletes a Postmark sender signature identity.
+  - id: postmark.webhook.delete
+    hosts: [api.postmarkapp.com]
+    methods: [DELETE]
+    path: /webhooks/{webhook_id}
+    resource: "{webhook_id}"
+    severity: high
+    message: Deletes a configured Postmark webhook subscription.

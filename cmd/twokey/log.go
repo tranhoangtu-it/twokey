@@ -20,6 +20,7 @@ import (
 type logOptions struct {
 	n        int
 	provider string
+	rule     string
 	denied   bool
 	since    time.Duration
 	json     bool
@@ -36,6 +37,7 @@ func cmdLog(args []string) error {
 	var o logOptions
 	fs.IntVar(&o.n, "n", 20, "show the last N entries")
 	fs.StringVar(&o.provider, "provider", "", "only this provider (github, railway, postgres, …)")
+	fs.StringVar(&o.rule, "rule", "", "only entries matching this rule ID or '*' glob (e.g. github.repo.*, *.delete)")
 	fs.BoolVar(&o.denied, "denied", false, "only requests that were not approved")
 	fs.DurationVar(&o.since, "since", 0, "only entries newer than this (e.g. 24h)")
 	fs.BoolVar(&o.json, "json", false, "print raw JSON lines (or JSON object with --stats)")
@@ -113,10 +115,16 @@ type logPrinter struct {
 	observed  int
 	allowlist int
 	providers map[string]int
+	rules     map[string]int
 }
 
 func newLogPrinter(w io.Writer, o logOptions) *logPrinter {
-	return &logPrinter{w: w, o: o, providers: make(map[string]int)}
+	return &logPrinter{
+		w:         w,
+		o:         o,
+		providers: make(map[string]int),
+		rules:     make(map[string]int),
+	}
 }
 
 // read consumes one file. Lines longer than maxAuditLine are skipped
@@ -185,16 +193,23 @@ func (p *logPrinter) recordStat(e audit.Entry) {
 		return
 	}
 	seen := make(map[string]struct{}, len(e.Matches))
+	seenRules := make(map[string]struct{}, len(e.Matches))
 	for _, m := range e.Matches {
 		prov := strings.ToLower(strings.TrimSpace(m.Provider))
 		if prov == "" {
 			prov = "unknown"
 		}
-		if _, ok := seen[prov]; ok {
-			continue
+		if _, ok := seen[prov]; !ok {
+			seen[prov] = struct{}{}
+			p.providers[prov]++
 		}
-		seen[prov] = struct{}{}
-		p.providers[prov]++
+		ruleID := strings.ToLower(strings.TrimSpace(m.RuleID))
+		if ruleID != "" {
+			if _, ok := seenRules[ruleID]; !ok {
+				seenRules[ruleID] = struct{}{}
+				p.rules[ruleID]++
+			}
+		}
 	}
 }
 
@@ -255,6 +270,7 @@ type logStatsReport struct {
 	Allowlist int            `json:"allowlist"`
 	Malformed int            `json:"malformed"`
 	Providers map[string]int `json:"providers"`
+	Rules     map[string]int `json:"rules,omitempty"`
 }
 
 func (p *logPrinter) finishStats() error {
@@ -267,6 +283,7 @@ func (p *logPrinter) finishStats() error {
 			Allowlist: p.allowlist,
 			Malformed: p.malformed,
 			Providers: p.providers,
+			Rules:     p.rules,
 		})
 		if err != nil {
 			return err
@@ -297,6 +314,17 @@ func (p *logPrinter) finishStats() error {
 			fmt.Fprintf(p.w, "  %-16s %d\n", approval.Clean(name), p.providers[name])
 		}
 	}
+	if len(p.rules) > 0 {
+		ruleNames := make([]string, 0, len(p.rules))
+		for k := range p.rules {
+			ruleNames = append(ruleNames, k)
+		}
+		sort.Strings(ruleNames)
+		fmt.Fprintln(p.w, "Rules:")
+		for _, name := range ruleNames {
+			fmt.Fprintf(p.w, "  %-28s %d\n", approval.Clean(name), p.rules[name])
+		}
+	}
 	if p.malformed > 0 {
 		fmt.Fprintf(p.w, "(skipped %d malformed line(s))\n", p.malformed)
 	}
@@ -311,14 +339,61 @@ func keepEntry(e audit.Entry, o logOptions) bool {
 		return false
 	}
 	if o.provider != "" {
+		matched := false
 		for _, m := range e.Matches {
 			if strings.EqualFold(m.Provider, o.provider) {
-				return true
+				matched = true
+				break
 			}
 		}
-		return false
+		if !matched {
+			return false
+		}
+	}
+	if o.rule != "" {
+		matched := false
+		for _, m := range e.Matches {
+			if matchRuleFilter(o.rule, m.RuleID) {
+				matched = true
+				break
+			}
+		}
+		if !matched {
+			return false
+		}
 	}
 	return true
+}
+
+// matchRuleFilter checks whether ruleID matches pattern (case-insensitive, '*' matches zero or more chars).
+func matchRuleFilter(pattern, ruleID string) bool {
+	pat := strings.ToLower(strings.TrimSpace(pattern))
+	id := strings.ToLower(strings.TrimSpace(ruleID))
+	if pat == "" || pat == "*" {
+		return true
+	}
+	pi, si := 0, 0
+	starIdx, matchIdx := -1, 0
+	for si < len(id) {
+		if pi < len(pat) && pat[pi] == id[si] {
+			pi++
+			si++
+		} else if pi < len(pat) && pat[pi] == '*' {
+			starIdx = pi
+			matchIdx = si
+			pi++
+		} else if starIdx != -1 {
+			pi = starIdx + 1
+			matchIdx++
+			si = matchIdx
+		} else {
+			return false
+		}
+	}
+	for pi < len(pat) && pat[pi] == '*' {
+		pi++
+	}
+	return pi == len(pat)
 }
 
 func decisionLabel(e audit.Entry) string {

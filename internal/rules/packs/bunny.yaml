@@ -1,0 +1,31 @@
+provider: bunny
+docs: https://docs.bunny.net/reference/bunnynet-api-overview
+rules:
+  - id: bunny.pullzone.delete
+    hosts: [api.bunny.net]
+    methods: [DELETE]
+    path: /pullzone/{id}
+    resource: "{id}"
+    severity: critical
+    message: Deletes a Bunny.net CDN pull zone and stops edge caching for its hostnames.
+  - id: bunny.storagezone.delete
+    hosts: [api.bunny.net]
+    methods: [DELETE]
+    path: /storagezone/{id}
+    resource: "{id}"
+    severity: critical
+    message: Permanently deletes a Bunny.net edge storage zone and its stored objects.
+  - id: bunny.dnszone.delete
+    hosts: [api.bunny.net]
+    methods: [DELETE]
+    path: /dnszone/{id}
+    resource: "{id}"
+    severity: critical
+    message: Deletes a Bunny.net DNS zone and all DNS records within it.
+  - id: bunny.purge.url
+    hosts: [api.bunny.net]
+    methods: [POST]
+    path: /purge
+    resource: "cache-purge"
+    severity: high
+    message: Purges cached assets from Bunny.net edge nodes.

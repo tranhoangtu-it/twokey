@@ -1,0 +1,8 @@
+# source: https://postmarkapp.com/developer/api/signatures-api#delete-signature
+# resource: 554433
+DELETE https://api.postmarkapp.com/senders/554433
+X-Postmark-Account-Token: TOKEN
+###
+# safe: viewing sender signature details
+GET https://api.postmarkapp.com/senders/554433
+X-Postmark-Account-Token: TOKEN

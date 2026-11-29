@@ -1,0 +1,8 @@
+# source: https://docs.bunny.net/reference/pullzonepublic_delete
+# resource: 42019
+DELETE https://api.bunny.net/pullzone/42019
+AccessKey: TOKEN
+###
+# safe: fetching pull zone configuration
+GET https://api.bunny.net/pullzone/42019
+AccessKey: TOKEN

@@ -1,0 +1,8 @@
+# source: https://postmarkapp.com/developer/api/webhooks-api#delete-webhook
+# resource: 778899
+DELETE https://api.postmarkapp.com/webhooks/778899
+X-Postmark-Server-Token: TOKEN
+###
+# safe: listing webhook configuration
+GET https://api.postmarkapp.com/webhooks/778899
+X-Postmark-Server-Token: TOKEN

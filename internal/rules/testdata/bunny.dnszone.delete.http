@@ -1,0 +1,8 @@
+# source: https://docs.bunny.net/reference/dnszonepublic_delete
+# resource: 33045
+DELETE https://api.bunny.net/dnszone/33045
+AccessKey: TOKEN
+###
+# safe: inspecting DNS zone records
+GET https://api.bunny.net/dnszone/33045
+AccessKey: TOKEN

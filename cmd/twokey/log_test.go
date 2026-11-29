@@ -119,4 +119,29 @@ func TestLogStatsHumanAndJSON(t *testing.T) {
 	if got.Providers["github"] != 2 || len(got.Providers) != 1 {
 		t.Fatalf("unexpected provider breakdown: %+v", got.Providers)
 	}
+	if got.Rules["github.repo.delete"] != 2 {
+		t.Fatalf("unexpected rule breakdown: %+v", got.Rules)
+	}
+}
+
+func TestLogRuleFilterAndRuleStats(t *testing.T) {
+	globOut := runLog(t, logOptions{n: 20, rule: "github.*"})
+	if !strings.Contains(globOut, "acme/old") || !strings.Contains(globOut, "acme/x") {
+		t.Fatalf("expected github entries in:\n%s", globOut)
+	}
+	if strings.Contains(globOut, "pg-data-prod") || strings.Contains(globOut, "users") {
+		t.Fatalf("non-github entry leaked into github.* filter:\n%s", globOut)
+	}
+
+	suffixOut := runLog(t, logOptions{n: 20, rule: "*.delete", provider: "railway"})
+	if !strings.Contains(suffixOut, "pg-data-prod") || strings.Contains(suffixOut, "acme/x") {
+		t.Fatalf("combined --provider railway --rule *.delete mismatch:\n%s", suffixOut)
+	}
+
+	statsOut := runLog(t, logOptions{stats: true, rule: "postgres.*"})
+	for _, want := range []string{"Total: 1", "Rules:", "postgres.drop-table"} {
+		if !strings.Contains(statsOut, want) {
+			t.Fatalf("missing %q in rule stats:\n%s", want, statsOut)
+		}
+	}
 }

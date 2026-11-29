@@ -1,0 +1,8 @@
+# source: https://docs.bunny.net/reference/storagezonepublic_delete
+# resource: 88210
+DELETE https://api.bunny.net/storagezone/88210
+AccessKey: TOKEN
+###
+# safe: checking storage zone metadata
+GET https://api.bunny.net/storagezone/88210
+AccessKey: TOKEN
