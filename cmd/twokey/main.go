@@ -336,6 +336,7 @@ func cmdExplain(args []string) error {
 	httpFile := fs.String("http", "", "evaluate first request from a .http file")
 	data := fs.String("data", "", "request body, or @file")
 	dir := fs.String("rules", "", "extra rule pack directory")
+	allowFile := fs.String("allow", "", "apply allowlist YAML file to verdict")
 	asJSON := fs.Bool("json", false, "output verdict as JSON")
 	var headers headerFlags
 	fs.Var(&headers, "H", "header 'Name: value' (repeatable)")
@@ -384,11 +385,23 @@ func cmdExplain(args []string) error {
 		}
 	}
 
+	var allows []rules.Allow
+	if *allowFile != "" {
+		b, err := os.ReadFile(*allowFile)
+		if err != nil {
+			return err
+		}
+		allows, err = rules.ParseAllow(b)
+		if err != nil {
+			return fmt.Errorf("allow file %s: %w", *allowFile, err)
+		}
+	}
+
 	engine, err := loadEngine(*dir)
 	if err != nil {
 		return err
 	}
-	return explainWithFormat(os.Stdout, engine, reqMethod, reqURL, h, body, *asJSON)
+	return explainWithAllow(os.Stdout, engine, reqMethod, reqURL, h, body, allows, *asJSON)
 }
 
 type explainJSONResult struct {
@@ -397,6 +410,7 @@ type explainJSONResult struct {
 	Hold          bool          `json:"hold"`
 	Watched       bool          `json:"watched"`
 	Matches       []rules.Match `json:"matches"`
+	Suppressed    []rules.Match `json:"suppressed,omitempty"`
 	Uninspectable string        `json:"uninspectable,omitempty"`
 }
 
@@ -405,12 +419,17 @@ func explain(w io.Writer, engine *rules.Engine, method, rawURL string, h http.He
 }
 
 func explainWithFormat(w io.Writer, engine *rules.Engine, method, rawURL string, h http.Header, body []byte, asJSON bool) error {
+	return explainWithAllow(w, engine, method, rawURL, h, body, nil, asJSON)
+}
+
+func explainWithAllow(w io.Writer, engine *rules.Engine, method, rawURL string, h http.Header, body []byte, allows []rules.Allow, asJSON bool) error {
 	u, err := url.Parse(rawURL)
 	if err != nil || u.Host == "" {
 		return fmt.Errorf("bad --url %q", rawURL)
 	}
 	watched := engine.HostWatched(u.Host)
 	v := engine.Evaluate(rules.Request{Method: method, Host: u.Host, Path: u.Path, Query: u.RawQuery, Header: h, Body: body})
+	v, suppressed := rules.ApplyAllow(v, allows)
 	if asJSON {
 		matches := v.Matches
 		if matches == nil {
@@ -424,6 +443,7 @@ func explainWithFormat(w io.Writer, engine *rules.Engine, method, rawURL string,
 			Hold:          v.Hold(),
 			Watched:       watched,
 			Matches:       matches,
+			Suppressed:    suppressed,
 			Uninspectable: v.Uninspectable,
 		}); err != nil {
 			return err
@@ -435,7 +455,13 @@ func explainWithFormat(w io.Writer, engine *rules.Engine, method, rawURL string,
 	}
 	fmt.Fprintf(w, "%s %s\n", method, u.Redacted())
 	if !v.Hold() {
-		if watched {
+		if len(suppressed) > 0 {
+			ids := make([]string, 0, len(suppressed))
+			for _, s := range suppressed {
+				ids = append(ids, s.RuleID)
+			}
+			fmt.Fprintf(w, "✓ would pass: allowed by allowlist (%s)\n", strings.Join(ids, ", "))
+		} else if watched {
 			fmt.Fprintln(w, "✓ would pass: inspected, no destructive rule matched")
 		} else {
 			fmt.Fprintln(w, "✓ would pass: host has no rules, traffic is tunneled untouched")

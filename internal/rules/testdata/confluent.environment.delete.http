@@ -1,0 +1,8 @@
+# source: https://docs.confluent.io/cloud/current/api.html#tag/Environments-(orgv2)/operation/deleteorgv2Environment
+# resource: env-abc123
+DELETE https://api.confluent.cloud/org/v2/environments/env-abc123
+Authorization: Basic TOKEN
+###
+# safe: describing the Confluent environment
+GET https://api.confluent.cloud/org/v2/environments/env-abc123
+Authorization: Basic TOKEN

@@ -1,0 +1,8 @@
+# source: https://www.fastly.com/documentation/reference/api/services/service/#delete-service
+# resource: SU1Z0isxP7zGVKX40Z1234
+DELETE https://api.fastly.com/service/SU1Z0isxP7zGVKX40Z1234
+Fastly-Key: TOKEN
+###
+# safe: inspecting the Fastly service details
+GET https://api.fastly.com/service/SU1Z0isxP7zGVKX40Z1234
+Fastly-Key: TOKEN

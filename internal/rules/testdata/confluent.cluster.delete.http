@@ -1,0 +1,8 @@
+# source: https://docs.confluent.io/cloud/current/api.html#tag/Clusters-(cmkv2)/operation/deletecmkv2Cluster
+# resource: lkc-123456
+DELETE https://api.confluent.cloud/cmk/v2/clusters/lkc-123456
+Authorization: Basic TOKEN
+###
+# safe: describing the Kafka cluster
+GET https://api.confluent.cloud/cmk/v2/clusters/lkc-123456
+Authorization: Basic TOKEN

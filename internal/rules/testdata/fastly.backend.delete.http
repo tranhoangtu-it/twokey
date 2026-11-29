@@ -1,0 +1,8 @@
+# source: https://www.fastly.com/documentation/reference/api/services/backend/#delete-backend
+# resource: SU1Z0isxP7zGVKX40Z1234:origin-primary
+DELETE https://api.fastly.com/service/SU1Z0isxP7zGVKX40Z1234/version/3/backend/origin-primary
+Fastly-Key: TOKEN
+###
+# safe: fetching backend configuration
+GET https://api.fastly.com/service/SU1Z0isxP7zGVKX40Z1234/version/3/backend/origin-primary
+Fastly-Key: TOKEN

@@ -1,0 +1,8 @@
+# source: https://www.fastly.com/documentation/reference/api/purging/#purge-all
+# resource: SU1Z0isxP7zGVKX40Z1234
+POST https://api.fastly.com/service/SU1Z0isxP7zGVKX40Z1234/purge_all
+Fastly-Key: TOKEN
+###
+# safe: fetching service purge status / stats
+GET https://api.fastly.com/service/SU1Z0isxP7zGVKX40Z1234/purge_all
+Fastly-Key: TOKEN

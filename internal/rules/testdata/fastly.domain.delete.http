@@ -1,0 +1,8 @@
+# source: https://www.fastly.com/documentation/reference/api/services/domain/#delete-domain
+# resource: SU1Z0isxP7zGVKX40Z1234:api.example.com
+DELETE https://api.fastly.com/service/SU1Z0isxP7zGVKX40Z1234/version/3/domain/api.example.com
+Fastly-Key: TOKEN
+###
+# safe: fetching domain configuration
+GET https://api.fastly.com/service/SU1Z0isxP7zGVKX40Z1234/version/3/domain/api.example.com
+Fastly-Key: TOKEN

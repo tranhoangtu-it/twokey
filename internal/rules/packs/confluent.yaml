@@ -1,0 +1,31 @@
+provider: confluent
+docs: https://docs.confluent.io/cloud/current/api.html
+rules:
+  - id: confluent.cluster.delete
+    hosts: [api.confluent.cloud]
+    methods: [DELETE]
+    path: /cmk/v2/clusters/{id}
+    resource: "{id}"
+    severity: critical
+    message: Permanently deletes a Confluent Cloud Kafka cluster and its topics.
+  - id: confluent.environment.delete
+    hosts: [api.confluent.cloud]
+    methods: [DELETE]
+    path: /org/v2/environments/{id}
+    resource: "{id}"
+    severity: critical
+    message: Deletes a Confluent Cloud environment and all resources within it.
+  - id: confluent.api-key.delete
+    hosts: [api.confluent.cloud]
+    methods: [DELETE]
+    path: /iam/v2/api-keys/{id}
+    resource: "{id}"
+    severity: high
+    message: Permanently revokes and deletes a Confluent Cloud API key.
+  - id: confluent.connector.delete
+    hosts: [api.confluent.cloud]
+    methods: [DELETE]
+    path: /connect/v1/environments/{env_id}/clusters/{cluster_id}/connectors/{connector_name}
+    resource: "{cluster_id}/{connector_name}"
+    severity: high
+    message: Deletes a managed Kafka Connect connector from Confluent Cloud.

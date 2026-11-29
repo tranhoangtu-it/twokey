@@ -1,0 +1,31 @@
+provider: fastly
+docs: https://www.fastly.com/documentation/reference/api/
+rules:
+  - id: fastly.service.delete
+    hosts: [api.fastly.com]
+    methods: [DELETE]
+    path: /service/{service_id}
+    resource: "{service_id}"
+    severity: critical
+    message: Permanently deletes a Fastly CDN service and its active configuration.
+  - id: fastly.domain.delete
+    hosts: [api.fastly.com]
+    methods: [DELETE]
+    path: /service/{service_id}/version/{version_id}/domain/{name}
+    resource: "{service_id}:{name}"
+    severity: high
+    message: Removes a domain routing entry from a Fastly service version.
+  - id: fastly.backend.delete
+    hosts: [api.fastly.com]
+    methods: [DELETE]
+    path: /service/{service_id}/version/{version_id}/backend/{name}
+    resource: "{service_id}:{name}"
+    severity: high
+    message: Deletes an origin backend server from a Fastly service version.
+  - id: fastly.purge.all
+    hosts: [api.fastly.com]
+    methods: [POST]
+    path: /service/{service_id}/purge_all
+    resource: "{service_id}"
+    severity: high
+    message: Purges the entire cached content of a Fastly service at once.

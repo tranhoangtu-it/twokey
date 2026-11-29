@@ -1,0 +1,8 @@
+# source: https://docs.confluent.io/cloud/current/api.html#tag/Connectors-(connectv1)/operation/deleteConnectv1Connector
+# resource: lkc-123456/s3-sink-prod
+DELETE https://api.confluent.cloud/connect/v1/environments/env-abc123/clusters/lkc-123456/connectors/s3-sink-prod
+Authorization: Basic TOKEN
+###
+# safe: reading connector status
+GET https://api.confluent.cloud/connect/v1/environments/env-abc123/clusters/lkc-123456/connectors/s3-sink-prod
+Authorization: Basic TOKEN

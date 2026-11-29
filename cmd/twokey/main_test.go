@@ -245,3 +245,59 @@ func TestExplainFromHTTPFile(t *testing.T) {
 		t.Fatal("expected error when passing both --http and --url")
 	}
 }
+
+func TestExplainWithAllowlist(t *testing.T) {
+	allowYAML := []byte(strings.Join([]string{
+		"allow:",
+		"  - rule: fastly.purge.all",
+		"    resource: SU1Z0isxP7zGVKX40Z1234",
+		"    reason: staging CDN purge allowed in CI",
+	}, "\n"))
+	allows, err := rules.ParseAllow(allowYAML)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	engine, err := loadEngine("")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Matching allow entry suppresses hold and records suppressed match in JSON
+	var jsonBuf bytes.Buffer
+	if err := explainWithAllow(&jsonBuf, engine, "POST", "https://api.fastly.com/service/SU1Z0isxP7zGVKX40Z1234/purge_all", nil, nil, allows, true); err != nil {
+		t.Fatalf("expected allowed purge to pass, got %v", err)
+	}
+	var res explainJSONResult
+	if err := json.Unmarshal(jsonBuf.Bytes(), &res); err != nil {
+		t.Fatalf("invalid json: %v\n%s", err, jsonBuf.String())
+	}
+	if res.Hold || len(res.Matches) != 0 || len(res.Suppressed) != 1 || res.Suppressed[0].RuleID != "fastly.purge.all" {
+		t.Fatalf("unexpected explain allow result: %+v", res)
+	}
+
+	// Text output explains why it passed
+	var textBuf bytes.Buffer
+	if err := explainWithAllow(&textBuf, engine, "POST", "https://api.fastly.com/service/SU1Z0isxP7zGVKX40Z1234/purge_all", nil, nil, allows, false); err != nil {
+		t.Fatalf("expected allowed purge text output to pass, got %v", err)
+	}
+	if !strings.Contains(textBuf.String(), "allowed by allowlist (fastly.purge.all)") {
+		t.Fatalf("expected allowlist note in output, got:\n%s", textBuf.String())
+	}
+
+	// Non-matching resource stays held; missing --allow file fails
+	if err := explainWithAllow(&bytes.Buffer{}, engine, "DELETE", "https://api.confluent.cloud/cmk/v2/clusters/lkc-prod", nil, nil, allows, false); !errors.Is(err, errHeld) {
+		t.Fatalf("expected unmatched confluent cluster delete to stay held, got %v", err)
+	}
+
+	allowPath := filepath.Join(t.TempDir(), "allow.yaml")
+	if err := os.WriteFile(allowPath, allowYAML, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := cmdExplain([]string{"--method", "POST", "--url", "https://api.fastly.com/service/SU1Z0isxP7zGVKX40Z1234/purge_all", "--allow", allowPath}); err != nil {
+		t.Fatalf("cmdExplain --allow failed: %v", err)
+	}
+	if err := cmdExplain([]string{"--method", "GET", "--url", "https://api.fastly.com/service/x", "--allow", filepath.Join(t.TempDir(), "missing.yaml")}); err == nil {
+		t.Fatal("expected error when --allow file does not exist")
+	}
+}

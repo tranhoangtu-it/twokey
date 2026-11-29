@@ -1,0 +1,8 @@
+# source: https://docs.confluent.io/cloud/current/api.html#tag/API-Keys-(iamv2)/operation/deleteIamV2ApiKey
+# resource: AKIAEXAMPLEKEY123
+DELETE https://api.confluent.cloud/iam/v2/api-keys/AKIAEXAMPLEKEY123
+Authorization: Basic TOKEN
+###
+# safe: inspecting API key metadata
+GET https://api.confluent.cloud/iam/v2/api-keys/AKIAEXAMPLEKEY123
+Authorization: Basic TOKEN
