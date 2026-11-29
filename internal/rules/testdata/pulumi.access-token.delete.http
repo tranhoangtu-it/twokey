@@ -1,0 +1,8 @@
+# source: https://www.pulumi.com/docs/iac/clouds-and-services/pulumi-cloud/rest-api/#delete-token
+# resource: tok_prod_123
+DELETE https://api.pulumi.com/api/user/tokens/tok_prod_123
+Authorization: token TOKEN
+###
+# safe: listing Pulumi personal access tokens
+GET https://api.pulumi.com/api/user/tokens
+Authorization: token TOKEN

@@ -442,3 +442,35 @@ func TestRulesIDAndMethodFilters(t *testing.T) {
 		t.Fatalf("expected graphql mutation rule to match POST method, got:\n%s", postBuf.String())
 	}
 }
+
+func TestRulesStatsHumanAndJSON(t *testing.T) {
+	engine, err := loadEngine("")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var jsonBuf bytes.Buffer
+	if err := writeRulesWithQuery(&jsonBuf, engine, ruleListFilter{Stats: true}, true); err != nil {
+		t.Fatal(err)
+	}
+	var report rulesStatsReport
+	if err := json.Unmarshal(jsonBuf.Bytes(), &report); err != nil {
+		t.Fatalf("invalid stats json: %v\n%s", err, jsonBuf.String())
+	}
+	if report.TotalRules != 237 || report.TotalProviders != 59 {
+		t.Fatalf("expected 237 rules across 59 providers, got %d across %d", report.TotalRules, report.TotalProviders)
+	}
+	if report.ByProvider["pulumi"] != 4 || report.ByProvider["cockroachdb"] != 4 {
+		t.Fatalf("missing new packs in stats: %+v", report.ByProvider)
+	}
+
+	var humanBuf bytes.Buffer
+	if err := writeRulesWithQuery(&humanBuf, engine, ruleListFilter{Provider: "pulumi", Stats: true}, false); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"Rules: 4 across 1 provider(s)", "critical: 2, high: 2", "Providers:", "pulumi             4"} {
+		if !strings.Contains(humanBuf.String(), want) {
+			t.Fatalf("missing %q in rules --stats output:\n%s", want, humanBuf.String())
+		}
+	}
+}

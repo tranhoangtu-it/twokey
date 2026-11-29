@@ -1,0 +1,8 @@
+# source: https://www.pulumi.com/docs/iac/clouds-and-services/pulumi-cloud/rest-api/#delete-webhook
+# resource: acme:deploy-hook
+DELETE https://api.pulumi.com/api/orgs/acme/hooks/deploy-hook
+Authorization: token TOKEN
+###
+# safe: reading a Pulumi Cloud webhook
+GET https://api.pulumi.com/api/orgs/acme/hooks/deploy-hook
+Authorization: token TOKEN

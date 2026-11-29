@@ -1,0 +1,8 @@
+# source: https://www.cockroachlabs.com/docs/api/cloud/v1#delete-/api/v1/clusters/-cluster_id-/databases/-name-
+# resource: crdb-prod-01:billing
+DELETE https://cockroachlabs.cloud/api/v1/clusters/crdb-prod-01/databases/billing
+Authorization: Bearer TOKEN
+###
+# safe: listing databases on a CockroachDB cluster
+GET https://cockroachlabs.cloud/api/v1/clusters/crdb-prod-01/databases
+Authorization: Bearer TOKEN

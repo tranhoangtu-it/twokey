@@ -1,0 +1,8 @@
+# source: https://www.cockroachlabs.com/docs/api/cloud/v1#delete-/api/v1/clusters/-cluster_id-
+# resource: crdb-prod-01
+DELETE https://cockroachlabs.cloud/api/v1/clusters/crdb-prod-01
+Authorization: Bearer TOKEN
+###
+# safe: inspecting a CockroachDB Cloud cluster
+GET https://cockroachlabs.cloud/api/v1/clusters/crdb-prod-01
+Authorization: Bearer TOKEN

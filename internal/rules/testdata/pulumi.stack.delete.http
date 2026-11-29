@@ -1,0 +1,8 @@
+# source: https://www.pulumi.com/docs/iac/clouds-and-services/pulumi-cloud/rest-api/#delete-stack
+# resource: acme/core-infra/prod
+DELETE https://api.pulumi.com/api/stacks/acme/core-infra/prod
+Authorization: token TOKEN
+###
+# safe: retrieving a Pulumi stack
+GET https://api.pulumi.com/api/stacks/acme/core-infra/prod
+Authorization: token TOKEN

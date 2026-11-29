@@ -1,0 +1,31 @@
+provider: cockroachdb
+docs: https://www.cockroachlabs.com/docs/api/cloud/v1
+rules:
+  - id: cockroachdb.cluster.delete
+    hosts: [cockroachlabs.cloud]
+    methods: [DELETE]
+    path: /api/v1/clusters/{cluster_id}
+    resource: "{cluster_id}"
+    severity: critical
+    message: Permanently deletes a CockroachDB Cloud cluster and all of its data.
+  - id: cockroachdb.database.delete
+    hosts: [cockroachlabs.cloud]
+    methods: [DELETE]
+    path: /api/v1/clusters/{cluster_id}/databases/{name}
+    resource: "{cluster_id}:{name}"
+    severity: critical
+    message: Permanently drops a database in a CockroachDB Cloud cluster.
+  - id: cockroachdb.sql-user.delete
+    hosts: [cockroachlabs.cloud]
+    methods: [DELETE]
+    path: /api/v1/clusters/{cluster_id}/sql-users/{name}
+    resource: "{cluster_id}:{name}"
+    severity: high
+    message: Deletes a SQL user from a CockroachDB Cloud cluster.
+  - id: cockroachdb.service-account.delete
+    hosts: [cockroachlabs.cloud]
+    methods: [DELETE]
+    path: /api/v1/service-accounts/{id}
+    resource: "{id}"
+    severity: high
+    message: Permanently deletes a CockroachDB Cloud organization service account.

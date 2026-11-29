@@ -64,7 +64,7 @@ Usage:
   twokey replay <scenario> [--live]                    replay a real-world incident
   twokey explain --method M --url U [-H k:v] [--data D] [--json] would this request be held?
   twokey explain --http FILE.http [--json]             evaluate the first request in a .http file
-  twokey rules [--rules DIR] [--provider P] [--severity S] [--host H] [--id PAT] [--method M] [--json] list destructive-operation rules
+  twokey rules [--rules DIR] [--provider P] [--severity S] [--host H] [--id PAT] [--method M] [--stats] [--json] list destructive-operation rules
   twokey rules test --rules DIR [--fixtures DIR]       check your rules against .http fixtures
   twokey ca init|path|trust|reset                      manage the local CA
   twokey ca untrust [--retired]                        remove twokey CAs (or only old ones) from the OS store
@@ -223,6 +223,7 @@ func cmdRules(args []string) error {
 	host := fs.String("host", "", "filter rules watching this hostname or domain suffix")
 	idPattern := fs.String("id", "", "filter rules by ID substring or * wildcard pattern")
 	methodFilter := fs.String("method", "", "filter rules matching HTTP method (e.g. DELETE, POST)")
+	statsFlag := fs.Bool("stats", false, "summarize rule counts by severity and provider")
 	asJSON := fs.Bool("json", false, "output rules as JSON")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -237,6 +238,7 @@ func cmdRules(args []string) error {
 		Host:     *host,
 		ID:       *idPattern,
 		Method:   *methodFilter,
+		Stats:    *statsFlag,
 	}, *asJSON)
 }
 
@@ -250,12 +252,20 @@ type ruleJSON struct {
 	Message  string   `json:"message"`
 }
 
+type rulesStatsReport struct {
+	TotalRules     int            `json:"total_rules"`
+	TotalProviders int            `json:"total_providers"`
+	BySeverity     map[string]int `json:"by_severity"`
+	ByProvider     map[string]int `json:"by_provider"`
+}
+
 type ruleListFilter struct {
 	Provider string
 	Severity string
 	Host     string
 	ID       string
 	Method   string
+	Stats    bool
 }
 
 func writeRules(w io.Writer, engine *rules.Engine, asJSON bool) error {
@@ -398,6 +408,51 @@ func writeRulesWithQuery(w io.Writer, engine *rules.Engine, f ruleListFilter, as
 			continue
 		}
 		list = append(list, r)
+	}
+
+	if f.Stats {
+		bySeverity := map[string]int{"critical": 0, "high": 0, "medium": 0, "low": 0}
+		byProvider := map[string]int{}
+		for _, r := range list {
+			sev := strings.ToLower(strings.TrimSpace(r.Severity))
+			if sev == "" {
+				sev = "high"
+			}
+			bySeverity[sev]++
+			byProvider[r.Provider()]++
+		}
+		if asJSON {
+			enc := json.NewEncoder(w)
+			enc.SetIndent("", "  ")
+			return enc.Encode(rulesStatsReport{
+				TotalRules:     len(list),
+				TotalProviders: len(byProvider),
+				BySeverity:     bySeverity,
+				ByProvider:     byProvider,
+			})
+		}
+		fmt.Fprintf(
+			w,
+			"Rules: %d across %d provider(s)  (critical: %d, high: %d, medium: %d, low: %d)\n",
+			len(list),
+			len(byProvider),
+			bySeverity["critical"],
+			bySeverity["high"],
+			bySeverity["medium"],
+			bySeverity["low"],
+		)
+		if len(byProvider) > 0 {
+			provNames := make([]string, 0, len(byProvider))
+			for p := range byProvider {
+				provNames = append(provNames, p)
+			}
+			sort.Strings(provNames)
+			fmt.Fprintln(w, "Providers:")
+			for _, p := range provNames {
+				fmt.Fprintf(w, "  %-18s %d\n", p, byProvider[p])
+			}
+		}
+		return nil
 	}
 
 	if asJSON {

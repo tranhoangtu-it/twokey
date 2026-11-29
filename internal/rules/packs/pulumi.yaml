@@ -1,0 +1,31 @@
+provider: pulumi
+docs: https://www.pulumi.com/docs/iac/clouds-and-services/pulumi-cloud/rest-api/
+rules:
+  - id: pulumi.stack.delete
+    hosts: [api.pulumi.com]
+    methods: [DELETE]
+    path: /api/stacks/{org}/{project}/{stack}
+    resource: "{org}/{project}/{stack}"
+    severity: critical
+    message: Permanently deletes a Pulumi Cloud stack and its deployment history.
+  - id: pulumi.environment.delete
+    hosts: [api.pulumi.com]
+    methods: [DELETE]
+    path: /api/preview/environments/{org}/{project}/{env}
+    resource: "{org}/{project}/{env}"
+    severity: critical
+    message: Permanently deletes a Pulumi ESC environment.
+  - id: pulumi.webhook.delete
+    hosts: [api.pulumi.com]
+    methods: [DELETE]
+    path: /api/orgs/{org}/hooks/{hook_name}
+    resource: "{org}:{hook_name}"
+    severity: high
+    message: Deletes a Pulumi Cloud organization webhook.
+  - id: pulumi.access-token.delete
+    hosts: [api.pulumi.com]
+    methods: [DELETE]
+    path: /api/user/tokens/{token_id}
+    resource: "{token_id}"
+    severity: high
+    message: Revokes and deletes a Pulumi Cloud personal access token.

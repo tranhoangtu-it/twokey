@@ -1,0 +1,8 @@
+# source: https://www.cockroachlabs.com/docs/api/cloud/v1#delete-/api/v1/clusters/-cluster_id-/sql-users/-name-
+# resource: crdb-prod-01:app_writer
+DELETE https://cockroachlabs.cloud/api/v1/clusters/crdb-prod-01/sql-users/app_writer
+Authorization: Bearer TOKEN
+###
+# safe: listing SQL users on a CockroachDB cluster
+GET https://cockroachlabs.cloud/api/v1/clusters/crdb-prod-01/sql-users
+Authorization: Bearer TOKEN

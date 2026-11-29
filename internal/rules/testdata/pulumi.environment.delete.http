@@ -1,0 +1,8 @@
+# source: https://www.pulumi.com/docs/iac/clouds-and-services/pulumi-cloud/rest-api/#esc-environments
+# resource: acme/shared/prod-secrets
+DELETE https://api.pulumi.com/api/preview/environments/acme/shared/prod-secrets
+Authorization: token TOKEN
+###
+# safe: opening a Pulumi ESC environment definition
+GET https://api.pulumi.com/api/preview/environments/acme/shared/prod-secrets
+Authorization: token TOKEN
