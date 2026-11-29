@@ -1,0 +1,14 @@
+# source: https://weaviate.io/developers/weaviate/api/rest#tag/batch/delete/batch/objects
+# resource: Article
+DELETE https://cluster-01.weaviate.cloud/v1/batch/objects
+Authorization: Bearer TOKEN
+Content-Type: application/json
+
+{"match": {"class": "Article", "where": {"path": ["id"], "operator": "Like", "valueText": "*"}}}
+###
+# safe: batch-upserting objects in Weaviate
+POST https://cluster-01.weaviate.cloud/v1/batch/objects
+Authorization: Bearer TOKEN
+Content-Type: application/json
+
+{"objects": []}

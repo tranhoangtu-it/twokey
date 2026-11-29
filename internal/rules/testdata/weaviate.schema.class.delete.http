@@ -1,0 +1,8 @@
+# source: https://weaviate.io/developers/weaviate/api/rest#tag/schema/delete/schema/{className}
+# resource: Article
+DELETE https://cluster-01.weaviate.network/v1/schema/Article
+Authorization: Bearer TOKEN
+###
+# safe: fetching a Weaviate schema class
+GET https://cluster-01.weaviate.network/v1/schema/Article
+Authorization: Bearer TOKEN

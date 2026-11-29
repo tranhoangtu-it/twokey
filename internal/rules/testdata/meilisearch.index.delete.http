@@ -1,0 +1,8 @@
+# source: https://www.meilisearch.com/docs/reference/api/indexes#delete-index
+# resource: products-prod
+DELETE https://ms-01.sfo.meilisearch.io/indexes/products-prod
+Authorization: Bearer TOKEN
+###
+# safe: fetching a Meilisearch index
+GET https://ms-01.sfo.meilisearch.io/indexes/products-prod
+Authorization: Bearer TOKEN

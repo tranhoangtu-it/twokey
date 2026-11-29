@@ -1,0 +1,31 @@
+provider: meilisearch
+docs: https://www.meilisearch.com/docs/reference/api/indexes
+rules:
+  - id: meilisearch.index.delete
+    hosts: ["*.meilisearch.io", "*.meilisearch.com"]
+    methods: [DELETE]
+    path: /indexes/{indexUid}
+    resource: "{indexUid}"
+    severity: critical
+    message: Permanently deletes a Meilisearch index and all indexed documents.
+  - id: meilisearch.documents.delete_all
+    hosts: ["*.meilisearch.io", "*.meilisearch.com"]
+    methods: [DELETE]
+    path: /indexes/{indexUid}/documents
+    resource: "{indexUid}"
+    severity: high
+    message: Deletes every document inside a Meilisearch index.
+  - id: meilisearch.documents.delete_batch
+    hosts: ["*.meilisearch.io", "*.meilisearch.com"]
+    methods: [POST]
+    path: /indexes/{indexUid}/documents/delete-batch
+    resource: "{indexUid}"
+    severity: high
+    message: Bulk-deletes a list of document IDs from a Meilisearch index.
+  - id: meilisearch.key.delete
+    hosts: ["*.meilisearch.io", "*.meilisearch.com"]
+    methods: [DELETE]
+    path: /keys/{keyOrUid}
+    resource: "{keyOrUid}"
+    severity: high
+    message: Revokes and deletes a Meilisearch API key.

@@ -1,0 +1,11 @@
+# source: https://weaviate.io/developers/weaviate/api/rest#tag/schema/delete/schema/{className}/tenants
+# resource: Article
+DELETE https://cluster-01.weaviate.cloud/v1/schema/Article/tenants
+Authorization: Bearer TOKEN
+Content-Type: application/json
+
+["tenantA"]
+###
+# safe: listing tenants on a Weaviate collection
+GET https://cluster-01.weaviate.cloud/v1/schema/Article/tenants
+Authorization: Bearer TOKEN

@@ -1,0 +1,14 @@
+# source: https://www.meilisearch.com/docs/reference/api/documents#delete-documents-by-batch
+# resource: products-prod
+POST https://ms-01.app.meilisearch.com/indexes/products-prod/documents/delete-batch
+Authorization: Bearer TOKEN
+Content-Type: application/json
+
+[1, 2, 3]
+###
+# safe: searching documents in a Meilisearch index
+POST https://ms-01.app.meilisearch.com/indexes/products-prod/search
+Authorization: Bearer TOKEN
+Content-Type: application/json
+
+{"q": "laptop"}

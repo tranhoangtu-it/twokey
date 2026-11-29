@@ -1,0 +1,8 @@
+# source: https://weaviate.io/developers/weaviate/api/rest#tag/objects/delete/objects/{className}/{id}
+# resource: Article/obj-001
+DELETE https://cluster-01.weaviate.network/v1/objects/Article/obj-001
+Authorization: Bearer TOKEN
+###
+# safe: fetching a single Weaviate object
+GET https://cluster-01.weaviate.network/v1/objects/Article/obj-001
+Authorization: Bearer TOKEN

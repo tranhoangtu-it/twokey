@@ -457,10 +457,10 @@ func TestRulesStatsHumanAndJSON(t *testing.T) {
 	if err := json.Unmarshal(jsonBuf.Bytes(), &report); err != nil {
 		t.Fatalf("invalid stats json: %v\n%s", err, jsonBuf.String())
 	}
-	if report.TotalRules != 253 || report.TotalProviders != 63 {
-		t.Fatalf("expected 253 rules across 63 providers, got %d across %d", report.TotalRules, report.TotalProviders)
+	if report.TotalRules != 261 || report.TotalProviders != 65 {
+		t.Fatalf("expected 261 rules across 65 providers, got %d across %d", report.TotalRules, report.TotalProviders)
 	}
-	if report.ByProvider["qdrant"] != 4 || report.ByProvider["cloudinary"] != 4 {
+	if report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 {
 		t.Fatalf("missing new packs in stats: %+v", report.ByProvider)
 	}
 
@@ -601,5 +601,34 @@ func TestExplainHTTPAllAndJSON(t *testing.T) {
 	}
 	if !strings.Contains(safeHuman.String(), "[1/1]") || !strings.Contains(safeHuman.String(), "would pass") {
 		t.Fatalf("unexpected human batch output:\n%s", safeHuman.String())
+	}
+}
+
+func TestRulesQueryFilterHumanStatsAndJSON(t *testing.T) {
+	engine, err := loadEngine("")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var jsonBuf bytes.Buffer
+	if err := writeRulesWithQuery(&jsonBuf, engine, ruleListFilter{Query: "multi-tenant"}, true); err != nil {
+		t.Fatal(err)
+	}
+	var matched []ruleJSON
+	if err := json.Unmarshal(jsonBuf.Bytes(), &matched); err != nil {
+		t.Fatalf("invalid json: %v\n%s", err, jsonBuf.String())
+	}
+	if len(matched) != 1 || matched[0].ID != "weaviate.tenants.delete" {
+		t.Fatalf("expected weaviate.tenants.delete match, got %+v", matched)
+	}
+
+	var statsBuf bytes.Buffer
+	if err := writeRulesWithQuery(&statsBuf, engine, ruleListFilter{Query: "meilisearch", Stats: true}, false); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"Rules: 4 across 1 provider(s)", "meilisearch        4"} {
+		if !strings.Contains(statsBuf.String(), want) {
+			t.Fatalf("missing %q in stats output:\n%s", want, statsBuf.String())
+		}
 	}
 }

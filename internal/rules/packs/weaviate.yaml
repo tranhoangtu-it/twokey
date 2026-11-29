@@ -1,0 +1,31 @@
+provider: weaviate
+docs: https://weaviate.io/developers/weaviate/api/rest
+rules:
+  - id: weaviate.schema.class.delete
+    hosts: ["*.weaviate.network", "*.weaviate.cloud"]
+    methods: [DELETE]
+    path: /v1/schema/{className}
+    resource: "{className}"
+    severity: critical
+    message: Drops a Weaviate schema class and deletes all stored objects and vectors in that collection.
+  - id: weaviate.objects.batch.delete
+    hosts: ["*.weaviate.network", "*.weaviate.cloud"]
+    methods: [DELETE]
+    path: /v1/batch/objects
+    resource: "{json.match.class}"
+    severity: high
+    message: Bulk-deletes matching objects from Weaviate Cloud.
+  - id: weaviate.object.delete
+    hosts: ["*.weaviate.network", "*.weaviate.cloud"]
+    methods: [DELETE]
+    path: /v1/objects/{className}/{id}
+    resource: "{className}/{id}"
+    severity: high
+    message: Permanently deletes a vector object from a Weaviate class.
+  - id: weaviate.tenants.delete
+    hosts: ["*.weaviate.network", "*.weaviate.cloud"]
+    methods: [DELETE]
+    path: /v1/schema/{className}/tenants
+    resource: "{className}"
+    severity: critical
+    message: Removes tenant shards and tenant data from a multi-tenant Weaviate collection.
