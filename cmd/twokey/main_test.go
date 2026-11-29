@@ -301,3 +301,65 @@ func TestExplainWithAllowlist(t *testing.T) {
 		t.Fatal("expected error when --allow file does not exist")
 	}
 }
+
+func TestAllowListDetectsTrustedModifiedAndMissing(t *testing.T) {
+	home := t.TempDir()
+	work := t.TempDir()
+	allowA := filepath.Join(work, "a.yaml")
+	allowB := filepath.Join(work, "b.yaml")
+	yamlA := "allow:\n  - rule: grafana.dashboard.delete\n    resource: dash-*\n    reason: temp\n"
+	yamlB := "allow:\n  - rule: scaleway.instance.delete\n    resource: fr-par-1/*\n"
+	if err := os.WriteFile(allowA, []byte(yamlA), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(allowB, []byte(yamlB), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := trustAllow(home, allowA); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := trustAllow(home, allowB); err != nil {
+		t.Fatal(err)
+	}
+	// Modify allowA after trusting, delete allowB
+	if err := os.WriteFile(allowA, []byte(yamlA+"  - rule: fastly.purge.all\n    resource: s1\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(allowB); err != nil {
+		t.Fatal(err)
+	}
+
+	var jsonBuf bytes.Buffer
+	if err := writeAllowList(&jsonBuf, home, true); err != nil {
+		t.Fatal(err)
+	}
+	var parsed struct {
+		Trusted []trustedAllowEntry `json:"trusted"`
+	}
+	if err := json.Unmarshal(jsonBuf.Bytes(), &parsed); err != nil {
+		t.Fatalf("invalid json: %v\n%s", err, jsonBuf.String())
+	}
+	if len(parsed.Trusted) != 2 {
+		t.Fatalf("expected 2 entries, got %+v", parsed.Trusted)
+	}
+
+	statuses := map[string]trustedAllowEntry{}
+	for _, e := range parsed.Trusted {
+		statuses[filepath.Base(e.Path)] = e
+	}
+	if statuses["a.yaml"].Status != "modified" || statuses["a.yaml"].Rules != 2 {
+		t.Fatalf("expected a.yaml modified with 2 rules, got %+v", statuses["a.yaml"])
+	}
+	if statuses["b.yaml"].Status != "missing" {
+		t.Fatalf("expected b.yaml missing, got %+v", statuses["b.yaml"])
+	}
+
+	var textBuf bytes.Buffer
+	if err := writeAllowList(&textBuf, home, false); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(textBuf.String(), "modified") || !strings.Contains(textBuf.String(), "missing") {
+		t.Fatalf("unexpected text allow list output:\n%s", textBuf.String())
+	}
+}

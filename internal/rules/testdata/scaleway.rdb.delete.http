@@ -1,0 +1,8 @@
+# source: https://www.scaleway.com/en/developers/api/rdb/#path-instances-delete-a-database-instance
+# resource: fr-par/9cc10173-e9ea-4176-9dbc-a4cee4c4ff30
+DELETE https://api.scaleway.com/rdb/v1/regions/fr-par/instances/9cc10173-e9ea-4176-9dbc-a4cee4c4ff30
+X-Auth-Token: TOKEN
+###
+# safe: inspecting database instance
+GET https://api.scaleway.com/rdb/v1/regions/fr-par/instances/9cc10173-e9ea-4176-9dbc-a4cee4c4ff30
+X-Auth-Token: TOKEN

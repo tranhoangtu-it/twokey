@@ -1,0 +1,8 @@
+# source: https://grafana.com/docs/grafana/latest/developers/http_api/dashboard/#delete-dashboard-by-uid
+# resource: c2dd927f-1111-4abc-9def-001122334455
+DELETE https://acme.grafana.net/api/dashboards/uid/c2dd927f-1111-4abc-9def-001122334455
+Authorization: Bearer TOKEN
+###
+# safe: reading dashboard JSON
+GET https://acme.grafana.net/api/dashboards/uid/c2dd927f-1111-4abc-9def-001122334455
+Authorization: Bearer TOKEN

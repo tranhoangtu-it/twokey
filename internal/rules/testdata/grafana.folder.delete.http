@@ -1,0 +1,8 @@
+# source: https://grafana.com/docs/grafana/latest/developers/http_api/folder/#delete-folder
+# resource: fld-prod-observability
+DELETE https://acme.grafana.net/api/folders/fld-prod-observability
+Authorization: Bearer TOKEN
+###
+# safe: inspecting folder metadata
+GET https://acme.grafana.net/api/folders/fld-prod-observability
+Authorization: Bearer TOKEN

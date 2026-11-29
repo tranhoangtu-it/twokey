@@ -1,0 +1,8 @@
+# source: https://grafana.com/docs/grafana/latest/developers/http_api/data_source/#delete-an-existing-data-source-by-uid
+# resource: ds-prom-prod
+DELETE https://acme.grafana.net/api/datasources/uid/ds-prom-prod
+Authorization: Bearer TOKEN
+###
+# safe: inspecting data source settings
+GET https://acme.grafana.net/api/datasources/uid/ds-prom-prod
+Authorization: Bearer TOKEN

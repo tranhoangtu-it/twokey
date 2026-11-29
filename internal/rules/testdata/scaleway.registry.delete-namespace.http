@@ -1,0 +1,8 @@
+# source: https://www.scaleway.com/en/developers/api/registry/#path-namespaces-delete-a-namespace
+# resource: fr-par/ns-33333333-4444-5555-6666-777777777777
+DELETE https://api.scaleway.com/registry/v1/regions/fr-par/namespaces/ns-33333333-4444-5555-6666-777777777777
+X-Auth-Token: TOKEN
+###
+# safe: inspecting registry namespace
+GET https://api.scaleway.com/registry/v1/regions/fr-par/namespaces/ns-33333333-4444-5555-6666-777777777777
+X-Auth-Token: TOKEN

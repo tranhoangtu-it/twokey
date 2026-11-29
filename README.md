@@ -120,12 +120,13 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
 
 ## What's covered
 
-`twokey rules` lists all 181 rules across 45 providers (supports `--provider`, `--severity`, and `--json`):
+`twokey rules` lists all 189 rules across 47 providers (supports `--provider`, `--severity`, and `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,
   AWS Backup), Google Cloud (Storage, Cloud SQL, Compute, BigQuery, Firestore, Spanner, GKE,
-  Memorystore, projects), Azure (resource groups and resources), DigitalOcean, Hetzner, Linode, Vultr
+  Memorystore, projects), Azure (resource groups and resources), DigitalOcean, Hetzner, Linode, Vultr,
+  Scaleway (instances, managed databases, Kapsule clusters, container registry)
 - **App platforms:** Railway, Vercel, Fly.io, Render, Heroku, Netlify, Cloudflare (incl. Pages, R2, D1)
 - **Databases:** Supabase, Neon, PlanetScale, Turso, MongoDB Atlas, Upstash, Redis Cloud, Aiven,
   ClickHouse Cloud, Elastic Cloud, Databricks (Unity Catalog), Pinecone
@@ -137,7 +138,8 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
   monitors), Twilio (phone numbers, API keys, messages, recordings), PagerDuty (services, escalation
   policies, schedules, users), Resend (domains, API keys, audiences, webhooks), Linear (issues,
   projects, teams, webhooks), Okta (users, apps, groups, identity providers), Fastly (services,
-  domains, backends, purge_all), Confluent Cloud (clusters, environments, API keys, connectors)
+  domains, backends, purge_all), Confluent Cloud (clusters, environments, API keys, connectors),
+  Grafana (dashboards, folders, data sources, alert rules)
 
 Rules are small YAML files:
 
@@ -289,7 +291,7 @@ tunnel. The added latency is the local TLS hop, not the rules.
 | `--observe` | `up`, `run` | off | Log what would be held, hold nothing |
 | `--strict` / `--image` | `run` | off | Run the agent in Docker with twokey as its only egress |
 | `--rules DIR` | `up`, `run --phone`, `rules`, `explain` | — | Extra rule packs (YAML) |
-| `--allow FILE` | `up`, `run --phone`, `pg`, `mysql`, `explain` | trusted `./.twokey-allow.yaml` | Pre-approved operations |
+| `--allow FILE` | `up`, `run --phone`, `pg`, `mysql`, `explain` | trusted `./.twokey-allow.yaml` | Pre-approved operations (`twokey allow list [--json]` inspects trusted files) |
 | `--no-desktop` | `up`, `run --phone` | off | No desktop notification on a hold |
 | `--ntfy-server` | `up`, `phone`, `pg`, `mysql` (`run --phone`: `TWOKEY_NTFY_SERVER`) | `https://ntfy.sh` | ntfy server (https; http only for localhost) |
 | `TWOKEY_HOME` | env | `~/.twokey` | CA, phone topic, trust list, audit log |

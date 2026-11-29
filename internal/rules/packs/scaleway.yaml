@@ -1,0 +1,31 @@
+provider: scaleway
+docs: https://www.scaleway.com/en/developers/api/
+rules:
+  - id: scaleway.instance.delete
+    hosts: [api.scaleway.com]
+    methods: [DELETE]
+    path: /instance/v1/zones/{zone}/servers/{id}
+    resource: "{zone}/{id}"
+    severity: critical
+    message: Terminates and deletes a Scaleway compute instance.
+  - id: scaleway.rdb.delete
+    hosts: [api.scaleway.com]
+    methods: [DELETE]
+    path: /rdb/v1/regions/{region}/instances/{id}
+    resource: "{region}/{id}"
+    severity: critical
+    message: Permanently deletes a Scaleway managed database instance.
+  - id: scaleway.k8s.delete-cluster
+    hosts: [api.scaleway.com]
+    methods: [DELETE]
+    path: /k8s/v1/regions/{region}/clusters/{id}
+    resource: "{region}/{id}"
+    severity: critical
+    message: Deletes a Scaleway Kapsule Kubernetes cluster.
+  - id: scaleway.registry.delete-namespace
+    hosts: [api.scaleway.com]
+    methods: [DELETE]
+    path: /registry/v1/regions/{region}/namespaces/{id}
+    resource: "{region}/{id}"
+    severity: high
+    message: Deletes a Scaleway Container Registry namespace and all its images.

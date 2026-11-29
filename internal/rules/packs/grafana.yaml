@@ -1,0 +1,31 @@
+provider: grafana
+docs: https://grafana.com/docs/grafana/latest/developers/http_api/
+rules:
+  - id: grafana.dashboard.delete
+    hosts: ["*.grafana.net"]
+    methods: [DELETE]
+    path: /api/dashboards/uid/{uid}
+    resource: "{uid}"
+    severity: high
+    message: Permanently deletes a Grafana dashboard by UID.
+  - id: grafana.folder.delete
+    hosts: ["*.grafana.net"]
+    methods: [DELETE]
+    path: /api/folders/{uid}
+    resource: "{uid}"
+    severity: high
+    message: Deletes a Grafana folder and all dashboards inside it.
+  - id: grafana.datasource.delete
+    hosts: ["*.grafana.net"]
+    methods: [DELETE]
+    path: /api/datasources/uid/{uid}
+    resource: "{uid}"
+    severity: critical
+    message: Deletes a configured Grafana data source by UID.
+  - id: grafana.alert-rule.delete
+    hosts: ["*.grafana.net"]
+    methods: [DELETE]
+    path: /api/v1/provisioning/alert-rules/{uid}
+    resource: "{uid}"
+    severity: high
+    message: Permanently deletes a provisioned Grafana alerting rule.

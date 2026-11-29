@@ -1,0 +1,8 @@
+# source: https://grafana.com/docs/grafana/latest/developers/http_api/alerting_provisioning/#route-delete-alert-rule
+# resource: rule-high-latency
+DELETE https://acme.grafana.net/api/v1/provisioning/alert-rules/rule-high-latency
+Authorization: Bearer TOKEN
+###
+# safe: fetching provisioned alert rule
+GET https://acme.grafana.net/api/v1/provisioning/alert-rules/rule-high-latency
+Authorization: Bearer TOKEN

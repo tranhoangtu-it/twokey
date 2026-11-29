@@ -5,7 +5,9 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -202,17 +204,31 @@ func writeTrust(home string, s trustStore) error {
 }
 
 func cmdAllow(args []string) error {
-	const usage = "usage: twokey allow trust [FILE] | twokey allow revoke [FILE]   (FILE defaults to ./" + defaultAllowFile + ")"
-	if len(args) == 0 || len(args) > 2 {
+	const usage = "usage: twokey allow <trust|revoke> [FILE] | twokey allow list [--json]"
+	if len(args) == 0 {
+		return errors.New(usage)
+	}
+	home, err := homeDir()
+	if err != nil {
+		return err
+	}
+	if args[0] == "list" {
+		fs := flag.NewFlagSet("allow list", flag.ContinueOnError)
+		asJSON := fs.Bool("json", false, "output trusted allow files as JSON")
+		if err := fs.Parse(args[1:]); err != nil {
+			return err
+		}
+		if fs.NArg() > 0 {
+			return errors.New(usage)
+		}
+		return writeAllowList(os.Stdout, home, *asJSON)
+	}
+	if len(args) > 2 {
 		return errors.New(usage)
 	}
 	file := ""
 	if len(args) == 2 {
 		file = args[1]
-	}
-	home, err := homeDir()
-	if err != nil {
-		return err
 	}
 	switch args[0] {
 	case "trust":
@@ -237,6 +253,72 @@ func cmdAllow(args []string) error {
 	default:
 		return errors.New(usage)
 	}
+}
+
+type trustedAllowEntry struct {
+	Path   string `json:"path"`
+	Status string `json:"status"` // "trusted", "modified", or "missing"
+	Rules  int    `json:"rules"`
+	SHA256 string `json:"sha256"`
+}
+
+func listTrustedAllowFiles(home string) ([]trustedAllowEntry, error) {
+	store, err := readTrust(home)
+	if err != nil {
+		return nil, err
+	}
+	paths := make([]string, 0, len(store.Files))
+	for p := range store.Files {
+		paths = append(paths, p)
+	}
+	sort.Strings(paths)
+
+	out := make([]trustedAllowEntry, 0, len(paths))
+	for _, p := range paths {
+		expectedSum := store.Files[p]
+		entry := trustedAllowEntry{
+			Path:   p,
+			SHA256: expectedSum,
+		}
+		data, rerr := os.ReadFile(p)
+		if rerr != nil {
+			entry.Status = "missing"
+			out = append(out, entry)
+			continue
+		}
+		if allows, perr := rules.ParseAllow(data); perr == nil {
+			entry.Rules = len(allows)
+		}
+		if digest(data) == expectedSum {
+			entry.Status = "trusted"
+		} else {
+			entry.Status = "modified"
+		}
+		out = append(out, entry)
+	}
+	return out, nil
+}
+
+func writeAllowList(w io.Writer, home string, asJSON bool) error {
+	entries, err := listTrustedAllowFiles(home)
+	if err != nil {
+		return err
+	}
+	if asJSON {
+		enc := json.NewEncoder(w)
+		enc.SetIndent("", "  ")
+		return enc.Encode(map[string]any{
+			"trusted": entries,
+		})
+	}
+	if len(entries) == 0 {
+		fmt.Fprintln(w, "no allow files trusted yet")
+		return nil
+	}
+	for _, e := range entries {
+		fmt.Fprintf(w, "%-10s %3d rule(s)  %s\n", e.Status, e.Rules, approval.Clean(e.Path))
+	}
+	return nil
 }
 
 func printAllowEntries(allows []rules.Allow) {
