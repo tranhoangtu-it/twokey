@@ -1,0 +1,8 @@
+# source: https://developer.okta.com/docs/reference/api/apps/#delete-application
+# resource: 0oa1gjh63g214q0Hq0g4
+DELETE https://acme.okta.com/api/v1/apps/0oa1gjh63g214q0Hq0g4
+Authorization: SSWS TOKEN
+###
+# safe: fetching application details
+GET https://acme.okta.com/api/v1/apps/0oa1gjh63g214q0Hq0g4
+Authorization: SSWS TOKEN

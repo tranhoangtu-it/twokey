@@ -1,0 +1,13 @@
+# source: https://developers.linear.app/docs/graphql/working-with-the-graphql-api
+# resource: team_core01
+POST https://api.linear.app/graphql
+Content-Type: application/json
+Authorization: lin_api_TOKEN
+
+{"query":"mutation TeamDelete($id: String!) { teamDelete(id: $id) { success } }","variables":{"id":"team_core01"}}
+###
+# safe: listing teams
+POST https://api.linear.app/graphql
+Content-Type: application/json
+
+{"query":"query { teams { nodes { id name } } }"}

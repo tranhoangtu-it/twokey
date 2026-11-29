@@ -45,6 +45,7 @@ traffic — is tunneled untouched.
 ```sh
 twokey replay pocketos
 twokey explain --method DELETE --url https://api.github.com/repos/acme/prod-api   # exit 2 = held
+twokey explain --http request.http --json
 ```
 
 ## Install
@@ -119,7 +120,7 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
 
 ## What's covered
 
-`twokey rules` lists all 165 rules across 41 providers (supports `--provider`, `--severity`, and `--json`):
+`twokey rules` lists all 173 rules across 43 providers (supports `--provider`, `--severity`, and `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,
@@ -134,7 +135,8 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
   organizations), Datadog (monitors, dashboards, SLOs, API keys), Stripe (customers, subscriptions,
   webhooks, products), Docker Hub (repositories & tags), Sentry (projects, teams, client keys, cron
   monitors), Twilio (phone numbers, API keys, messages, recordings), PagerDuty (services, escalation
-  policies, schedules, users), Resend (domains, API keys, audiences, webhooks)
+  policies, schedules, users), Resend (domains, API keys, audiences, webhooks), Linear (issues,
+  projects, teams, webhooks), Okta (users, apps, groups, identity providers)
 
 Rules are small YAML files:
 

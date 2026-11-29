@@ -1,0 +1,8 @@
+# source: https://developer.okta.com/docs/reference/api/groups/#remove-group
+# resource: 00g1fan23h2K2X9z0g4
+DELETE https://acme.oktapreview.com/api/v1/groups/00g1fan23h2K2X9z0g4
+Authorization: SSWS TOKEN
+###
+# safe: listing groups
+GET https://acme.oktapreview.com/api/v1/groups
+Authorization: SSWS TOKEN

@@ -1,0 +1,13 @@
+# source: https://developers.linear.app/docs/graphql/working-with-the-graphql-api
+# resource: wh_987654
+POST https://api.linear.app/graphql
+Content-Type: application/json
+Authorization: lin_api_TOKEN
+
+{"query":"mutation WebhookDelete($id: String!) { webhookDelete(id: $id) { success } }","variables":{"id":"wh_987654"}}
+###
+# safe: creating a webhook
+POST https://api.linear.app/graphql
+Content-Type: application/json
+
+{"query":"mutation WebhookCreate($input: WebhookCreateInput!) { webhookCreate(input: $input) { success } }","variables":{"input":{"url":"https://example.com/hook"}}}

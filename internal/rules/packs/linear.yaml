@@ -1,0 +1,31 @@
+provider: linear
+docs: https://developers.linear.app/docs/graphql/working-with-the-graphql-api
+rules:
+  - id: linear.issue.delete
+    hosts: [api.linear.app]
+    path: /graphql
+    graphql: { mutations: [issueDelete] }
+    resource: "{id}"
+    severity: high
+    message: Permanently deletes a Linear issue.
+  - id: linear.project.delete
+    hosts: [api.linear.app]
+    path: /graphql
+    graphql: { mutations: [projectDelete] }
+    resource: "{id}"
+    severity: critical
+    message: Permanently deletes a Linear project.
+  - id: linear.team.delete
+    hosts: [api.linear.app]
+    path: /graphql
+    graphql: { mutations: [teamDelete] }
+    resource: "{id}"
+    severity: critical
+    message: Deletes a Linear team and its associated issues and workflows.
+  - id: linear.webhook.delete
+    hosts: [api.linear.app]
+    path: /graphql
+    graphql: { mutations: [webhookDelete] }
+    resource: "{id}"
+    severity: high
+    message: Deletes a Linear webhook integration.

@@ -42,8 +42,8 @@ type FixtureFailure struct {
 	Problem string
 }
 
-// ParseFixture parses a .http fixture for rule name.
-func ParseFixture(name string, data []byte) (Fixture, error) {
+// splitFixtureSections splits .http content on standalone "###" separators.
+func splitFixtureSections(data []byte) [][]string {
 	lines := strings.Split(strings.ReplaceAll(string(data), "\r\n", "\n"), "\n")
 	var sections [][]string
 	cur := []string{}
@@ -62,7 +62,24 @@ func ParseFixture(name string, data []byte) (Fixture, error) {
 		}
 		cur = append(cur, line)
 	}
-	sections = append(sections, cur)
+	return append(sections, cur)
+}
+
+// ParseHTTPRequest parses the first HTTP request from a .http file (ignoring
+// any subsequent "###" sections) and returns the Request plus its full URL.
+func ParseHTTPRequest(data []byte) (Request, string, error) {
+	sections := splitFixtureSections(data)
+	c, err := parseCase(sections[0])
+	if err != nil {
+		return Request{}, "", err
+	}
+	parts := strings.Fields(c.Line)
+	return c.Req, parts[1], nil
+}
+
+// ParseFixture parses a .http fixture for rule name.
+func ParseFixture(name string, data []byte) (Fixture, error) {
+	sections := splitFixtureSections(data)
 
 	f := Fixture{Name: name}
 	for i, sec := range sections {

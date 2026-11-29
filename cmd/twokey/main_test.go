@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/tranhoangtu-it/twokey/internal/rules"
 )
 
 func TestEveryReplayScenarioIsHeld(t *testing.T) {
@@ -196,5 +198,50 @@ func TestRulesProviderAndSeverityFilters(t *testing.T) {
 
 	if err := writeRulesFiltered(&bytes.Buffer{}, engine, "", "bogus", false); err == nil {
 		t.Fatal("expected invalid severity error")
+	}
+}
+
+func TestExplainFromHTTPFile(t *testing.T) {
+	httpPath := filepath.Join(t.TempDir(), "linear-delete.http")
+	content := strings.Join([]string{
+		"POST https://api.linear.app/graphql",
+		"Content-Type: application/json",
+		"",
+		`{"query":"mutation { issueDelete(id: \"iss_42\") { success } }"}`,
+		"###",
+		"GET https://api.linear.app/graphql",
+	}, "\n")
+	if err := os.WriteFile(httpPath, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	raw, err := os.ReadFile(httpPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req, fullURL, err := rules.ParseHTTPRequest(raw)
+	if err != nil {
+		t.Fatalf("ParseHTTPRequest failed: %v", err)
+	}
+
+	engine, err := loadEngine("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	err = explainWithFormat(&buf, engine, req.Method, fullURL, req.Header, req.Body, true)
+	if !errors.Is(err, errHeld) {
+		t.Fatalf("expected errHeld, got %v", err)
+	}
+	var res explainJSONResult
+	if err := json.Unmarshal(buf.Bytes(), &res); err != nil {
+		t.Fatalf("invalid json: %v\n%s", err, buf.String())
+	}
+	if !res.Hold || len(res.Matches) != 1 || res.Matches[0].RuleID != "linear.issue.delete" || res.Matches[0].Resource != "iss_42" {
+		t.Fatalf("unexpected explain --http result: %+v", res)
+	}
+
+	if err := cmdExplain([]string{"--http", httpPath, "--url", "https://example.com"}); err == nil {
+		t.Fatal("expected error when passing both --http and --url")
 	}
 }

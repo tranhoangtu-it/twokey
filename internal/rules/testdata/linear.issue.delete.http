@@ -1,0 +1,13 @@
+# source: https://developers.linear.app/docs/graphql/working-with-the-graphql-api
+# resource: iss_abc123
+POST https://api.linear.app/graphql
+Content-Type: application/json
+Authorization: lin_api_TOKEN
+
+{"query":"mutation IssueDelete($id: String!) { issueDelete(id: $id) { success } }","variables":{"id":"iss_abc123"}}
+###
+# safe: querying an issue
+POST https://api.linear.app/graphql
+Content-Type: application/json
+
+{"query":"query Issue($id: String!) { issue(id: $id) { id title } }","variables":{"id":"iss_abc123"}}

@@ -1,0 +1,13 @@
+# source: https://developers.linear.app/docs/graphql/working-with-the-graphql-api
+# resource: proj_xyz789
+POST https://api.linear.app/graphql
+Content-Type: application/json
+Authorization: lin_api_TOKEN
+
+{"query":"mutation ProjectDelete($id: String!) { projectDelete(id: $id) { success } }","variables":{"id":"proj_xyz789"}}
+###
+# safe: archiving a project
+POST https://api.linear.app/graphql
+Content-Type: application/json
+
+{"query":"mutation ProjectArchive($id: String!) { projectArchive(id: $id) { success } }","variables":{"id":"proj_xyz789"}}

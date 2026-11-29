@@ -63,6 +63,7 @@ Usage:
   twokey doctor [--addr A]                             check curl/python/node/go are covered
   twokey replay <scenario> [--live]                    replay a real-world incident
   twokey explain --method M --url U [-H k:v] [--data D] [--json] would this request be held?
+  twokey explain --http FILE.http [--json]             evaluate the first request in a .http file
   twokey rules [--rules DIR] [--provider P] [--severity S] [--json] list destructive-operation rules
   twokey rules test --rules DIR [--fixtures DIR]       check your rules against .http fixtures
   twokey ca init|path|trust|reset                      manage the local CA
@@ -332,6 +333,7 @@ func cmdExplain(args []string) error {
 	fs := flag.NewFlagSet("explain", flag.ContinueOnError)
 	method := fs.String("method", "GET", "HTTP method")
 	rawURL := fs.String("url", "", "full request URL")
+	httpFile := fs.String("http", "", "evaluate first request from a .http file")
 	data := fs.String("data", "", "request body, or @file")
 	dir := fs.String("rules", "", "extra rule pack directory")
 	asJSON := fs.Bool("json", false, "output verdict as JSON")
@@ -340,30 +342,53 @@ func cmdExplain(args []string) error {
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	if *rawURL == "" {
-		return errors.New("--url is required")
+	if *httpFile != "" && *rawURL != "" {
+		return errors.New("use either --url or --http, not both")
 	}
-	body := []byte(*data)
-	if strings.HasPrefix(*data, "@") {
-		b, err := os.ReadFile(strings.TrimPrefix(*data, "@"))
+	if *httpFile == "" && *rawURL == "" {
+		return errors.New("--url or --http is required")
+	}
+
+	reqMethod := strings.ToUpper(*method)
+	reqURL := *rawURL
+	h := http.Header{}
+	var body []byte
+	if *httpFile != "" {
+		raw, err := os.ReadFile(*httpFile)
 		if err != nil {
 			return err
 		}
-		body = b
-	}
-	h := http.Header{}
-	for _, kv := range headers {
-		k, v, ok := strings.Cut(kv, ":")
-		if !ok {
-			return fmt.Errorf("bad header %q, want 'Name: value'", kv)
+		parsedReq, fullURL, err := rules.ParseHTTPRequest(raw)
+		if err != nil {
+			return err
 		}
-		h.Add(strings.TrimSpace(k), strings.TrimSpace(v))
+		reqMethod = parsedReq.Method
+		reqURL = fullURL
+		h = parsedReq.Header
+		body = parsedReq.Body
+	} else {
+		body = []byte(*data)
+		if strings.HasPrefix(*data, "@") {
+			b, err := os.ReadFile(strings.TrimPrefix(*data, "@"))
+			if err != nil {
+				return err
+			}
+			body = b
+		}
+		for _, kv := range headers {
+			k, v, ok := strings.Cut(kv, ":")
+			if !ok {
+				return fmt.Errorf("bad header %q, want 'Name: value'", kv)
+			}
+			h.Add(strings.TrimSpace(k), strings.TrimSpace(v))
+		}
 	}
+
 	engine, err := loadEngine(*dir)
 	if err != nil {
 		return err
 	}
-	return explainWithFormat(os.Stdout, engine, strings.ToUpper(*method), *rawURL, h, body, *asJSON)
+	return explainWithFormat(os.Stdout, engine, reqMethod, reqURL, h, body, *asJSON)
 }
 
 type explainJSONResult struct {

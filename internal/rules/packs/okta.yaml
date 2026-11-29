@@ -1,0 +1,31 @@
+provider: okta
+docs: https://developer.okta.com/docs/reference/
+rules:
+  - id: okta.user.delete
+    hosts: ["*.okta.com", "*.oktapreview.com", "*.okta-emea.com"]
+    methods: [DELETE]
+    path: /api/v1/users/{id}
+    resource: "{id}"
+    severity: critical
+    message: Permanently deletes an Okta user account.
+  - id: okta.app.delete
+    hosts: ["*.okta.com", "*.oktapreview.com", "*.okta-emea.com"]
+    methods: [DELETE]
+    path: /api/v1/apps/{appId}
+    resource: "{appId}"
+    severity: critical
+    message: Deletes an Okta SSO/OAuth application integration.
+  - id: okta.group.delete
+    hosts: ["*.okta.com", "*.oktapreview.com", "*.okta-emea.com"]
+    methods: [DELETE]
+    path: /api/v1/groups/{groupId}
+    resource: "{groupId}"
+    severity: high
+    message: Deletes an Okta user group and its assignments.
+  - id: okta.idp.delete
+    hosts: ["*.okta.com", "*.oktapreview.com", "*.okta-emea.com"]
+    methods: [DELETE]
+    path: /api/v1/idps/{idpId}
+    resource: "{idpId}"
+    severity: critical
+    message: Deletes an Okta identity provider configuration.

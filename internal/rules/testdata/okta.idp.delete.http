@@ -1,0 +1,8 @@
+# source: https://developer.okta.com/docs/reference/api/idps/#delete-identity-provider
+# resource: 0oa62b59X01AbC2340g4
+DELETE https://acme.okta-emea.com/api/v1/idps/0oa62b59X01AbC2340g4
+Authorization: SSWS TOKEN
+###
+# safe: fetching an identity provider
+GET https://acme.okta-emea.com/api/v1/idps/0oa62b59X01AbC2340g4
+Authorization: SSWS TOKEN

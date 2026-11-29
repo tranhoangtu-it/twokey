@@ -1,0 +1,8 @@
+# source: https://developer.okta.com/docs/reference/api/users/#delete-user
+# resource: 00ub0oNGTSWTBKOLGLNR
+DELETE https://acme.okta.com/api/v1/users/00ub0oNGTSWTBKOLGLNR
+Authorization: SSWS TOKEN
+###
+# safe: fetching the user profile
+GET https://acme.okta.com/api/v1/users/00ub0oNGTSWTBKOLGLNR
+Authorization: SSWS TOKEN
