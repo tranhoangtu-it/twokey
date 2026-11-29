@@ -1,0 +1,8 @@
+# source: https://docs.doppler.com/reference/configs-delete
+# resource: billing-api/prd_main
+DELETE https://api.doppler.com/v3/configs/config/billing-api/prd_main
+Authorization: Bearer dp.pt.token
+###
+# safe: reading a Doppler config
+GET https://api.doppler.com/v3/configs/config/billing-api/prd_main
+Authorization: Bearer dp.pt.token

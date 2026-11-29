@@ -120,7 +120,7 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
 
 ## What's covered
 
-`twokey rules` lists all 237 rules across 59 providers (supports `--provider`, `--severity`, `--host`, `--id`, `--method`, `--stats`, and `--json`):
+`twokey rules` lists all 245 rules across 61 providers (supports `--provider`, `--severity`, `--host`, `--id`, `--method`, `--stats`, and `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,
@@ -147,7 +147,8 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
   webhooks), Buildkite (pipelines, clusters, agent tokens, teams), CircleCI (project & context
   envvars, contexts, webhooks), ngrok (API keys, reserved domains/addrs, TLS certificates), Pulumi
   Cloud (stacks, ESC environments, webhooks, access tokens), CockroachDB Cloud (clusters, databases,
-  SQL users, service accounts)
+  SQL users, service accounts), Doppler (projects, environments, configs, service tokens), Algolia
+  (indexes, record clears, API keys, Query Rules)
 
 Rules are small YAML files:
 
@@ -192,6 +193,7 @@ file. twokey therefore ignores `./.twokey-allow.yaml` until you have reviewed it
 
 ```sh
 twokey allow trust            # trust ./.twokey-allow.yaml as it is now (prints its entries)
+twokey allow check --json     # verify trusted status & SHA-256 of ./.twokey-allow.yaml
 twokey allow revoke           # stop using it
 ```
 

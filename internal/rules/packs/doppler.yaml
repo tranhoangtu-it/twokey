@@ -1,0 +1,31 @@
+provider: doppler
+docs: https://docs.doppler.com/reference/api
+rules:
+  - id: doppler.project.delete
+    hosts: [api.doppler.com]
+    methods: [DELETE]
+    path: /v3/projects/{project}
+    resource: "{project}"
+    severity: critical
+    message: Permanently deletes a Doppler project and all of its environments and secrets.
+  - id: doppler.environment.delete
+    hosts: [api.doppler.com]
+    methods: [DELETE]
+    path: /v3/environments/environment/{project}/{environment}
+    resource: "{project}/{environment}"
+    severity: critical
+    message: Permanently deletes a Doppler environment and its configs.
+  - id: doppler.config.delete
+    hosts: [api.doppler.com]
+    methods: [DELETE]
+    path: /v3/configs/config/{project}/{config}
+    resource: "{project}/{config}"
+    severity: critical
+    message: Permanently deletes a Doppler config and all secrets inside it.
+  - id: doppler.service-token.delete
+    hosts: [api.doppler.com]
+    methods: [DELETE]
+    path: /v3/configs/config/tokens/{slug}
+    resource: "{slug}"
+    severity: high
+    message: Revokes and deletes a Doppler service token.

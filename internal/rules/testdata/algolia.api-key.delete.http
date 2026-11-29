@@ -1,0 +1,8 @@
+# source: https://www.algolia.com/doc/rest-api/search/#tag/Api-Keys/operation/deleteApiKey
+# resource: key_ro_99
+DELETE https://api.algolia.com/1/keys/key_ro_99
+X-Algolia-API-Key: secret
+###
+# safe: inspecting an Algolia API key
+GET https://api.algolia.com/1/keys/key_ro_99
+X-Algolia-API-Key: secret

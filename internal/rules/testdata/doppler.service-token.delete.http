@@ -1,0 +1,8 @@
+# source: https://docs.doppler.com/reference/service-tokens-delete
+# resource: tok_deploy_01
+DELETE https://api.doppler.com/v3/configs/config/tokens/tok_deploy_01
+Authorization: Bearer dp.pt.token
+###
+# safe: listing Doppler service tokens
+GET https://api.doppler.com/v3/configs/config/tokens/tok_deploy_01
+Authorization: Bearer dp.pt.token

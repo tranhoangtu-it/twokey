@@ -1,0 +1,8 @@
+# source: https://docs.doppler.com/reference/environments-delete
+# resource: billing-api/prd
+DELETE https://api.doppler.com/v3/environments/environment/billing-api/prd
+Authorization: Bearer dp.pt.token
+###
+# safe: retrieving a Doppler environment
+GET https://api.doppler.com/v3/environments/environment/billing-api/prd
+Authorization: Bearer dp.pt.token

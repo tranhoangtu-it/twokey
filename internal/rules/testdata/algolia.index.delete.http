@@ -1,0 +1,8 @@
+# source: https://www.algolia.com/doc/rest-api/search/#tag/Indices/operation/deleteIndex
+# resource: prod_catalog
+DELETE https://api.algolia.com/1/indexes/prod_catalog
+X-Algolia-API-Key: secret
+###
+# safe: fetching an Algolia index settings object
+GET https://api.algolia.com/1/indexes/prod_catalog/settings
+X-Algolia-API-Key: secret

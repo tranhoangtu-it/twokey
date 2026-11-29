@@ -1,0 +1,8 @@
+# source: https://docs.doppler.com/reference/projects-delete
+# resource: billing-api
+DELETE https://api.doppler.com/v3/projects/billing-api
+Authorization: Bearer dp.pt.token
+###
+# safe: reading a Doppler project
+GET https://api.doppler.com/v3/projects/billing-api
+Authorization: Bearer dp.pt.token

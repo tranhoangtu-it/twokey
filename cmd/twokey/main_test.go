@@ -457,10 +457,10 @@ func TestRulesStatsHumanAndJSON(t *testing.T) {
 	if err := json.Unmarshal(jsonBuf.Bytes(), &report); err != nil {
 		t.Fatalf("invalid stats json: %v\n%s", err, jsonBuf.String())
 	}
-	if report.TotalRules != 237 || report.TotalProviders != 59 {
-		t.Fatalf("expected 237 rules across 59 providers, got %d across %d", report.TotalRules, report.TotalProviders)
+	if report.TotalRules != 245 || report.TotalProviders != 61 {
+		t.Fatalf("expected 245 rules across 61 providers, got %d across %d", report.TotalRules, report.TotalProviders)
 	}
-	if report.ByProvider["pulumi"] != 4 || report.ByProvider["cockroachdb"] != 4 {
+	if report.ByProvider["doppler"] != 4 || report.ByProvider["algolia"] != 4 {
 		t.Fatalf("missing new packs in stats: %+v", report.ByProvider)
 	}
 
@@ -472,5 +472,87 @@ func TestRulesStatsHumanAndJSON(t *testing.T) {
 		if !strings.Contains(humanBuf.String(), want) {
 			t.Fatalf("missing %q in rules --stats output:\n%s", want, humanBuf.String())
 		}
+	}
+}
+
+func TestAllowCheckLifecycleAndJSON(t *testing.T) {
+	home := t.TempDir()
+	work := t.TempDir()
+	allowFile := filepath.Join(work, "allow.yaml")
+	validYAML := "allow:\n  - rule: doppler.project.delete\n    resource: staging-*\n    reason: ephemeral\n"
+
+	// missing file -> status "missing" + non-nil error
+	var missingBuf bytes.Buffer
+	if err := writeAllowCheck(&missingBuf, home, allowFile, true); err == nil {
+		t.Fatal("expected error for missing allow file")
+	}
+	var res struct {
+		Status  string `json:"status"`
+		Trusted bool   `json:"trusted"`
+		Rules   int    `json:"rules"`
+		SHA256  string `json:"sha256"`
+	}
+	if err := json.Unmarshal(missingBuf.Bytes(), &res); err != nil {
+		t.Fatalf("invalid json: %v\n%s", err, missingBuf.String())
+	}
+	if res.Status != "missing" || res.Trusted {
+		t.Fatalf("expected missing/untrusted, got %+v", res)
+	}
+
+	// invalid YAML -> status "invalid" + non-nil error
+	if err := os.WriteFile(allowFile, []byte("allow:\n  - bad: [unclosed\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var invalidBuf bytes.Buffer
+	if err := writeAllowCheck(&invalidBuf, home, allowFile, true); err == nil {
+		t.Fatal("expected error for invalid allow YAML")
+	}
+	if err := json.Unmarshal(invalidBuf.Bytes(), &res); err != nil {
+		t.Fatalf("invalid json: %v", err)
+	}
+	if res.Status != "invalid" || res.Trusted || res.SHA256 == "" {
+		t.Fatalf("expected invalid status with sha256, got %+v", res)
+	}
+
+	// valid but untrusted -> status "untrusted" + non-nil error
+	if err := os.WriteFile(allowFile, []byte(validYAML), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var untrustedBuf bytes.Buffer
+	if err := writeAllowCheck(&untrustedBuf, home, allowFile, true); err == nil {
+		t.Fatal("expected error for untrusted allow file")
+	}
+	if err := json.Unmarshal(untrustedBuf.Bytes(), &res); err != nil {
+		t.Fatalf("invalid json: %v", err)
+	}
+	if res.Status != "untrusted" || res.Trusted || res.Rules != 1 {
+		t.Fatalf("expected untrusted with 1 rule, got %+v", res)
+	}
+
+	// trust -> status "trusted" + nil error
+	if _, err := trustAllow(home, allowFile); err != nil {
+		t.Fatal(err)
+	}
+	var trustedBuf bytes.Buffer
+	if err := writeAllowCheck(&trustedBuf, home, allowFile, true); err != nil {
+		t.Fatalf("expected trusted allow file to pass check: %v", err)
+	}
+	if err := json.Unmarshal(trustedBuf.Bytes(), &res); err != nil {
+		t.Fatalf("invalid json: %v", err)
+	}
+	if res.Status != "trusted" || !res.Trusted || res.Rules != 1 || res.SHA256 == "" {
+		t.Fatalf("expected trusted status, got %+v", res)
+	}
+
+	// mutate after trusting -> status "modified" + non-nil error (human output too)
+	if err := os.WriteFile(allowFile, []byte(validYAML+"  - rule: algolia.index.delete\n    resource: dev_*\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var modBuf bytes.Buffer
+	if err := writeAllowCheck(&modBuf, home, allowFile, false); err == nil {
+		t.Fatal("expected error for modified allow file")
+	}
+	if !strings.Contains(modBuf.String(), "modified (2 rule(s))") {
+		t.Fatalf("unexpected human check output: %q", modBuf.String())
 	}
 }

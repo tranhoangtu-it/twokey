@@ -56,6 +56,7 @@ Usage:
   twokey run --observe -- <agent> [args...]            trial: log what would be held, hold nothing
   twokey phone [--rotate]                              set up approvals on your phone (ntfy)
   twokey allow trust|revoke [FILE]                     use (or stop using) ./.twokey-allow.yaml after review
+  twokey allow list|check [--json] [FILE]              list trusted allow files or check one against its SHA-256 trust record
   twokey pg --upstream HOST:5432 [--upstream-tls]      guard a Postgres database (DROP, TRUNCATE, …)
   twokey mysql --upstream HOST:3306                    guard a MySQL database
   twokey log [-n 20] [--denied] [--decision D] [--method M] [--provider P] [--since 24h] [--stats] [--json]  what was held and decided

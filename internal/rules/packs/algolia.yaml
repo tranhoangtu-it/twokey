@@ -1,0 +1,31 @@
+provider: algolia
+docs: https://www.algolia.com/doc/rest-api/search/
+rules:
+  - id: algolia.index.delete
+    hosts: [api.algolia.com]
+    methods: [DELETE]
+    path: /1/indexes/{index_name}
+    resource: "{index_name}"
+    severity: critical
+    message: Permanently deletes an Algolia search index and all indexed records.
+  - id: algolia.index.clear
+    hosts: [api.algolia.com]
+    methods: [POST]
+    path: /1/indexes/{index_name}/clear
+    resource: "{index_name}"
+    severity: critical
+    message: Clears all records from an Algolia search index.
+  - id: algolia.api-key.delete
+    hosts: [api.algolia.com]
+    methods: [DELETE]
+    path: /1/keys/{key}
+    resource: "{key}"
+    severity: high
+    message: Revokes and deletes an Algolia API key.
+  - id: algolia.rule.delete
+    hosts: [api.algolia.com]
+    methods: [DELETE]
+    path: /1/indexes/{index_name}/rules/{object_id}
+    resource: "{index_name}/{object_id}"
+    severity: high
+    message: Deletes an Algolia Query Rule from an index.

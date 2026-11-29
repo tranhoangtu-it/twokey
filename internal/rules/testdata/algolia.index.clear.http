@@ -1,0 +1,11 @@
+# source: https://www.algolia.com/doc/rest-api/search/#tag/Records/operation/clearObjects
+# resource: prod_catalog
+POST https://api.algolia.com/1/indexes/prod_catalog/clear
+X-Algolia-API-Key: secret
+###
+# safe: searching records in an Algolia index
+POST https://api.algolia.com/1/indexes/prod_catalog/query
+X-Algolia-API-Key: secret
+Content-Type: application/json
+
+{"query": "laptop"}

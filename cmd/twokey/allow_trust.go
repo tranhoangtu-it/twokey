@@ -204,7 +204,7 @@ func writeTrust(home string, s trustStore) error {
 }
 
 func cmdAllow(args []string) error {
-	const usage = "usage: twokey allow <trust|revoke> [FILE] | twokey allow list [--json]"
+	const usage = "usage: twokey allow <trust|revoke> [FILE] | twokey allow list [--json] | twokey allow check [--json] [FILE]"
 	if len(args) == 0 {
 		return errors.New(usage)
 	}
@@ -222,6 +222,21 @@ func cmdAllow(args []string) error {
 			return errors.New(usage)
 		}
 		return writeAllowList(os.Stdout, home, *asJSON)
+	}
+	if args[0] == "check" {
+		fs := flag.NewFlagSet("allow check", flag.ContinueOnError)
+		asJSON := fs.Bool("json", false, "output allow trust status as JSON")
+		if err := fs.Parse(args[1:]); err != nil {
+			return err
+		}
+		if fs.NArg() > 1 {
+			return errors.New(usage)
+		}
+		file := ""
+		if fs.NArg() == 1 {
+			file = fs.Arg(0)
+		}
+		return writeAllowCheck(os.Stdout, home, file, *asJSON)
 	}
 	if len(args) > 2 {
 		return errors.New(usage)
@@ -317,6 +332,75 @@ func writeAllowList(w io.Writer, home string, asJSON bool) error {
 	}
 	for _, e := range entries {
 		fmt.Fprintf(w, "%-10s %3d rule(s)  %s\n", e.Status, e.Rules, approval.Clean(e.Path))
+	}
+	return nil
+}
+
+func checkAllowStatus(home, file string) (trustedAllowEntry, error) {
+	if file == "" {
+		file = defaultAllowFile
+	}
+	key, err := allowKey(file)
+	if err != nil {
+		return trustedAllowEntry{}, err
+	}
+	entry := trustedAllowEntry{Path: key}
+	data, rerr := os.ReadFile(key)
+	if rerr != nil {
+		entry.Status = "missing"
+		return entry, nil
+	}
+	entry.SHA256 = digest(data)
+	allows, perr := rules.ParseAllow(data)
+	if perr != nil {
+		entry.Status = "invalid"
+		return entry, nil
+	}
+	entry.Rules = len(allows)
+	store, terr := readTrust(home)
+	if terr != nil {
+		return trustedAllowEntry{}, terr
+	}
+	expectedSum, ok := store.Files[key]
+	switch {
+	case !ok:
+		entry.Status = "untrusted"
+	case expectedSum != entry.SHA256:
+		entry.Status = "modified"
+	default:
+		entry.Status = "trusted"
+	}
+	return entry, nil
+}
+
+func writeAllowCheck(w io.Writer, home, file string, asJSON bool) error {
+	entry, err := checkAllowStatus(home, file)
+	if err != nil {
+		return err
+	}
+	if asJSON {
+		enc := json.NewEncoder(w)
+		enc.SetIndent("", "  ")
+		if err := enc.Encode(struct {
+			Path    string `json:"path"`
+			Status  string `json:"status"`
+			Trusted bool   `json:"trusted"`
+			Rules   int    `json:"rules"`
+			SHA256  string `json:"sha256"`
+		}{
+			Path:    entry.Path,
+			Status:  entry.Status,
+			Trusted: entry.Status == "trusted",
+			Rules:   entry.Rules,
+			SHA256:  entry.SHA256,
+		}); err != nil {
+			return err
+		}
+	} else {
+		fmt.Fprintf(w, "%s (%d rule(s))  %s\n", entry.Status, entry.Rules, approval.Clean(entry.Path))
+	}
+	if entry.Status != "trusted" {
+		return fmt.Errorf("allow file %s is %s", approval.Clean(entry.Path), entry.Status)
 	}
 	return nil
 }

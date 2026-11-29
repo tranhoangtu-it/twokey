@@ -1,0 +1,8 @@
+# source: https://www.algolia.com/doc/rest-api/search/#tag/Rules/operation/deleteRule
+# resource: prod_catalog/qr_boost_sale
+DELETE https://api.algolia.com/1/indexes/prod_catalog/rules/qr_boost_sale
+X-Algolia-API-Key: secret
+###
+# safe: reading an Algolia Query Rule
+GET https://api.algolia.com/1/indexes/prod_catalog/rules/qr_boost_sale
+X-Algolia-API-Key: secret
