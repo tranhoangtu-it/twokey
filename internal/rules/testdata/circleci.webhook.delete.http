@@ -1,0 +1,8 @@
+# source: https://circleci.com/docs/api/v2/operation/deleteWebhook
+# resource: wh_98765
+DELETE https://circleci.com/api/v2/webhook/wh_98765
+Circle-Token: TOKEN
+###
+# safe: inspecting a CircleCI webhook
+GET https://circleci.com/api/v2/webhook/wh_98765
+Circle-Token: TOKEN

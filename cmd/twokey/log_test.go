@@ -161,3 +161,40 @@ func TestLogDecisionFilter(t *testing.T) {
 		t.Fatal("expected invalid --decision error")
 	}
 }
+
+func TestLogMethodFilterAndEmptyJSON(t *testing.T) {
+	postOut := runLog(t, logOptions{n: 20, method: "POST"})
+	if !strings.Contains(postOut, "pg-data-prod") || strings.Contains(postOut, "acme/old") || strings.Contains(postOut, "acme/x") {
+		t.Fatalf("expected only POST entry (pg-data-prod), got:\n%s", postOut)
+	}
+
+	delStatsOut := runLog(t, logOptions{stats: true, json: true, method: "delete"})
+	var statsDoc logStatsReport
+	if err := json.Unmarshal([]byte(strings.TrimSpace(delStatsOut)), &statsDoc); err != nil {
+		t.Fatalf("method stats JSON parse failed: %v\n%s", err, delStatsOut)
+	}
+	if statsDoc.Total != 2 || statsDoc.Approved != 1 || statsDoc.Denied != 1 {
+		t.Fatalf("unexpected DELETE stats: %+v", statsDoc)
+	}
+
+	emptyHome := t.TempDir()
+	var buf strings.Builder
+	if err := runLogDir(&buf, emptyHome, logOptions{json: true, stats: true}); err != nil {
+		t.Fatalf("runLogDir empty stats json: %v", err)
+	}
+	var emptyStats logStatsReport
+	if err := json.Unmarshal([]byte(strings.TrimSpace(buf.String())), &emptyStats); err != nil {
+		t.Fatalf("empty log --stats --json must be valid JSON, got %q (%v)", buf.String(), err)
+	}
+	if emptyStats.Total != 0 || emptyStats.Providers == nil {
+		t.Fatalf("unexpected empty stats: %+v", emptyStats)
+	}
+
+	buf.Reset()
+	if err := runLogDir(&buf, emptyHome, logOptions{json: true}); err != nil {
+		t.Fatalf("runLogDir empty json: %v", err)
+	}
+	if strings.TrimSpace(buf.String()) != "" {
+		t.Fatalf("empty log --json must emit no prose, got %q", buf.String())
+	}
+}

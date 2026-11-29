@@ -1,0 +1,8 @@
+# source: https://circleci.com/docs/api/v2/operation/deleteEnvironmentVariableFromContext
+# resource: ctx_prod_01:NPM_TOKEN
+DELETE https://circleci.com/api/v2/context/ctx_prod_01/environment-variable/NPM_TOKEN
+Circle-Token: TOKEN
+###
+# safe: listing variables inside a CircleCI context
+GET https://circleci.com/api/v2/context/ctx_prod_01/environment-variable
+Circle-Token: TOKEN

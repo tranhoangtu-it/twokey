@@ -1,0 +1,8 @@
+# source: https://circleci.com/docs/api/v2/operation/deleteContext
+# resource: ctx_prod_01
+DELETE https://circleci.com/api/v2/context/ctx_prod_01
+Circle-Token: TOKEN
+###
+# safe: fetching a CircleCI context
+GET https://circleci.com/api/v2/context/ctx_prod_01
+Circle-Token: TOKEN

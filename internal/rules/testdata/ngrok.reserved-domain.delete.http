@@ -1,0 +1,10 @@
+# source: https://ngrok.com/docs/api/resources/reserved-domains/#delete-reserved-domain
+# resource: rd_prod01
+DELETE https://api.ngrok.com/reserved_domains/rd_prod01
+Authorization: Bearer TOKEN
+Ngrok-Version: 2
+###
+# safe: inspecting a reserved ngrok domain
+GET https://api.ngrok.com/reserved_domains/rd_prod01
+Authorization: Bearer TOKEN
+Ngrok-Version: 2

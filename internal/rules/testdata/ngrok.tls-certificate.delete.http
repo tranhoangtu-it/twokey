@@ -1,0 +1,10 @@
+# source: https://ngrok.com/docs/api/resources/tls-certificates/#delete-tls-certificate
+# resource: cert_prod01
+DELETE https://api.ngrok.com/tls_certificates/cert_prod01
+Authorization: Bearer TOKEN
+Ngrok-Version: 2
+###
+# safe: inspecting a managed ngrok TLS certificate
+GET https://api.ngrok.com/tls_certificates/cert_prod01
+Authorization: Bearer TOKEN
+Ngrok-Version: 2

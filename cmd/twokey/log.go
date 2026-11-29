@@ -22,6 +22,7 @@ type logOptions struct {
 	provider string
 	rule     string
 	decision string
+	method   string
 	denied   bool
 	since    time.Duration
 	json     bool
@@ -50,6 +51,7 @@ func cmdLog(args []string) error {
 	fs.StringVar(&o.provider, "provider", "", "only this provider (github, railway, postgres, …)")
 	fs.StringVar(&o.rule, "rule", "", "only entries matching this rule ID or '*' glob (e.g. github.repo.*, *.delete)")
 	fs.StringVar(&o.decision, "decision", "", "only entries with this decision (approved|denied|observed|allowlist)")
+	fs.StringVar(&o.method, "method", "", "only entries with this HTTP method (e.g. DELETE, POST)")
 	fs.BoolVar(&o.denied, "denied", false, "only requests that were not approved")
 	fs.DurationVar(&o.since, "since", 0, "only entries newer than this (e.g. 24h)")
 	fs.BoolVar(&o.json, "json", false, "print raw JSON lines (or JSON object with --stats)")
@@ -68,18 +70,26 @@ func cmdLog(args []string) error {
 		return err
 	}
 	o.decision = normDecision
+	o.method = strings.ToUpper(strings.TrimSpace(o.method))
 	home, err := homeDir()
 	if err != nil {
 		return err
 	}
+	o.now = time.Now()
+	return runLogDir(os.Stdout, home, o)
+}
+
+func runLogDir(w io.Writer, home string, o logOptions) error {
 	path := filepath.Join(home, "audit.jsonl")
 	files := audit.Files(path) // rotated files first: oldest entries first
 	if len(files) == 0 {
-		fmt.Println("no audit log yet at", path, "— nothing has been held.")
+		if o.json {
+			return newLogPrinter(w, o).finish()
+		}
+		fmt.Fprintln(w, "no audit log yet at", path, "— nothing has been held.")
 		return nil
 	}
-	o.now = time.Now()
-	return printLogFiles(os.Stdout, files, o)
+	return printLogFiles(w, files, o)
 }
 
 // printLogFiles prints entries from several files (oldest first) as one log.
@@ -353,6 +363,9 @@ func keepEntry(e audit.Entry, o logOptions) bool {
 		return false
 	}
 	if o.decision != "" && !strings.EqualFold(decisionLabel(e), strings.TrimSpace(o.decision)) {
+		return false
+	}
+	if o.method != "" && !strings.EqualFold(strings.TrimSpace(e.Method), o.method) {
 		return false
 	}
 	if o.since > 0 && e.Time.Before(o.now.Add(-o.since)) {

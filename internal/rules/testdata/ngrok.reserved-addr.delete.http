@@ -1,0 +1,10 @@
+# source: https://ngrok.com/docs/api/resources/reserved-addrs/#delete-reserved-address
+# resource: ra_prod01
+DELETE https://api.ngrok.com/reserved_addrs/ra_prod01
+Authorization: Bearer TOKEN
+Ngrok-Version: 2
+###
+# safe: inspecting a reserved ngrok address
+GET https://api.ngrok.com/reserved_addrs/ra_prod01
+Authorization: Bearer TOKEN
+Ngrok-Version: 2

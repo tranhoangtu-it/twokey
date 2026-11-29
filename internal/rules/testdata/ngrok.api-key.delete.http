@@ -1,0 +1,10 @@
+# source: https://ngrok.com/docs/api/resources/api-keys/#delete-api-key
+# resource: ak_2abc123
+DELETE https://api.ngrok.com/api_keys/ak_2abc123
+Authorization: Bearer TOKEN
+Ngrok-Version: 2
+###
+# safe: inspecting an ngrok API key
+GET https://api.ngrok.com/api_keys/ak_2abc123
+Authorization: Bearer TOKEN
+Ngrok-Version: 2

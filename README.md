@@ -116,11 +116,11 @@ If the resource name itself ends in `--for <duration>`, typing it exactly approv
 
 Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB to
 `audit.jsonl.1` … `.3`; very long URLs or SQL are truncated in the log); read it with `twokey log`
-(`--denied`, `--provider railway`, `--rule '*.delete'`, `--since 24h`, `--stats`, `--json`), which also reads the rotated files.
+(`--denied`, `--decision approved|denied|observed|allowlist`, `--method DELETE`, `--provider railway`, `--rule '*.delete'`, `--since 24h`, `--stats`, `--json`), which also reads the rotated files.
 
 ## What's covered
 
-`twokey rules` lists all 221 rules across 55 providers (supports `--provider`, `--severity`, `--host`, `--id`, `--method`, and `--json`):
+`twokey rules` lists all 229 rules across 57 providers (supports `--provider`, `--severity`, `--host`, `--id`, `--method`, and `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,
@@ -144,7 +144,8 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
   (domains, routes, webhooks, mailing lists), SendGrid (API keys, authenticated domains, subusers,
   templates), Tailscale (devices, auth keys, webhooks, device posture integrations), Clerk (users,
   organizations, domains, Svix webhooks), LaunchDarkly (projects, environments, feature flags,
-  webhooks), Buildkite (pipelines, clusters, agent tokens, teams)
+  webhooks), Buildkite (pipelines, clusters, agent tokens, teams), CircleCI (project & context
+  envvars, contexts, webhooks), ngrok (API keys, reserved domains/addrs, TLS certificates)
 
 Rules are small YAML files:
 

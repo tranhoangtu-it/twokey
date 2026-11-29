@@ -1,0 +1,31 @@
+provider: ngrok
+docs: https://ngrok.com/docs/api/
+rules:
+  - id: ngrok.api-key.delete
+    hosts: [api.ngrok.com]
+    methods: [DELETE]
+    path: /api_keys/{id}
+    resource: "{id}"
+    severity: critical
+    message: Revokes and deletes an ngrok API key.
+  - id: ngrok.reserved-domain.delete
+    hosts: [api.ngrok.com]
+    methods: [DELETE]
+    path: /reserved_domains/{id}
+    resource: "{id}"
+    severity: critical
+    message: Releases a reserved ngrok custom or managed domain.
+  - id: ngrok.reserved-addr.delete
+    hosts: [api.ngrok.com]
+    methods: [DELETE]
+    path: /reserved_addrs/{id}
+    resource: "{id}"
+    severity: high
+    message: Releases a reserved ngrok TCP endpoint address.
+  - id: ngrok.tls-certificate.delete
+    hosts: [api.ngrok.com]
+    methods: [DELETE]
+    path: /tls_certificates/{id}
+    resource: "{id}"
+    severity: high
+    message: Permanently deletes a managed TLS certificate from ngrok.

@@ -1,0 +1,8 @@
+# source: https://circleci.com/docs/api/v2/operation/deleteEnvVar
+# resource: acme/payments:DEPLOY_KEY
+DELETE https://circleci.com/api/v2/project/gh/acme/payments/envvar/DEPLOY_KEY
+Circle-Token: TOKEN
+###
+# safe: listing CircleCI project environment variables
+GET https://circleci.com/api/v2/project/gh/acme/payments/envvar
+Circle-Token: TOKEN

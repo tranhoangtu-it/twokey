@@ -1,0 +1,31 @@
+provider: circleci
+docs: https://circleci.com/docs/api/v2/
+rules:
+  - id: circleci.project-envvar.delete
+    hosts: [circleci.com]
+    methods: [DELETE]
+    path: /api/v2/project/{vcs}/{org}/{repo}/envvar/{name}
+    resource: "{org}/{repo}:{name}"
+    severity: critical
+    message: Permanently deletes a CircleCI project environment variable.
+  - id: circleci.context.delete
+    hosts: [circleci.com]
+    methods: [DELETE]
+    path: /api/v2/context/{context_id}
+    resource: "{context_id}"
+    severity: critical
+    message: Permanently deletes a CircleCI shared context and all of its secrets.
+  - id: circleci.context-envvar.delete
+    hosts: [circleci.com]
+    methods: [DELETE]
+    path: /api/v2/context/{context_id}/environment-variable/{env_var_name}
+    resource: "{context_id}:{env_var_name}"
+    severity: critical
+    message: Removes a secret environment variable from a CircleCI context.
+  - id: circleci.webhook.delete
+    hosts: [circleci.com]
+    methods: [DELETE]
+    path: /api/v2/webhook/{webhook_id}
+    resource: "{webhook_id}"
+    severity: high
+    message: Permanently deletes a CircleCI webhook subscription.
