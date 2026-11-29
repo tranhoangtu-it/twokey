@@ -1,0 +1,9 @@
+# source: https://api.smith.langchain.com/redoc
+# resource: q_demo_001
+DELETE https://api.smith.langchain.com/api/v1/annotation-queues/q_demo_001
+x-api-key: TOKEN
+
+###
+# safe: listing LangSmith annotation queues
+GET https://api.smith.langchain.com/api/v1/annotation-queues
+x-api-key: TOKEN

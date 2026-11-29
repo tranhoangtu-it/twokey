@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 
 	"github.com/tranhoangtu-it/twokey/internal/approval"
 	"github.com/tranhoangtu-it/twokey/internal/ca"
@@ -204,7 +205,7 @@ func writeTrust(home string, s trustStore) error {
 }
 
 func cmdAllow(args []string) error {
-	const usage = "usage: twokey allow <trust|revoke> [FILE] | twokey allow list [--json] | twokey allow check [--json] [FILE]"
+	const usage = "usage: twokey allow <trust|revoke> [FILE] | twokey allow list [--status trusted|modified|missing] [--exit-code] [--json] | twokey allow check [--json] [FILE]"
 	if len(args) == 0 {
 		return errors.New(usage)
 	}
@@ -215,13 +216,19 @@ func cmdAllow(args []string) error {
 	if args[0] == "list" {
 		fs := flag.NewFlagSet("allow list", flag.ContinueOnError)
 		asJSON := fs.Bool("json", false, "output trusted allow files as JSON")
+		status := fs.String("status", "", "filter trusted allow files by status (trusted|modified|missing)")
+		exitCode := fs.Bool("exit-code", false, "exit non-zero if any trusted allow file is modified or missing")
 		if err := fs.Parse(args[1:]); err != nil {
 			return err
 		}
 		if fs.NArg() > 0 {
 			return errors.New(usage)
 		}
-		return writeAllowList(os.Stdout, home, *asJSON)
+		return writeAllowListWithOptions(os.Stdout, home, allowListOptions{
+			JSON:     *asJSON,
+			Status:   *status,
+			ExitCode: *exitCode,
+		})
 	}
 	if args[0] == "check" {
 		fs := flag.NewFlagSet("allow check", flag.ContinueOnError)
@@ -314,24 +321,68 @@ func listTrustedAllowFiles(home string) ([]trustedAllowEntry, error) {
 	return out, nil
 }
 
+type allowListOptions struct {
+	JSON     bool
+	Status   string
+	ExitCode bool
+}
+
+var errAllowDrift = errors.New("allow trust drift detected")
+
+func validateAllowListStatus(raw string) (string, error) {
+	status := strings.ToLower(strings.TrimSpace(raw))
+	switch status {
+	case "", "trusted", "modified", "missing":
+		return status, nil
+	default:
+		return "", fmt.Errorf("invalid --status %q: expected trusted|modified|missing", raw)
+	}
+}
+
 func writeAllowList(w io.Writer, home string, asJSON bool) error {
-	entries, err := listTrustedAllowFiles(home)
+	return writeAllowListWithOptions(w, home, allowListOptions{JSON: asJSON})
+}
+
+func writeAllowListWithOptions(w io.Writer, home string, opts allowListOptions) error {
+	statusFilter, err := validateAllowListStatus(opts.Status)
 	if err != nil {
 		return err
 	}
-	if asJSON {
+	allEntries, err := listTrustedAllowFiles(home)
+	if err != nil {
+		return err
+	}
+	hasDrift := false
+	entries := make([]trustedAllowEntry, 0, len(allEntries))
+	for _, e := range allEntries {
+		if e.Status != "trusted" {
+			hasDrift = true
+		}
+		if statusFilter == "" || e.Status == statusFilter {
+			entries = append(entries, e)
+		}
+	}
+	if opts.JSON {
 		enc := json.NewEncoder(w)
 		enc.SetIndent("", "  ")
-		return enc.Encode(map[string]any{
+		if err := enc.Encode(map[string]any{
 			"trusted": entries,
-		})
+		}); err != nil {
+			return err
+		}
+	} else if len(entries) == 0 {
+		if statusFilter != "" {
+			fmt.Fprintf(w, "no allow files with status %s\n", statusFilter)
+		} else {
+			fmt.Fprintln(w, "no allow files trusted yet")
+		}
+	} else {
+		for _, e := range entries {
+			fmt.Fprintf(w, "%-10s %3d rule(s)  %s\n", e.Status, e.Rules, approval.Clean(e.Path))
+		}
 	}
-	if len(entries) == 0 {
-		fmt.Fprintln(w, "no allow files trusted yet")
-		return nil
-	}
-	for _, e := range entries {
-		fmt.Fprintf(w, "%-10s %3d rule(s)  %s\n", e.Status, e.Rules, approval.Clean(e.Path))
+	if opts.ExitCode && hasDrift {
+		return fmt.Errorf("%w: one or more trusted allow files are modified or missing", errAllowDrift)
 	}
 	return nil
 }

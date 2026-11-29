@@ -1,0 +1,9 @@
+# source: https://api.smith.langchain.com/redoc
+# resource: sess_demo_001
+DELETE https://api.smith.langchain.com/api/v1/sessions/sess_demo_001
+x-api-key: TOKEN
+
+###
+# safe: listing LangSmith projects/sessions
+GET https://api.smith.langchain.com/api/v1/sessions
+x-api-key: TOKEN

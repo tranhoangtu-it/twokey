@@ -1,0 +1,9 @@
+# source: https://docs.x.ai/docs/api-reference
+# resource: key_xai_demo
+DELETE https://api.x.ai/v1/api-keys/key_xai_demo
+Authorization: Bearer TOKEN
+
+###
+# safe: listing xAI API keys
+GET https://api.x.ai/v1/api-keys
+Authorization: Bearer TOKEN

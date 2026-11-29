@@ -1,0 +1,9 @@
+# source: https://api.smith.langchain.com/redoc
+# resource: ds_demo_001
+DELETE https://api.smith.langchain.com/api/v1/datasets/ds_demo_001
+x-api-key: TOKEN
+
+###
+# safe: reading a LangSmith dataset
+GET https://api.smith.langchain.com/api/v1/datasets/ds_demo_001
+x-api-key: TOKEN

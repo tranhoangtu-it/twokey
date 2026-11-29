@@ -1,0 +1,31 @@
+provider: langsmith
+docs: https://api.smith.langchain.com/redoc
+rules:
+  - id: langsmith.dataset.delete
+    hosts: [api.smith.langchain.com]
+    methods: [DELETE]
+    path: /api/v1/datasets/{dataset_id}
+    resource: "{dataset_id}"
+    severity: critical
+    message: Permanently deletes a LangSmith evaluation dataset and all its examples.
+  - id: langsmith.project.delete
+    hosts: [api.smith.langchain.com]
+    methods: [DELETE]
+    path: /api/v1/sessions/{session_id}
+    resource: "{session_id}"
+    severity: critical
+    message: Permanently deletes a LangSmith tracing project and its trace history.
+  - id: langsmith.prompt.delete
+    hosts: [api.smith.langchain.com]
+    methods: [DELETE]
+    path: /api/v1/repos/{owner}/{repo}
+    resource: "{owner}/{repo}"
+    severity: critical
+    message: Permanently deletes a LangSmith Hub prompt repository and all tagged commits.
+  - id: langsmith.annotation_queue.delete
+    hosts: [api.smith.langchain.com]
+    methods: [DELETE]
+    path: /api/v1/annotation-queues/{queue_id}
+    resource: "{queue_id}"
+    severity: high
+    message: Deletes a LangSmith human annotation queue and its queued review items.

@@ -1,0 +1,31 @@
+provider: xai
+docs: https://docs.x.ai/docs/api-reference
+rules:
+  - id: xai.api_key.delete
+    hosts: [api.x.ai]
+    methods: [DELETE]
+    path: /v1/api-keys/{key_id}
+    resource: "{key_id}"
+    severity: critical
+    message: Revokes and deletes an xAI API key, immediately breaking clients using it.
+  - id: xai.file.delete
+    hosts: [api.x.ai]
+    methods: [DELETE]
+    path: /v1/files/{file_id}
+    resource: "{file_id}"
+    severity: high
+    message: Permanently deletes an uploaded file from xAI storage.
+  - id: xai.collection.delete
+    hosts: [api.x.ai]
+    methods: [DELETE]
+    path: /v1/collections/{collection_id}
+    resource: "{collection_id}"
+    severity: critical
+    message: Permanently deletes an xAI knowledge collection and its indexed vector data.
+  - id: xai.document.delete
+    hosts: [api.x.ai]
+    methods: [DELETE]
+    path: /v1/collections/{collection_id}/documents/{file_id}
+    resource: "{collection_id}/{file_id}"
+    severity: high
+    message: Removes and deletes a document from an xAI collection index.

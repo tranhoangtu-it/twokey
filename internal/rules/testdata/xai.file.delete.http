@@ -1,0 +1,9 @@
+# source: https://docs.x.ai/docs/api-reference
+# resource: file_xai_demo
+DELETE https://api.x.ai/v1/files/file_xai_demo
+Authorization: Bearer TOKEN
+
+###
+# safe: retrieving xAI file metadata
+GET https://api.x.ai/v1/files/file_xai_demo
+Authorization: Bearer TOKEN

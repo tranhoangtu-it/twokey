@@ -458,10 +458,10 @@ func TestRulesStatsHumanAndJSON(t *testing.T) {
 	if err := json.Unmarshal(jsonBuf.Bytes(), &report); err != nil {
 		t.Fatalf("invalid stats json: %v\n%s", err, jsonBuf.String())
 	}
-	if report.TotalRules != 301 || report.TotalProviders != 75 {
-		t.Fatalf("expected 301 rules across 75 providers, got %d across %d", report.TotalRules, report.TotalProviders)
+	if report.TotalRules != 309 || report.TotalProviders != 77 {
+		t.Fatalf("expected 309 rules across 77 providers, got %d across %d", report.TotalRules, report.TotalProviders)
 	}
-	if report.ByProvider["perplexity"] != 4 || report.ByProvider["deepgram"] != 4 || report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
+	if report.ByProvider["xai"] != 4 || report.ByProvider["langsmith"] != 4 || report.ByProvider["perplexity"] != 4 || report.ByProvider["deepgram"] != 4 || report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
 		t.Fatalf("missing new packs in stats: %+v", report.ByProvider)
 	}
 
@@ -756,5 +756,60 @@ func TestRulesProvidersListHumanAndJSON(t *testing.T) {
 	}
 	if len(got) != 1 || got[0].Provider != "deepgram" || got[0].Rules != 4 {
 		t.Fatalf("unexpected providers json: %+v", got)
+	}
+}
+
+func TestAllowListStatusFilterAndExitCode(t *testing.T) {
+	home := t.TempDir()
+	work := t.TempDir()
+	allowA := filepath.Join(work, "a.yaml")
+	allowB := filepath.Join(work, "b.yaml")
+	allowText := "allow:\n  - rule: openai.file.delete\n    resource: file-demo\n"
+	if err := os.WriteFile(allowA, []byte(allowText), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(allowB, []byte(allowText), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := trustAllow(home, allowA); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := trustAllow(home, allowB); err != nil {
+		t.Fatal(err)
+	}
+
+	// All trusted -> --exit-code succeeds.
+	var okBuf bytes.Buffer
+	if err := writeAllowListWithOptions(&okBuf, home, allowListOptions{Status: "trusted", ExitCode: true}); err != nil {
+		t.Fatalf("expected nil with all trusted, got %v", err)
+	}
+
+	// Drift a.yaml -> modified; filter by --status modified and assert --exit-code fails after JSON output.
+	if err := os.WriteFile(allowA, []byte(allowText+"  - rule: xai.file.delete\n    resource: file-2\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var modBuf bytes.Buffer
+	err := writeAllowListWithOptions(&modBuf, home, allowListOptions{
+		JSON:     true,
+		Status:   " MODIFIED ",
+		ExitCode: true,
+	})
+	if !errors.Is(err, errAllowDrift) {
+		t.Fatalf("expected errAllowDrift, got %v", err)
+	}
+	var parsed struct {
+		Trusted []trustedAllowEntry `json:"trusted"`
+	}
+	if jerr := json.Unmarshal(modBuf.Bytes(), &parsed); jerr != nil {
+		t.Fatalf("invalid json: %v\n%s", jerr, modBuf.String())
+	}
+	if len(parsed.Trusted) != 1 || parsed.Trusted[0].Status != "modified" || filepath.Base(parsed.Trusted[0].Path) != "a.yaml" {
+		t.Fatalf("expected only modified a.yaml, got %+v", parsed.Trusted)
+	}
+
+	// Invalid status returns an explicit error.
+	var badBuf bytes.Buffer
+	if err := writeAllowListWithOptions(&badBuf, home, allowListOptions{Status: "unknown"}); err == nil {
+		t.Fatal("expected error for invalid --status")
 	}
 }

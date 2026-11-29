@@ -1,0 +1,9 @@
+# source: https://docs.x.ai/docs/api-reference
+# resource: col_xai_demo/file_doc_demo
+DELETE https://api.x.ai/v1/collections/col_xai_demo/documents/file_doc_demo
+Authorization: Bearer TOKEN
+
+###
+# safe: listing documents in an xAI collection
+GET https://api.x.ai/v1/collections/col_xai_demo/documents
+Authorization: Bearer TOKEN

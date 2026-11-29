@@ -1,0 +1,9 @@
+# source: https://api.smith.langchain.com/redoc
+# resource: acme/prod-agent-prompt
+DELETE https://api.smith.langchain.com/api/v1/repos/acme/prod-agent-prompt
+x-api-key: TOKEN
+
+###
+# safe: reading a LangSmith Hub prompt repo
+GET https://api.smith.langchain.com/api/v1/repos/acme/prod-agent-prompt
+x-api-key: TOKEN
