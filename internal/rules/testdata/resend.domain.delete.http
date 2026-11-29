@@ -1,0 +1,9 @@
+# source: https://resend.com/docs/api-reference/domains/delete-domain
+# resource: d91cd9bd-1176-453e-8fc1-35364d380206
+DELETE https://api.resend.com/domains/d91cd9bd-1176-453e-8fc1-35364d380206
+Authorization: Bearer re_test
+
+###
+# safe: fetching a domain
+GET https://api.resend.com/domains/d91cd9bd-1176-453e-8fc1-35364d380206
+Authorization: Bearer re_test

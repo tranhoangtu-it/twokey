@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 
@@ -22,6 +23,7 @@ type logOptions struct {
 	denied   bool
 	since    time.Duration
 	json     bool
+	stats    bool
 	now      time.Time
 }
 
@@ -36,7 +38,8 @@ func cmdLog(args []string) error {
 	fs.StringVar(&o.provider, "provider", "", "only this provider (github, railway, postgres, …)")
 	fs.BoolVar(&o.denied, "denied", false, "only requests that were not approved")
 	fs.DurationVar(&o.since, "since", 0, "only entries newer than this (e.g. 24h)")
-	fs.BoolVar(&o.json, "json", false, "print the raw JSON lines")
+	fs.BoolVar(&o.json, "json", false, "print raw JSON lines (or JSON object with --stats)")
+	fs.BoolVar(&o.stats, "stats", false, "summarize held/decision counts and providers instead of listing entries")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -104,9 +107,17 @@ type logPrinter struct {
 	printed   int
 	malformed int
 	err       error // first error re-encoding an entry
+	total     int
+	approved  int
+	denied    int
+	observed  int
+	allowlist int
+	providers map[string]int
 }
 
-func newLogPrinter(w io.Writer, o logOptions) *logPrinter { return &logPrinter{w: w, o: o} }
+func newLogPrinter(w io.Writer, o logOptions) *logPrinter {
+	return &logPrinter{w: w, o: o, providers: make(map[string]int)}
+}
 
 // read consumes one file. Lines longer than maxAuditLine are skipped
 // without being held in memory.
@@ -149,7 +160,41 @@ func (p *logPrinter) line(b []byte, tooLong bool) {
 	case json.Unmarshal([]byte(raw), &e) != nil:
 		p.malformed++
 	case keepEntry(e, p.o):
+		if p.o.stats {
+			p.recordStat(e)
+			return
+		}
 		p.keep(logLine{raw, e})
+	}
+}
+
+func (p *logPrinter) recordStat(e audit.Entry) {
+	p.total++
+	switch decisionLabel(e) {
+	case "APPROVED":
+		p.approved++
+	case "DENIED":
+		p.denied++
+	case "OBSERVED":
+		p.observed++
+	case "ALLOWLIST":
+		p.allowlist++
+	}
+	if len(e.Matches) == 0 {
+		p.providers["uninspectable"]++
+		return
+	}
+	seen := make(map[string]struct{}, len(e.Matches))
+	for _, m := range e.Matches {
+		prov := strings.ToLower(strings.TrimSpace(m.Provider))
+		if prov == "" {
+			prov = "unknown"
+		}
+		if _, ok := seen[prov]; ok {
+			continue
+		}
+		seen[prov] = struct{}{}
+		p.providers[prov]++
 	}
 }
 
@@ -185,6 +230,9 @@ func (p *logPrinter) print(l logLine) {
 }
 
 func (p *logPrinter) finish() error {
+	if p.o.stats {
+		return p.finishStats()
+	}
 	for i := range p.ring {
 		p.print(p.ring[(p.next+i)%len(p.ring)])
 	}
@@ -197,6 +245,62 @@ func (p *logPrinter) finish() error {
 		}
 	}
 	return p.err
+}
+
+type logStatsReport struct {
+	Total     int            `json:"total"`
+	Approved  int            `json:"approved"`
+	Denied    int            `json:"denied"`
+	Observed  int            `json:"observed"`
+	Allowlist int            `json:"allowlist"`
+	Malformed int            `json:"malformed"`
+	Providers map[string]int `json:"providers"`
+}
+
+func (p *logPrinter) finishStats() error {
+	if p.o.json {
+		out, err := json.Marshal(logStatsReport{
+			Total:     p.total,
+			Approved:  p.approved,
+			Denied:    p.denied,
+			Observed:  p.observed,
+			Allowlist: p.allowlist,
+			Malformed: p.malformed,
+			Providers: p.providers,
+		})
+		if err != nil {
+			return err
+		}
+		fmt.Fprintln(p.w, string(out))
+		return nil
+	}
+	if p.total == 0 {
+		fmt.Fprintln(p.w, "no matching entries")
+		if p.malformed > 0 {
+			fmt.Fprintf(p.w, "(skipped %d malformed line(s))\n", p.malformed)
+		}
+		return nil
+	}
+	fmt.Fprintf(
+		p.w,
+		"Total: %d  (approved: %d, denied: %d, observed: %d, allowlist: %d)\n",
+		p.total, p.approved, p.denied, p.observed, p.allowlist,
+	)
+	if len(p.providers) > 0 {
+		names := make([]string, 0, len(p.providers))
+		for k := range p.providers {
+			names = append(names, k)
+		}
+		sort.Strings(names)
+		fmt.Fprintln(p.w, "Providers:")
+		for _, name := range names {
+			fmt.Fprintf(p.w, "  %-16s %d\n", approval.Clean(name), p.providers[name])
+		}
+	}
+	if p.malformed > 0 {
+		fmt.Fprintf(p.w, "(skipped %d malformed line(s))\n", p.malformed)
+	}
+	return nil
 }
 
 func keepEntry(e audit.Entry, o logOptions) bool {

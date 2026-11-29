@@ -1,0 +1,31 @@
+provider: pagerduty
+docs: https://developer.pagerduty.com/api-reference/
+rules:
+  - id: pagerduty.service.delete
+    hosts: [api.pagerduty.com]
+    methods: [DELETE]
+    path: /services/{id}
+    resource: "{id}"
+    severity: critical
+    message: Permanently deletes a PagerDuty service and all of its integrations.
+  - id: pagerduty.escalation-policy.delete
+    hosts: [api.pagerduty.com]
+    methods: [DELETE]
+    path: /escalation_policies/{id}
+    resource: "{id}"
+    severity: high
+    message: Deletes a PagerDuty escalation policy, risking orphaned incident routing.
+  - id: pagerduty.schedule.delete
+    hosts: [api.pagerduty.com]
+    methods: [DELETE]
+    path: /schedules/{id}
+    resource: "{id}"
+    severity: high
+    message: Permanently deletes an on-call PagerDuty schedule.
+  - id: pagerduty.user.delete
+    hosts: [api.pagerduty.com]
+    methods: [DELETE]
+    path: /users/{id}
+    resource: "{id}"
+    severity: high
+    message: Removes a user account and access permissions from PagerDuty.

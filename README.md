@@ -115,11 +115,11 @@ If the resource name itself ends in `--for <duration>`, typing it exactly approv
 
 Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB to
 `audit.jsonl.1` … `.3`; very long URLs or SQL are truncated in the log); read it with `twokey log`
-(`--denied`, `--provider railway`, `--since 24h`, `--json`), which also reads the rotated files.
+(`--denied`, `--provider railway`, `--since 24h`, `--stats`, `--json`), which also reads the rotated files.
 
 ## What's covered
 
-`twokey rules` lists all 149 rules across 37 providers (also supports `--json`):
+`twokey rules` lists all 157 rules across 39 providers (also supports `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,
@@ -132,7 +132,8 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
   runs), npm (unpublish), OpenAI (files, vector stores, assistants, fine-tuned models, projects),
   Datadog (monitors, dashboards, SLOs, API keys), Stripe (customers, subscriptions, webhooks,
   products), Docker Hub (repositories & tags), Sentry (projects, teams, client keys, cron monitors),
-  Twilio (phone numbers, API keys, messages, recordings)
+  Twilio (phone numbers, API keys, messages, recordings), PagerDuty (services, escalation policies,
+  schedules, users), Resend (domains, API keys, audiences, webhooks)
 
 Rules are small YAML files:
 

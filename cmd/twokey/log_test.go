@@ -89,3 +89,34 @@ func TestLogJSONRoundTrips(t *testing.T) {
 		}
 	}
 }
+
+func TestLogStatsHumanAndJSON(t *testing.T) {
+	// --stats must summarize across all filtered lines even if -n is tiny.
+	human := runLog(t, logOptions{n: 1, stats: true})
+	for _, want := range []string{
+		"Total: 4",
+		"approved: 1",
+		"denied: 2",
+		"observed: 1",
+		"github           2",
+		"postgres         1",
+		"railway          1",
+		"1 malformed line",
+	} {
+		if !strings.Contains(human, want) {
+			t.Errorf("stats human missing %q in:\n%s", want, human)
+		}
+	}
+
+	rawJSON := runLog(t, logOptions{stats: true, json: true, provider: "github"})
+	var got logStatsReport
+	if err := json.Unmarshal([]byte(strings.TrimSpace(rawJSON)), &got); err != nil {
+		t.Fatalf("stats JSON parse failed: %v\n%s", err, rawJSON)
+	}
+	if got.Total != 2 || got.Approved != 1 || got.Denied != 1 || got.Malformed != 1 {
+		t.Fatalf("unexpected stats summary: %+v", got)
+	}
+	if got.Providers["github"] != 2 || len(got.Providers) != 1 {
+		t.Fatalf("unexpected provider breakdown: %+v", got.Providers)
+	}
+}

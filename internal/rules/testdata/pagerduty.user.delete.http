@@ -1,0 +1,9 @@
+# source: https://developer.pagerduty.com/api-reference/5833d2807a490-delete-a-user
+# resource: PUSER99
+DELETE https://api.pagerduty.com/users/PUSER99
+Authorization: Token token=pd_test
+
+###
+# safe: fetching a user profile
+GET https://api.pagerduty.com/users/PUSER99
+Authorization: Token token=pd_test

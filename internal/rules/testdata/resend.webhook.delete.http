@@ -1,0 +1,9 @@
+# source: https://resend.com/docs/api-reference/webhooks/delete-webhook
+# resource: wh_123456
+DELETE https://api.resend.com/webhooks/wh_123456
+Authorization: Bearer re_test
+
+###
+# safe: fetching a webhook
+GET https://api.resend.com/webhooks/wh_123456
+Authorization: Bearer re_test

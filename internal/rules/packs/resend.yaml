@@ -1,0 +1,31 @@
+provider: resend
+docs: https://resend.com/docs/api-reference/
+rules:
+  - id: resend.domain.delete
+    hosts: [api.resend.com]
+    methods: [DELETE]
+    path: /domains/{id}
+    resource: "{id}"
+    severity: critical
+    message: Deletes a verified sending domain from Resend and stops transactional email delivery.
+  - id: resend.api-key.delete
+    hosts: [api.resend.com]
+    methods: [DELETE]
+    path: /api-keys/{id}
+    resource: "{id}"
+    severity: critical
+    message: Permanently revokes and deletes a Resend API key.
+  - id: resend.audience.delete
+    hosts: [api.resend.com]
+    methods: [DELETE]
+    path: /audiences/{id}
+    resource: "{id}"
+    severity: high
+    message: Deletes an entire Resend contact audience permanently.
+  - id: resend.webhook.delete
+    hosts: [api.resend.com]
+    methods: [DELETE]
+    path: /webhooks/{id}
+    resource: "{id}"
+    severity: high
+    message: Deletes a Resend webhook endpoint and stops delivery event notifications.

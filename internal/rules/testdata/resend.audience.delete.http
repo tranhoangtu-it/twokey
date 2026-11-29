@@ -1,0 +1,9 @@
+# source: https://resend.com/docs/api-reference/audiences/delete-audience
+# resource: 78261eea-8f8b-4381-83c6-79fa7120f1cf
+DELETE https://api.resend.com/audiences/78261eea-8f8b-4381-83c6-79fa7120f1cf
+Authorization: Bearer re_test
+
+###
+# safe: fetching an audience
+GET https://api.resend.com/audiences/78261eea-8f8b-4381-83c6-79fa7120f1cf
+Authorization: Bearer re_test

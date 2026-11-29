@@ -1,0 +1,9 @@
+# source: https://developer.pagerduty.com/api-reference/c8fb05204d9c0-delete-a-schedule
+# resource: PI7DH85
+DELETE https://api.pagerduty.com/schedules/PI7DH85
+Authorization: Token token=pd_test
+
+###
+# safe: fetching an on-call schedule
+GET https://api.pagerduty.com/schedules/PI7DH85
+Authorization: Token token=pd_test

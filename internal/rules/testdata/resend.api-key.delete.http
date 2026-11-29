@@ -1,0 +1,9 @@
+# source: https://resend.com/docs/api-reference/api-keys/delete-api-key
+# resource: b6d24b8e-af0b-4c3c-be0c-407bbd6f3c8a
+DELETE https://api.resend.com/api-keys/b6d24b8e-af0b-4c3c-be0c-407bbd6f3c8a
+Authorization: Bearer re_test
+
+###
+# safe: listing API keys
+GET https://api.resend.com/api-keys
+Authorization: Bearer re_test

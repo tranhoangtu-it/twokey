@@ -1,0 +1,9 @@
+# source: https://developer.pagerduty.com/api-reference/3fa0d1b0f90e8-delete-an-escalation-policy
+# resource: P012ABC
+DELETE https://api.pagerduty.com/escalation_policies/P012ABC
+Authorization: Token token=pd_test
+
+###
+# safe: fetching an escalation policy
+GET https://api.pagerduty.com/escalation_policies/P012ABC
+Authorization: Token token=pd_test

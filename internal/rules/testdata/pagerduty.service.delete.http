@@ -1,0 +1,9 @@
+# source: https://developer.pagerduty.com/api-reference/64e7a7230d588-delete-a-service
+# resource: PIJ90N7
+DELETE https://api.pagerduty.com/services/PIJ90N7
+Authorization: Token token=pd_test
+
+###
+# safe: fetching a PagerDuty service
+GET https://api.pagerduty.com/services/PIJ90N7
+Authorization: Token token=pd_test
