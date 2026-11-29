@@ -1,0 +1,8 @@
+# source: https://airtable.com/developers/web/api/delete-a-webhook
+# resource: ach560UJdHDYT52nM
+DELETE https://api.airtable.com/v0/bases/appLkNDICXNqxMaFX/webhooks/ach560UJdHDYT52nM
+Authorization: Bearer TOKEN
+###
+# safe: listing webhooks
+GET https://api.airtable.com/v0/bases/appLkNDICXNqxMaFX/webhooks
+Authorization: Bearer TOKEN

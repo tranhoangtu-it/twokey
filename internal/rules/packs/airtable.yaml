@@ -1,0 +1,31 @@
+provider: airtable
+docs: https://airtable.com/developers/web/api/introduction
+rules:
+  - id: airtable.record.delete
+    hosts: [api.airtable.com]
+    methods: [DELETE]
+    path: /v0/{baseId}/{tableIdOrName}/{recordId}
+    resource: "{recordId}"
+    severity: high
+    message: Permanently deletes a record from an Airtable base table.
+  - id: airtable.comment.delete
+    hosts: [api.airtable.com]
+    methods: [DELETE]
+    path: /v0/{baseId}/{tableIdOrName}/{recordId}/comments/{rowCommentId}
+    resource: "{rowCommentId}"
+    severity: high
+    message: Deletes a comment on an Airtable table record.
+  - id: airtable.webhook.delete
+    hosts: [api.airtable.com]
+    methods: [DELETE]
+    path: /v0/bases/{baseId}/webhooks/{webhookId}
+    resource: "{webhookId}"
+    severity: high
+    message: Deletes an Airtable base webhook subscription.
+  - id: airtable.enterprise_user.delete
+    hosts: [api.airtable.com]
+    methods: [DELETE]
+    path: /v0/meta/enterpriseAccounts/{enterpriseAccountId}/users/{userId}
+    resource: "{userId}"
+    severity: critical
+    message: Removes a user account from an Airtable Enterprise organization.

@@ -65,7 +65,7 @@ Usage:
   twokey replay <scenario> [--live]                    replay a real-world incident
   twokey explain --method M --url U [-H k:v] [--data D] [--json] would this request be held?
   twokey explain --http FILE.http [--all] [--only-hold] [--json] evaluate requests in a .http file
-  twokey rules [--rules DIR] [--provider P] [--severity S] [--host H] [--id PAT] [--method M] [-q TEXT] [--providers] [--stats] [--json] list destructive-operation rules
+  twokey rules [--rules DIR] [--provider P] [--severity S] [--host H] [--id PAT] [--method M] [-q TEXT] [--limit N] [--providers] [--stats] [--json] list destructive-operation rules
   twokey rules test --rules DIR [--fixtures DIR] [--json]       check your rules against .http fixtures
   twokey ca init|path|trust|reset                      manage the local CA
   twokey ca untrust [--retired]                        remove twokey CAs (or only old ones) from the OS store
@@ -227,11 +227,15 @@ func cmdRules(args []string) error {
 	var queryFilter string
 	fs.StringVar(&queryFilter, "query", "", "search rule ID, provider, message, path, or host by keyword")
 	fs.StringVar(&queryFilter, "q", "", "shorthand for --query")
+	limit := fs.Int("limit", 0, "show at most N matching rules (0 = all)")
 	providersOnly := fs.Bool("providers", false, "list unique matching providers and rule counts")
 	statsFlag := fs.Bool("stats", false, "summarize rule counts by severity and provider")
 	asJSON := fs.Bool("json", false, "output rules as JSON")
 	if err := fs.Parse(args); err != nil {
 		return err
+	}
+	if *limit < 0 {
+		return fmt.Errorf("--limit must be 0 (all) or more, got %d", *limit)
 	}
 	engine, err := loadEngine(*dir)
 	if err != nil {
@@ -244,6 +248,7 @@ func cmdRules(args []string) error {
 		ID:            *idPattern,
 		Method:        *methodFilter,
 		Query:         queryFilter,
+		Limit:         *limit,
 		ProvidersOnly: *providersOnly,
 		Stats:         *statsFlag,
 	}, *asJSON)
@@ -273,6 +278,7 @@ type ruleListFilter struct {
 	ID            string
 	Method        string
 	Query         string
+	Limit         int
 	ProvidersOnly bool
 	Stats         bool
 }
@@ -408,6 +414,9 @@ func ruleMatchesQuery(r rules.Rule, wantQuery string) bool {
 }
 
 func writeRulesWithQuery(w io.Writer, engine *rules.Engine, f ruleListFilter, asJSON bool) error {
+	if f.Limit < 0 {
+		return fmt.Errorf("--limit must be 0 (all) or more, got %d", f.Limit)
+	}
 	wantProvider := strings.ToLower(strings.TrimSpace(f.Provider))
 	wantSeverity, err := normalizeSeverityFilter(f.Severity)
 	if err != nil {
@@ -445,6 +454,9 @@ func writeRulesWithQuery(w io.Writer, engine *rules.Engine, f ruleListFilter, as
 			continue
 		}
 		list = append(list, r)
+	}
+	if f.Limit > 0 && len(list) > f.Limit {
+		list = list[:f.Limit]
 	}
 
 	if f.Stats || f.ProvidersOnly {

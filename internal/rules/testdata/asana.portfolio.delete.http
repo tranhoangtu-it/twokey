@@ -1,0 +1,8 @@
+# source: https://developers.asana.com/reference/deleteportfolio
+# resource: 1200192837465003
+DELETE https://app.asana.com/api/1.0/portfolios/1200192837465003
+Authorization: Bearer TOKEN
+###
+# safe: reading portfolio items
+GET https://app.asana.com/api/1.0/portfolios/1200192837465003/items
+Authorization: Bearer TOKEN

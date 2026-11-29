@@ -1,0 +1,8 @@
+# source: https://developers.asana.com/reference/deletewebhook
+# resource: 1200192837465004
+DELETE https://app.asana.com/api/1.0/webhooks/1200192837465004
+Authorization: Bearer TOKEN
+###
+# safe: listing webhooks
+GET https://app.asana.com/api/1.0/webhooks?workspace=1111
+Authorization: Bearer TOKEN

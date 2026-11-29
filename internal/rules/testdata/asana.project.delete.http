@@ -1,0 +1,8 @@
+# source: https://developers.asana.com/reference/deleteproject
+# resource: 1200192837465002
+DELETE https://app.asana.com/api/1.0/projects/1200192837465002
+Authorization: Bearer TOKEN
+###
+# safe: listing project tasks
+GET https://app.asana.com/api/1.0/projects/1200192837465002/tasks
+Authorization: Bearer TOKEN

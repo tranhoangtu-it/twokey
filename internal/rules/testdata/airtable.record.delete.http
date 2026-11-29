@@ -1,0 +1,8 @@
+# source: https://airtable.com/developers/web/api/delete-record
+# resource: rec560UJdHDYT52nM
+DELETE https://api.airtable.com/v0/appLkNDICXNqxMaFX/tblRecipes/rec560UJdHDYT52nM
+Authorization: Bearer TOKEN
+###
+# safe: retrieving a record
+GET https://api.airtable.com/v0/appLkNDICXNqxMaFX/tblRecipes/rec560UJdHDYT52nM
+Authorization: Bearer TOKEN

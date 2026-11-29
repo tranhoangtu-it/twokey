@@ -1,0 +1,31 @@
+provider: asana
+docs: https://developers.asana.com/reference/rest-api-reference
+rules:
+  - id: asana.task.delete
+    hosts: [app.asana.com]
+    methods: [DELETE]
+    path: /api/1.0/tasks/{taskGid}
+    resource: "{taskGid}"
+    severity: high
+    message: Permanently deletes an Asana task.
+  - id: asana.project.delete
+    hosts: [app.asana.com]
+    methods: [DELETE]
+    path: /api/1.0/projects/{projectGid}
+    resource: "{projectGid}"
+    severity: critical
+    message: Permanently deletes an Asana project and its structure.
+  - id: asana.portfolio.delete
+    hosts: [app.asana.com]
+    methods: [DELETE]
+    path: /api/1.0/portfolios/{portfolioGid}
+    resource: "{portfolioGid}"
+    severity: high
+    message: Deletes an Asana portfolio.
+  - id: asana.webhook.delete
+    hosts: [app.asana.com]
+    methods: [DELETE]
+    path: /api/1.0/webhooks/{webhookGid}
+    resource: "{webhookGid}"
+    severity: high
+    message: Deletes an Asana webhook subscription.

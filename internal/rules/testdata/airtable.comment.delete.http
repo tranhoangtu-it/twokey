@@ -1,0 +1,8 @@
+# source: https://airtable.com/developers/web/api/delete-comment
+# resource: comAB12CD34EF56GH
+DELETE https://api.airtable.com/v0/appLkNDICXNqxMaFX/tblRecipes/rec560UJdHDYT52nM/comments/comAB12CD34EF56GH
+Authorization: Bearer TOKEN
+###
+# safe: listing record comments
+GET https://api.airtable.com/v0/appLkNDICXNqxMaFX/tblRecipes/rec560UJdHDYT52nM/comments
+Authorization: Bearer TOKEN

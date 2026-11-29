@@ -120,7 +120,7 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
 
 ## What's covered
 
-`twokey rules` lists all 317 rules across 79 providers (supports `--provider`, `--severity`, `--host`, `--id`, `--method`, `-q`/`--query`, `--providers`, `--stats`, and `--json`):
+`twokey rules` lists all 325 rules across 81 providers (supports `--provider`, `--severity`, `--host`, `--id`, `--method`, `-q`/`--query`, `--limit`, `--providers`, `--stats`, and `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,
@@ -159,7 +159,8 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
   datasets, connectors, embed jobs), Perplexity (async requests, files, collections, API keys),
   Deepgram (projects, API keys, members, custom models), xAI (API keys, files, collections,
   documents), LangSmith (datasets, projects, Hub prompts, annotation queues), Shopify (products,
-  orders, customers, webhooks), HubSpot (contacts, deals, companies, webhook subscriptions)
+  orders, customers, webhooks), HubSpot (contacts, deals, companies, webhook subscriptions),
+  Airtable (records, comments, webhooks, enterprise users), Asana (tasks, projects, portfolios, webhooks)
 
 Rules are small YAML files:
 

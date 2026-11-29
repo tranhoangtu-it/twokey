@@ -1,0 +1,8 @@
+# source: https://developers.asana.com/reference/deletetask
+# resource: 1200192837465001
+DELETE https://app.asana.com/api/1.0/tasks/1200192837465001
+Authorization: Bearer TOKEN
+###
+# safe: fetching task details
+GET https://app.asana.com/api/1.0/tasks/1200192837465001
+Authorization: Bearer TOKEN

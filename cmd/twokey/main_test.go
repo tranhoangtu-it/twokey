@@ -458,10 +458,10 @@ func TestRulesStatsHumanAndJSON(t *testing.T) {
 	if err := json.Unmarshal(jsonBuf.Bytes(), &report); err != nil {
 		t.Fatalf("invalid stats json: %v\n%s", err, jsonBuf.String())
 	}
-	if report.TotalRules != 317 || report.TotalProviders != 79 {
-		t.Fatalf("expected 317 rules across 79 providers, got %d across %d", report.TotalRules, report.TotalProviders)
+	if report.TotalRules != 325 || report.TotalProviders != 81 {
+		t.Fatalf("expected 325 rules across 81 providers, got %d across %d", report.TotalRules, report.TotalProviders)
 	}
-	if report.ByProvider["shopify"] != 4 || report.ByProvider["hubspot"] != 4 || report.ByProvider["xai"] != 4 || report.ByProvider["langsmith"] != 4 || report.ByProvider["perplexity"] != 4 || report.ByProvider["deepgram"] != 4 || report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
+	if report.ByProvider["airtable"] != 4 || report.ByProvider["asana"] != 4 || report.ByProvider["shopify"] != 4 || report.ByProvider["hubspot"] != 4 || report.ByProvider["xai"] != 4 || report.ByProvider["langsmith"] != 4 || report.ByProvider["perplexity"] != 4 || report.ByProvider["deepgram"] != 4 || report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
 		t.Fatalf("missing new packs in stats: %+v", report.ByProvider)
 	}
 
@@ -811,5 +811,29 @@ func TestAllowListStatusFilterAndExitCode(t *testing.T) {
 	var badBuf bytes.Buffer
 	if err := writeAllowListWithOptions(&badBuf, home, allowListOptions{Status: "unknown"}); err == nil {
 		t.Fatal("expected error for invalid --status")
+	}
+}
+
+func TestRulesLimitFlag(t *testing.T) {
+	engine, err := loadEngine("")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var negBuf bytes.Buffer
+	if err := writeRulesWithQuery(&negBuf, engine, ruleListFilter{Limit: -1}, false); err == nil {
+		t.Fatal("expected error for negative --limit")
+	}
+
+	var jsonBuf bytes.Buffer
+	if err := writeRulesWithQuery(&jsonBuf, engine, ruleListFilter{Provider: "airtable", Limit: 2}, true); err != nil {
+		t.Fatal(err)
+	}
+	var got []ruleJSON
+	if err := json.Unmarshal(jsonBuf.Bytes(), &got); err != nil {
+		t.Fatalf("invalid json: %v\n%s", err, jsonBuf.String())
+	}
+	if len(got) != 2 {
+		t.Fatalf("expected 2 rules with --limit 2, got %d", len(got))
 	}
 }

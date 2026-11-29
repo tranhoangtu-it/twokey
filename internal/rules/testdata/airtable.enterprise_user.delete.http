@@ -1,0 +1,8 @@
+# source: https://airtable.com/developers/web/api/delete-user
+# resource: usrL9P2381920192
+DELETE https://api.airtable.com/v0/meta/enterpriseAccounts/ent1234567890abcd/users/usrL9P2381920192
+Authorization: Bearer TOKEN
+###
+# safe: fetching enterprise user metadata
+GET https://api.airtable.com/v0/meta/enterpriseAccounts/ent1234567890abcd/users/usrL9P2381920192
+Authorization: Bearer TOKEN
