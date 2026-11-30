@@ -1,0 +1,8 @@
+# source: https://posthog.com/docs/api/projects#delete-project
+# resource: 48291
+DELETE https://us.posthog.com/api/projects/48291
+Authorization: Bearer TOKEN
+###
+# safe: listing PostHog project details
+GET https://us.posthog.com/api/projects/48291
+Authorization: Bearer TOKEN

@@ -1,0 +1,8 @@
+# source: https://docs.convex.dev/http-api/
+# resource: invoices
+DELETE https://api.convex.dev/api/v1/tables/invoices
+Authorization: Bearer TOKEN
+###
+# safe: querying Convex table rows
+GET https://api.convex.dev/api/v1/tables/invoices
+Authorization: Bearer TOKEN

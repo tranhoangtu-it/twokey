@@ -458,10 +458,10 @@ func TestRulesStatsHumanAndJSON(t *testing.T) {
 	if err := json.Unmarshal(jsonBuf.Bytes(), &report); err != nil {
 		t.Fatalf("invalid stats json: %v\n%s", err, jsonBuf.String())
 	}
-	if report.TotalRules != 341 || report.TotalProviders != 85 {
-		t.Fatalf("expected 341 rules across 85 providers, got %d across %d", report.TotalRules, report.TotalProviders)
+	if report.TotalRules != 349 || report.TotalProviders != 87 {
+		t.Fatalf("expected 349 rules across 87 providers, got %d across %d", report.TotalRules, report.TotalProviders)
 	}
-	if report.ByProvider["discord"] != 4 || report.ByProvider["intercom"] != 4 || report.ByProvider["clickup"] != 4 || report.ByProvider["box"] != 4 || report.ByProvider["airtable"] != 4 || report.ByProvider["asana"] != 4 || report.ByProvider["shopify"] != 4 || report.ByProvider["hubspot"] != 4 || report.ByProvider["xai"] != 4 || report.ByProvider["langsmith"] != 4 || report.ByProvider["perplexity"] != 4 || report.ByProvider["deepgram"] != 4 || report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
+	if report.ByProvider["posthog"] != 4 || report.ByProvider["convex"] != 4 || report.ByProvider["discord"] != 4 || report.ByProvider["intercom"] != 4 || report.ByProvider["clickup"] != 4 || report.ByProvider["box"] != 4 || report.ByProvider["airtable"] != 4 || report.ByProvider["asana"] != 4 || report.ByProvider["shopify"] != 4 || report.ByProvider["hubspot"] != 4 || report.ByProvider["xai"] != 4 || report.ByProvider["langsmith"] != 4 || report.ByProvider["perplexity"] != 4 || report.ByProvider["deepgram"] != 4 || report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
 		t.Fatalf("missing new packs in stats: %+v", report.ByProvider)
 	}
 
@@ -893,7 +893,48 @@ func TestRulesExcludeProviderFlag(t *testing.T) {
 	if stats.ByProvider["aws"] != 0 || stats.ByProvider["gcp"] != 0 {
 		t.Fatalf("expected aws and gcp excluded, got %+v", stats.ByProvider)
 	}
-	if stats.TotalProviders != 83 || stats.ByProvider["discord"] != 4 || stats.ByProvider["intercom"] != 4 {
-		t.Fatalf("expected 83 remaining providers including discord and intercom, got %d providers", stats.TotalProviders)
+	if stats.TotalProviders != 85 || stats.ByProvider["discord"] != 4 || stats.ByProvider["intercom"] != 4 || stats.ByProvider["posthog"] != 4 || stats.ByProvider["convex"] != 4 {
+		t.Fatalf("expected 85 remaining providers including posthog and convex, got %d providers", stats.TotalProviders)
+	}
+}
+
+func TestRulesSortFlag(t *testing.T) {
+	engine, err := loadEngine("")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := writeRulesWithQuery(&bytes.Buffer{}, engine, ruleListFilter{Sort: "bogus"}, false); err == nil {
+		t.Fatal("expected error for invalid --sort")
+	}
+
+	var sevBuf bytes.Buffer
+	if err := writeRulesWithQuery(&sevBuf, engine, ruleListFilter{
+		Provider: "posthog",
+		Sort:     "severity",
+	}, true); err != nil {
+		t.Fatal(err)
+	}
+	var sevRules []ruleJSON
+	if err := json.Unmarshal(sevBuf.Bytes(), &sevRules); err != nil {
+		t.Fatal(err)
+	}
+	if len(sevRules) != 4 || sevRules[0].ID != "posthog.project.delete" || sevRules[1].ID != "posthog.cohort.delete" {
+		t.Fatalf("unexpected severity-sorted posthog rules: %+v", sevRules)
+	}
+
+	var idBuf bytes.Buffer
+	if err := writeRulesWithQuery(&idBuf, engine, ruleListFilter{
+		Provider: "convex",
+		Sort:     "id",
+	}, true); err != nil {
+		t.Fatal(err)
+	}
+	var idRules []ruleJSON
+	if err := json.Unmarshal(idBuf.Bytes(), &idRules); err != nil {
+		t.Fatal(err)
+	}
+	if len(idRules) != 4 || idRules[0].ID != "convex.custom-domain.delete" || idRules[3].ID != "convex.table.delete" {
+		t.Fatalf("unexpected id-sorted convex rules: %+v", idRules)
 	}
 }

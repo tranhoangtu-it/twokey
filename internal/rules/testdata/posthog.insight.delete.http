@@ -1,0 +1,8 @@
+# source: https://posthog.com/docs/api/insights
+# resource: 48291/7742
+DELETE https://app.posthog.com/api/projects/48291/insights/7742
+Authorization: Bearer TOKEN
+###
+# safe: fetching a PostHog insight
+GET https://app.posthog.com/api/projects/48291/insights/7742
+Authorization: Bearer TOKEN

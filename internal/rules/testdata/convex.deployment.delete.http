@@ -1,0 +1,8 @@
+# source: https://docs.convex.dev/management-api
+# resource: happy-otter-992
+POST https://api.convex.dev/api/dashboard/deployments/happy-otter-992/delete
+Authorization: Bearer TOKEN
+###
+# safe: reading deployment metadata on Convex
+GET https://api.convex.dev/api/dashboard/deployments/happy-otter-992
+Authorization: Bearer TOKEN

@@ -1,0 +1,31 @@
+provider: posthog
+docs: https://posthog.com/docs/api
+rules:
+  - id: posthog.project.delete
+    hosts: &ph [us.posthog.com, eu.posthog.com, app.posthog.com]
+    methods: [DELETE]
+    path: /api/projects/{project_id}
+    resource: "{project_id}"
+    severity: critical
+    message: Permanently deletes a PostHog analytics project and all ingested events.
+  - id: posthog.feature-flag.delete
+    hosts: *ph
+    methods: [DELETE]
+    path: /api/projects/{project_id}/feature_flags/{flag_id}
+    resource: "{project_id}/{flag_id}"
+    severity: high
+    message: Permanently deletes a PostHog feature flag across environments.
+  - id: posthog.cohort.delete
+    hosts: *ph
+    methods: [DELETE]
+    path: /api/projects/{project_id}/cohorts/{cohort_id}
+    resource: "{project_id}/{cohort_id}"
+    severity: high
+    message: Permanently deletes a PostHog user cohort definition.
+  - id: posthog.insight.delete
+    hosts: *ph
+    methods: [DELETE]
+    path: /api/projects/{project_id}/insights/{insight_id}
+    resource: "{project_id}/{insight_id}"
+    severity: high
+    message: Permanently deletes a saved PostHog insight chart or funnel.

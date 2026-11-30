@@ -1,0 +1,8 @@
+# source: https://posthog.com/docs/api/cohorts
+# resource: 48291/321
+DELETE https://us.posthog.com/api/projects/48291/cohorts/321
+Authorization: Bearer TOKEN
+###
+# safe: inspecting a PostHog cohort
+GET https://us.posthog.com/api/projects/48291/cohorts/321
+Authorization: Bearer TOKEN

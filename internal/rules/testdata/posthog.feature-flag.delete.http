@@ -1,0 +1,8 @@
+# source: https://posthog.com/docs/api/feature-flags
+# resource: 48291/9910
+DELETE https://eu.posthog.com/api/projects/48291/feature_flags/9910
+Authorization: Bearer TOKEN
+###
+# safe: reading a PostHog feature flag
+GET https://eu.posthog.com/api/projects/48291/feature_flags/9910
+Authorization: Bearer TOKEN

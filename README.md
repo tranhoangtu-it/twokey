@@ -124,7 +124,7 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
 
 ## What's covered
 
-`twokey rules` lists all 341 rules across 85 providers (supports `--provider`, `--exclude-provider`, `--severity`, `--host`, `--id`, `--method`, `-q`/`--query`, `--limit`, `--providers`, `--stats`, and `--json`):
+`twokey rules` lists all 349 rules across 87 providers (supports `--provider`, `--exclude-provider`, `--severity`, `--host`, `--id`, `--method`, `-q`/`--query`, `--sort`, `--limit`, `--providers`, `--stats`, and `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,
@@ -166,7 +166,8 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
   orders, customers, webhooks), HubSpot (contacts, deals, companies, webhook subscriptions),
   Airtable (records, comments, webhooks, enterprise users), Asana (tasks, projects, portfolios, webhooks),
   ClickUp (tasks, lists, folders, webhooks), Box (files, folders, webhooks, enterprise users),
-  Discord (channels, guilds, webhooks, roles), Intercom (contacts, articles, tags, tickets)
+  Discord (channels, guilds, webhooks, roles), Intercom (contacts, articles, tags, tickets), PostHog
+  (projects, feature flags, cohorts, insights), Convex (projects, deployments, custom domains, tables)
 
 Rules are small YAML files:
 

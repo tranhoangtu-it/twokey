@@ -229,6 +229,7 @@ func cmdRules(args []string) error {
 	fs.StringVar(&queryFilter, "query", "", "search rule ID, provider, message, path, or host by keyword")
 	fs.StringVar(&queryFilter, "q", "", "shorthand for --query")
 	limit := fs.Int("limit", 0, "show at most N matching rules (0 = all)")
+	sortBy := fs.String("sort", "", "sort rules by provider, id, or severity")
 	providersOnly := fs.Bool("providers", false, "list unique matching providers and rule counts")
 	statsFlag := fs.Bool("stats", false, "summarize rule counts by severity and provider")
 	asJSON := fs.Bool("json", false, "output rules as JSON")
@@ -250,6 +251,7 @@ func cmdRules(args []string) error {
 		ID:              *idPattern,
 		Method:          *methodFilter,
 		Query:           queryFilter,
+		Sort:            *sortBy,
 		Limit:           *limit,
 		ProvidersOnly:   *providersOnly,
 		Stats:           *statsFlag,
@@ -281,6 +283,7 @@ type ruleListFilter struct {
 	ID              string
 	Method          string
 	Query           string
+	Sort            string
 	Limit           int
 	ProvidersOnly   bool
 	Stats           bool
@@ -309,6 +312,31 @@ func normalizeSeverityFilter(raw string) (string, error) {
 		return s, nil
 	default:
 		return "", fmt.Errorf("invalid --severity %q (want critical, high, medium, or low)", raw)
+	}
+}
+
+func normalizeRuleSort(raw string) (string, error) {
+	s := strings.ToLower(strings.TrimSpace(raw))
+	switch s {
+	case "", "provider", "id", "severity":
+		return s, nil
+	default:
+		return "", fmt.Errorf("invalid --sort %q (want provider, id, or severity)", raw)
+	}
+}
+
+func ruleSeverityRank(sev string) int {
+	switch strings.ToLower(strings.TrimSpace(sev)) {
+	case "critical":
+		return 4
+	case "", "high":
+		return 3
+	case "medium":
+		return 2
+	case "low":
+		return 1
+	default:
+		return 0
 	}
 }
 
@@ -437,6 +465,10 @@ func writeRulesWithQuery(w io.Writer, engine *rules.Engine, f ruleListFilter, as
 	if err != nil {
 		return err
 	}
+	sortMode, err := normalizeRuleSort(f.Sort)
+	if err != nil {
+		return err
+	}
 	wantHost := normalizeHostFilter(f.Host)
 	wantID := strings.TrimSpace(f.ID)
 	wantMethod := strings.TrimSpace(f.Method)
@@ -473,6 +505,25 @@ func writeRulesWithQuery(w io.Writer, engine *rules.Engine, f ruleListFilter, as
 			continue
 		}
 		list = append(list, r)
+	}
+	switch sortMode {
+	case "id":
+		sort.SliceStable(list, func(i, j int) bool { return list[i].ID < list[j].ID })
+	case "severity":
+		sort.SliceStable(list, func(i, j int) bool {
+			ri, rj := ruleSeverityRank(list[i].Severity), ruleSeverityRank(list[j].Severity)
+			if ri != rj {
+				return ri > rj
+			}
+			return list[i].ID < list[j].ID
+		})
+	case "provider":
+		sort.SliceStable(list, func(i, j int) bool {
+			if list[i].Provider() != list[j].Provider() {
+				return list[i].Provider() < list[j].Provider()
+			}
+			return list[i].ID < list[j].ID
+		})
 	}
 	if f.Limit > 0 && len(list) > f.Limit {
 		list = list[:f.Limit]

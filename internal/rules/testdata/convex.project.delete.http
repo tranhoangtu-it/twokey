@@ -1,0 +1,8 @@
+# source: https://docs.convex.dev/management-api
+# resource: 10293/88412
+POST https://api.convex.dev/api/dashboard/teams/10293/projects/88412/delete
+Authorization: Bearer TOKEN
+###
+# safe: listing team projects on Convex
+GET https://api.convex.dev/api/dashboard/teams/10293/projects
+Authorization: Bearer TOKEN

@@ -1,0 +1,31 @@
+provider: convex
+docs: https://docs.convex.dev/management-api
+rules:
+  - id: convex.project.delete
+    hosts: [api.convex.dev]
+    methods: [POST]
+    path: /api/dashboard/teams/{team_id}/projects/{project_id}/delete
+    resource: "{team_id}/{project_id}"
+    severity: critical
+    message: Permanently deletes a Convex project and all deployments.
+  - id: convex.deployment.delete
+    hosts: [api.convex.dev]
+    methods: [POST]
+    path: /api/dashboard/deployments/{deployment_name}/delete
+    resource: "{deployment_name}"
+    severity: critical
+    message: Permanently deletes a Convex database deployment and its tables.
+  - id: convex.custom-domain.delete
+    hosts: [api.convex.dev]
+    methods: [POST]
+    path: /api/dashboard/deployments/{deployment_name}/delete_custom_domain
+    resource: "{deployment_name}"
+    severity: high
+    message: Removes a custom domain mapping from a Convex deployment.
+  - id: convex.table.delete
+    hosts: [api.convex.dev]
+    methods: [DELETE]
+    path: /api/v1/tables/{table_name}
+    resource: "{table_name}"
+    severity: critical
+    message: Permanently drops a Convex database table and all stored documents.
