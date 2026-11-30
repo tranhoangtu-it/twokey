@@ -1,0 +1,8 @@
+# source: https://developer.statuspage.io/#operation/deletePagesPageIdMetricsMetricId
+# resource: pg_abc123/met_112233
+DELETE https://api.statuspage.io/v1/pages/pg_abc123/metrics/met_112233
+Authorization: OAuth TOKEN
+###
+# safe: reading Statuspage metric
+GET https://api.statuspage.io/v1/pages/pg_abc123/metrics/met_112233
+Authorization: OAuth TOKEN

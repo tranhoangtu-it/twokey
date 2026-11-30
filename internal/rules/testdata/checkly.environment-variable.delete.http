@@ -1,0 +1,8 @@
+# source: https://developers.checklyhq.com/reference/deletev1variableskey
+# resource: STRIPE_WEBHOOK_KEY
+DELETE https://api.checklyhq.com/v1/variables/STRIPE_WEBHOOK_KEY
+Authorization: Bearer TOKEN
+###
+# safe: reading Checkly variable
+GET https://api.checklyhq.com/v1/variables/STRIPE_WEBHOOK_KEY
+Authorization: Bearer TOKEN

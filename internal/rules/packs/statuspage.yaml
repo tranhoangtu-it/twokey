@@ -1,0 +1,31 @@
+provider: statuspage
+docs: https://developer.statuspage.io/
+rules:
+  - id: statuspage.incident.delete
+    hosts: &sp [api.statuspage.io]
+    methods: [DELETE]
+    path: /v1/pages/{page_id}/incidents/{incident_id}
+    resource: "{page_id}/{incident_id}"
+    severity: critical
+    message: Permanently deletes a Statuspage incident record.
+  - id: statuspage.component.delete
+    hosts: *sp
+    methods: [DELETE]
+    path: /v1/pages/{page_id}/components/{component_id}
+    resource: "{page_id}/{component_id}"
+    severity: high
+    message: Deletes a service component from a Statuspage page.
+  - id: statuspage.subscriber.delete
+    hosts: *sp
+    methods: [DELETE]
+    path: /v1/pages/{page_id}/subscribers/{subscriber_id}
+    resource: "{page_id}/{subscriber_id}"
+    severity: high
+    message: Unsubscribes and deletes a Statuspage subscriber.
+  - id: statuspage.metric.delete
+    hosts: *sp
+    methods: [DELETE]
+    path: /v1/pages/{page_id}/metrics/{metric_id}
+    resource: "{page_id}/{metric_id}"
+    severity: high
+    message: Deletes a custom metric chart from a Statuspage page.

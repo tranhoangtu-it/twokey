@@ -1,0 +1,8 @@
+# source: https://developers.checklyhq.com/reference/deletev1alertchannelsid
+# resource: 554433
+DELETE https://api.checklyhq.com/v1/alert-channels/554433
+Authorization: Bearer TOKEN
+###
+# safe: reading Checkly alert channel
+GET https://api.checklyhq.com/v1/alert-channels/554433
+Authorization: Bearer TOKEN

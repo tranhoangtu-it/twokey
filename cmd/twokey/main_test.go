@@ -458,10 +458,10 @@ func TestRulesStatsHumanAndJSON(t *testing.T) {
 	if err := json.Unmarshal(jsonBuf.Bytes(), &report); err != nil {
 		t.Fatalf("invalid stats json: %v\n%s", err, jsonBuf.String())
 	}
-	if report.TotalRules != 381 || report.TotalProviders != 95 {
-		t.Fatalf("expected 381 rules across 95 providers, got %d across %d", report.TotalRules, report.TotalProviders)
+	if report.TotalRules != 389 || report.TotalProviders != 97 {
+		t.Fatalf("expected 389 rules across 97 providers, got %d across %d", report.TotalRules, report.TotalProviders)
 	}
-	if report.ByProvider["honeycomb"] != 4 || report.ByProvider["newrelic"] != 4 || report.ByProvider["mixpanel"] != 4 || report.ByProvider["segment"] != 4 || report.ByProvider["contentful"] != 4 || report.ByProvider["calendly"] != 4 || report.ByProvider["webflow"] != 4 || report.ByProvider["zendesk"] != 4 || report.ByProvider["posthog"] != 4 || report.ByProvider["convex"] != 4 || report.ByProvider["discord"] != 4 || report.ByProvider["intercom"] != 4 || report.ByProvider["clickup"] != 4 || report.ByProvider["box"] != 4 || report.ByProvider["airtable"] != 4 || report.ByProvider["asana"] != 4 || report.ByProvider["shopify"] != 4 || report.ByProvider["hubspot"] != 4 || report.ByProvider["xai"] != 4 || report.ByProvider["langsmith"] != 4 || report.ByProvider["perplexity"] != 4 || report.ByProvider["deepgram"] != 4 || report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
+	if report.ByProvider["checkly"] != 4 || report.ByProvider["statuspage"] != 4 || report.ByProvider["honeycomb"] != 4 || report.ByProvider["newrelic"] != 4 || report.ByProvider["mixpanel"] != 4 || report.ByProvider["segment"] != 4 || report.ByProvider["contentful"] != 4 || report.ByProvider["calendly"] != 4 || report.ByProvider["webflow"] != 4 || report.ByProvider["zendesk"] != 4 || report.ByProvider["posthog"] != 4 || report.ByProvider["convex"] != 4 || report.ByProvider["discord"] != 4 || report.ByProvider["intercom"] != 4 || report.ByProvider["clickup"] != 4 || report.ByProvider["box"] != 4 || report.ByProvider["airtable"] != 4 || report.ByProvider["asana"] != 4 || report.ByProvider["shopify"] != 4 || report.ByProvider["hubspot"] != 4 || report.ByProvider["xai"] != 4 || report.ByProvider["langsmith"] != 4 || report.ByProvider["perplexity"] != 4 || report.ByProvider["deepgram"] != 4 || report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
 		t.Fatalf("missing new packs in stats: %+v", report.ByProvider)
 	}
 
@@ -893,8 +893,8 @@ func TestRulesExcludeProviderFlag(t *testing.T) {
 	if stats.ByProvider["aws"] != 0 || stats.ByProvider["gcp"] != 0 {
 		t.Fatalf("expected aws and gcp excluded, got %+v", stats.ByProvider)
 	}
-	if stats.TotalProviders != 93 || stats.ByProvider["honeycomb"] != 4 || stats.ByProvider["newrelic"] != 4 || stats.ByProvider["mixpanel"] != 4 || stats.ByProvider["segment"] != 4 || stats.ByProvider["contentful"] != 4 || stats.ByProvider["calendly"] != 4 || stats.ByProvider["webflow"] != 4 || stats.ByProvider["zendesk"] != 4 || stats.ByProvider["posthog"] != 4 || stats.ByProvider["convex"] != 4 {
-		t.Fatalf("expected 93 remaining providers including honeycomb and newrelic, got %d providers", stats.TotalProviders)
+	if stats.TotalProviders != 95 || stats.ByProvider["checkly"] != 4 || stats.ByProvider["statuspage"] != 4 || stats.ByProvider["honeycomb"] != 4 || stats.ByProvider["newrelic"] != 4 || stats.ByProvider["mixpanel"] != 4 || stats.ByProvider["segment"] != 4 || stats.ByProvider["contentful"] != 4 || stats.ByProvider["calendly"] != 4 || stats.ByProvider["webflow"] != 4 || stats.ByProvider["zendesk"] != 4 || stats.ByProvider["posthog"] != 4 || stats.ByProvider["convex"] != 4 {
+		t.Fatalf("expected 95 remaining providers including checkly and statuspage, got %d providers", stats.TotalProviders)
 	}
 }
 

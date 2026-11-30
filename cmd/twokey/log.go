@@ -27,6 +27,7 @@ type logOptions struct {
 	host            string
 	decision        string
 	method          string
+	query           string
 	denied          bool
 	since           time.Duration
 	json            bool
@@ -62,6 +63,8 @@ func cmdLog(args []string) error {
 	fs.StringVar(&o.host, "host", "", "only entries matching this request host or '*' glob (e.g. *.github.com)")
 	fs.StringVar(&o.decision, "decision", "", "only entries with this decision (approved|denied|observed|allowlist)")
 	fs.StringVar(&o.method, "method", "", "only entries with this HTTP method (e.g. DELETE, POST)")
+	fs.StringVar(&o.query, "query", "", "search audit entry provider, rule, resource, host, method, decision, or URL by keyword")
+	fs.StringVar(&o.query, "q", "", "shorthand for --query")
 	fs.BoolVar(&o.denied, "denied", false, "only requests that were not approved")
 	fs.DurationVar(&o.since, "since", 0, "only entries newer than this (e.g. 24h)")
 	fs.BoolVar(&o.json, "json", false, "print raw JSON lines (or JSON object with --stats)")
@@ -422,7 +425,36 @@ func keepEntry(e audit.Entry, o logOptions) bool {
 	if o.host != "" && !matchRuleFilter(o.host, entryHost(e.URL)) {
 		return false
 	}
+	if wantQ := strings.ToLower(strings.TrimSpace(o.query)); wantQ != "" && !entryMatchesQuery(e, wantQ) {
+		return false
+	}
 	return true
+}
+
+func entryMatchesQuery(e audit.Entry, wantQ string) bool {
+	fields := []string{
+		e.Method,
+		decisionLabel(e),
+		e.URL,
+		entryHost(e.URL),
+		e.By,
+		e.Reason,
+		e.Uninspectable,
+	}
+	for _, f := range fields {
+		if strings.Contains(strings.ToLower(f), wantQ) {
+			return true
+		}
+	}
+	for _, m := range e.Matches {
+		if strings.Contains(strings.ToLower(m.Provider), wantQ) ||
+			strings.Contains(strings.ToLower(m.RuleID), wantQ) ||
+			strings.Contains(strings.ToLower(m.Operation), wantQ) ||
+			strings.Contains(strings.ToLower(m.Resource), wantQ) {
+			return true
+		}
+	}
+	return false
 }
 
 func entryHost(rawURL string) string {

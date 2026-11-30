@@ -1,0 +1,8 @@
+# source: https://developers.checklyhq.com/reference/deletev1checkgroupsid
+# resource: 102938
+DELETE https://api.checklyhq.com/v1/check-groups/102938
+Authorization: Bearer TOKEN
+###
+# safe: reading Checkly check group
+GET https://api.checklyhq.com/v1/check-groups/102938
+Authorization: Bearer TOKEN

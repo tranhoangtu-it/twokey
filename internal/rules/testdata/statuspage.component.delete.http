@@ -1,0 +1,8 @@
+# source: https://developer.statuspage.io/#operation/deletePagesPageIdComponentsComponentId
+# resource: pg_abc123/cmp_456789
+DELETE https://api.statuspage.io/v1/pages/pg_abc123/components/cmp_456789
+Authorization: OAuth TOKEN
+###
+# safe: reading Statuspage component
+GET https://api.statuspage.io/v1/pages/pg_abc123/components/cmp_456789
+Authorization: OAuth TOKEN

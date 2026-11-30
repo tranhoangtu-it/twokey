@@ -266,3 +266,23 @@ func TestLogExcludeProvider(t *testing.T) {
 		t.Fatalf("unexpected exclude-provider stats: %+v", doc)
 	}
 }
+
+func TestLogQueryFilter(t *testing.T) {
+	urlOut := runLog(t, logOptions{n: 20, query: "BACKBOARD.RAILWAY"})
+	if !strings.Contains(urlOut, "pg-data-prod") {
+		t.Fatalf("expected railway entry matching URL query, got:\n%s", urlOut)
+	}
+	if strings.Contains(urlOut, "acme/old") || strings.Contains(urlOut, "acme/x") || strings.Contains(urlOut, "users") {
+		t.Fatalf("unexpected non-matching entries for URL query:\n%s", urlOut)
+	}
+
+	opOut := runLog(t, logOptions{n: 20, query: "orders"})
+	if !strings.Contains(opOut, "users (+1 more)") || strings.Contains(opOut, "pg-data-prod") {
+		t.Fatalf("expected multi-match entry matching resource keyword, got:\n%s", opOut)
+	}
+
+	decOut := runLog(t, logOptions{n: 20, query: "OBSERVED"})
+	if !strings.Contains(decOut, "users (+1 more)") || strings.Contains(decOut, "acme/old") || strings.Contains(decOut, "acme/x") {
+		t.Fatalf("expected only observed entry matching keyword, got:\n%s", decOut)
+	}
+}

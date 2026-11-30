@@ -1,0 +1,8 @@
+# source: https://developers.checklyhq.com/reference/deletev1checksid
+# resource: chk_01928374
+DELETE https://api.checklyhq.com/v1/checks/chk_01928374
+Authorization: Bearer TOKEN
+###
+# safe: reading Checkly check config
+GET https://api.checklyhq.com/v1/checks/chk_01928374
+Authorization: Bearer TOKEN

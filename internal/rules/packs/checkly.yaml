@@ -1,0 +1,31 @@
+provider: checkly
+docs: https://developers.checklyhq.com/reference/
+rules:
+  - id: checkly.check.delete
+    hosts: &ck [api.checklyhq.com]
+    methods: [DELETE]
+    path: /v1/checks/{check_id}
+    resource: "{check_id}"
+    severity: high
+    message: Deletes a Checkly API or browser synthetic check.
+  - id: checkly.check-group.delete
+    hosts: *ck
+    methods: [DELETE]
+    path: /v1/check-groups/{group_id}
+    resource: "{group_id}"
+    severity: critical
+    message: Deletes a Checkly check group configuration.
+  - id: checkly.alert-channel.delete
+    hosts: *ck
+    methods: [DELETE]
+    path: /v1/alert-channels/{channel_id}
+    resource: "{channel_id}"
+    severity: high
+    message: Removes a Checkly alert notification channel.
+  - id: checkly.environment-variable.delete
+    hosts: *ck
+    methods: [DELETE]
+    path: /v1/variables/{key}
+    resource: "{key}"
+    severity: critical
+    message: Deletes a Checkly global environment variable or secret.
