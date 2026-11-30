@@ -286,3 +286,13 @@ func TestLogQueryFilter(t *testing.T) {
 		t.Fatalf("expected only observed entry matching keyword, got:\n%s", decOut)
 	}
 }
+
+func TestLogExcludeRule(t *testing.T) {
+	out := runLog(t, logOptions{n: 20, excludeRule: " github.* , *.drop-table "})
+	if !strings.Contains(out, "pg-data-prod") {
+		t.Fatalf("expected railway volume entry to remain after excluding github and drop-table:\n%s", out)
+	}
+	if strings.Contains(out, "acme/old") || strings.Contains(out, "acme/x") || strings.Contains(out, "users") {
+		t.Fatalf("excluded rule entries leaked into output:\n%s", out)
+	}
+}

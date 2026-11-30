@@ -1,0 +1,8 @@
+# source: https://betterstack.com/docs/uptime/api/delete-an-existing-escalation-policy/
+# resource: pol_221100
+DELETE https://uptime.betterstack.com/api/v2/policies/pol_221100
+Authorization: Bearer TOKEN
+###
+# safe: reading Better Stack escalation policy
+GET https://uptime.betterstack.com/api/v2/policies/pol_221100
+Authorization: Bearer TOKEN

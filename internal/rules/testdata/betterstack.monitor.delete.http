@@ -1,0 +1,8 @@
+# source: https://betterstack.com/docs/uptime/api/delete-an-existing-monitor/
+# resource: 1092837
+DELETE https://uptime.betterstack.com/api/v2/monitors/1092837
+Authorization: Bearer TOKEN
+###
+# safe: reading Better Stack monitor
+GET https://uptime.betterstack.com/api/v2/monitors/1092837
+Authorization: Bearer TOKEN

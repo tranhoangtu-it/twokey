@@ -1,0 +1,8 @@
+# source: https://docs.opsgenie.com/docs/schedule-api#delete-schedule
+# resource: sch_445566
+DELETE https://api.opsgenie.com/v2/schedules/sch_445566
+Authorization: GenieKey TOKEN
+###
+# safe: reading Opsgenie schedule
+GET https://api.opsgenie.com/v2/schedules/sch_445566
+Authorization: GenieKey TOKEN

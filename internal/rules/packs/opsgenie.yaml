@@ -1,0 +1,31 @@
+provider: opsgenie
+docs: https://docs.opsgenie.com/docs/api-overview
+rules:
+  - id: opsgenie.alert.delete
+    hosts: &og [api.opsgenie.com, api.eu.opsgenie.com]
+    methods: [DELETE]
+    path: /v2/alerts/{identifier}
+    resource: "{identifier}"
+    severity: high
+    message: Permanently deletes an Opsgenie alert record.
+  - id: opsgenie.incident.delete
+    hosts: *og
+    methods: [DELETE]
+    path: /v1/incidents/{identifier}
+    resource: "{identifier}"
+    severity: critical
+    message: Deletes an Opsgenie incident and timeline history.
+  - id: opsgenie.schedule.delete
+    hosts: *og
+    methods: [DELETE]
+    path: /v2/schedules/{identifier}
+    resource: "{identifier}"
+    severity: high
+    message: Removes an Opsgenie on-call rotation schedule.
+  - id: opsgenie.escalation.delete
+    hosts: *og
+    methods: [DELETE]
+    path: /v2/escalations/{identifier}
+    resource: "{identifier}"
+    severity: high
+    message: Removes an Opsgenie escalation policy.

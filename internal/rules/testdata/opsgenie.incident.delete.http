@@ -1,0 +1,8 @@
+# source: https://docs.opsgenie.com/docs/incident-api#delete-incident
+# resource: inc_123456
+DELETE https://api.eu.opsgenie.com/v1/incidents/inc_123456
+Authorization: GenieKey TOKEN
+###
+# safe: reading Opsgenie incident
+GET https://api.eu.opsgenie.com/v1/incidents/inc_123456
+Authorization: GenieKey TOKEN

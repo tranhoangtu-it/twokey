@@ -23,6 +23,7 @@ type logOptions struct {
 	provider        string
 	excludeProvider string
 	rule            string
+	excludeRule     string
 	resource        string
 	host            string
 	decision        string
@@ -59,6 +60,7 @@ func cmdLog(args []string) error {
 	fs.StringVar(&o.provider, "provider", "", "only this provider (github, railway, postgres, …)")
 	fs.StringVar(&o.excludeProvider, "exclude-provider", "", "comma-separated providers to exclude")
 	fs.StringVar(&o.rule, "rule", "", "only entries matching this rule ID or '*' glob (e.g. github.repo.*, *.delete)")
+	fs.StringVar(&o.excludeRule, "exclude-rule", "", "comma-separated rule IDs or '*' globs to exclude")
 	fs.StringVar(&o.resource, "resource", "", "only entries matching this resource or '*' glob (e.g. acme/*, *prod*)")
 	fs.StringVar(&o.host, "host", "", "only entries matching this request host or '*' glob (e.g. *.github.com)")
 	fs.StringVar(&o.decision, "decision", "", "only entries with this decision (approved|denied|observed|allowlist)")
@@ -417,6 +419,16 @@ func keepEntry(e audit.Entry, o logOptions) bool {
 		}
 	}
 	if o.rule != "" && !matchAny(func(i int) bool { return matchRuleFilter(o.rule, e.Matches[i].RuleID) }) {
+		return false
+	}
+	if o.excludeRule != "" && matchAny(func(i int) bool {
+		for _, rawPat := range strings.Split(o.excludeRule, ",") {
+			if pat := strings.TrimSpace(rawPat); pat != "" && matchRuleFilter(pat, e.Matches[i].RuleID) {
+				return true
+			}
+		}
+		return false
+	}) {
 		return false
 	}
 	if o.resource != "" && !matchAny(func(i int) bool { return matchRuleFilter(o.resource, e.Matches[i].Resource) }) {

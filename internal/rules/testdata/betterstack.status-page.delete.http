@@ -1,0 +1,8 @@
+# source: https://betterstack.com/docs/uptime/api/delete-an-existing-status-page/
+# resource: sp_334455
+DELETE https://uptime.betterstack.com/api/v2/status-pages/sp_334455
+Authorization: Bearer TOKEN
+###
+# safe: reading Better Stack status page
+GET https://uptime.betterstack.com/api/v2/status-pages/sp_334455
+Authorization: Bearer TOKEN

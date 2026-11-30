@@ -1,0 +1,8 @@
+# source: https://betterstack.com/docs/uptime/api/delete-an-existing-heartbeat/
+# resource: hb_556677
+DELETE https://uptime.betterstack.com/api/v2/heartbeats/hb_556677
+Authorization: Bearer TOKEN
+###
+# safe: reading Better Stack heartbeat
+GET https://uptime.betterstack.com/api/v2/heartbeats/hb_556677
+Authorization: Bearer TOKEN

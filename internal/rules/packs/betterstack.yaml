@@ -1,0 +1,31 @@
+provider: betterstack
+docs: https://betterstack.com/docs/uptime/api/
+rules:
+  - id: betterstack.monitor.delete
+    hosts: &bs [uptime.betterstack.com]
+    methods: [DELETE]
+    path: /api/v2/monitors/{monitor_id}
+    resource: "{monitor_id}"
+    severity: high
+    message: Deletes a Better Stack uptime monitor.
+  - id: betterstack.heartbeat.delete
+    hosts: *bs
+    methods: [DELETE]
+    path: /api/v2/heartbeats/{heartbeat_id}
+    resource: "{heartbeat_id}"
+    severity: high
+    message: Deletes a Better Stack cron heartbeat monitor.
+  - id: betterstack.status-page.delete
+    hosts: *bs
+    methods: [DELETE]
+    path: /api/v2/status-pages/{status_page_id}
+    resource: "{status_page_id}"
+    severity: critical
+    message: Permanently deletes a Better Stack public status page.
+  - id: betterstack.escalation-policy.delete
+    hosts: *bs
+    methods: [DELETE]
+    path: /api/v2/policies/{policy_id}
+    resource: "{policy_id}"
+    severity: high
+    message: Removes a Better Stack on-call escalation policy.

@@ -1,0 +1,8 @@
+# source: https://docs.opsgenie.com/docs/escalation-api#delete-escalation
+# resource: esc_778899
+DELETE https://api.opsgenie.com/v2/escalations/esc_778899
+Authorization: GenieKey TOKEN
+###
+# safe: reading Opsgenie escalation policy
+GET https://api.opsgenie.com/v2/escalations/esc_778899
+Authorization: GenieKey TOKEN
