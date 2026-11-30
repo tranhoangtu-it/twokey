@@ -1,0 +1,8 @@
+# source: https://developers.intercom.com/docs/references/rest-api/api.intercom.io/tickets/deleteticket
+# resource: 8821049
+DELETE https://api.intercom.io/tickets/8821049
+Authorization: Bearer TOKEN
+###
+# safe: retrieving a ticket
+GET https://api.intercom.io/tickets/8821049
+Authorization: Bearer TOKEN

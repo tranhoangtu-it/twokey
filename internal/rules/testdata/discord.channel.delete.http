@@ -1,0 +1,8 @@
+# source: https://discord.com/developers/docs/resources/channel#deleteclose-channel
+# resource: 41771983423143937
+DELETE https://discord.com/api/v10/channels/41771983423143937
+Authorization: Bot TOKEN
+###
+# safe: fetching channel metadata
+GET https://discord.com/api/v10/channels/41771983423143937
+Authorization: Bot TOKEN

@@ -1,0 +1,8 @@
+# source: https://discord.com/developers/docs/resources/guild#delete-guild
+# resource: 81384788765712384
+DELETE https://discord.com/api/v10/guilds/81384788765712384
+Authorization: Bot TOKEN
+###
+# safe: fetching guild metadata
+GET https://discord.com/api/v10/guilds/81384788765712384
+Authorization: Bot TOKEN

@@ -1,0 +1,8 @@
+# source: https://developers.intercom.com/docs/references/rest-api/api.intercom.io/contacts/deletecontact
+# resource: 5f3e2d1c9a0b8c7d6e5f4a3b
+DELETE https://api.intercom.io/contacts/5f3e2d1c9a0b8c7d6e5f4a3b
+Authorization: Bearer TOKEN
+###
+# safe: retrieving a contact
+GET https://api.intercom.io/contacts/5f3e2d1c9a0b8c7d6e5f4a3b
+Authorization: Bearer TOKEN

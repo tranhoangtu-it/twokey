@@ -1,0 +1,8 @@
+# source: https://discord.com/developers/docs/resources/guild#delete-guild-role
+# resource: 41771983429992448
+DELETE https://discord.com/api/v10/guilds/81384788765712384/roles/41771983429992448
+Authorization: Bot TOKEN
+###
+# safe: listing guild roles
+GET https://discord.com/api/v10/guilds/81384788765712384/roles
+Authorization: Bot TOKEN

@@ -1,0 +1,8 @@
+# source: https://developers.intercom.com/docs/references/rest-api/api.intercom.io/tags/deletetag
+# resource: 9123405
+DELETE https://api.intercom.io/tags/9123405
+Authorization: Bearer TOKEN
+###
+# safe: retrieving a tag
+GET https://api.intercom.io/tags/9123405
+Authorization: Bearer TOKEN

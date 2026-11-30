@@ -1,0 +1,8 @@
+# source: https://discord.com/developers/docs/resources/webhook#delete-webhook
+# resource: 223704706495594497
+DELETE https://discord.com/api/v10/webhooks/223704706495594497
+Authorization: Bot TOKEN
+###
+# safe: fetching webhook metadata
+GET https://discord.com/api/v10/webhooks/223704706495594497
+Authorization: Bot TOKEN

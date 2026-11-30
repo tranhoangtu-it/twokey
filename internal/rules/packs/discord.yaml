@@ -1,0 +1,31 @@
+provider: discord
+docs: https://discord.com/developers/docs/resources/channel
+rules:
+  - id: discord.channel.delete
+    hosts: [discord.com]
+    methods: [DELETE]
+    path: /api/v10/channels/{channel_id}
+    resource: "{channel_id}"
+    severity: critical
+    message: Permanently deletes a Discord channel or closes a direct-message thread.
+  - id: discord.guild.delete
+    hosts: [discord.com]
+    methods: [DELETE]
+    path: /api/v10/guilds/{guild_id}
+    resource: "{guild_id}"
+    severity: critical
+    message: Permanently deletes an entire Discord guild (server).
+  - id: discord.webhook.delete
+    hosts: [discord.com]
+    methods: [DELETE]
+    path: /api/v10/webhooks/{webhook_id}
+    resource: "{webhook_id}"
+    severity: high
+    message: Permanently deletes a Discord channel webhook integration.
+  - id: discord.role.delete
+    hosts: [discord.com]
+    methods: [DELETE]
+    path: /api/v10/guilds/{guild_id}/roles/{role_id}
+    resource: "{role_id}"
+    severity: high
+    message: Removes a role and its permissions from a Discord guild.

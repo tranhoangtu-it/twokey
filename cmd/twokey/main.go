@@ -65,7 +65,7 @@ Usage:
   twokey replay [<scenario>] [--live] [--json]       replay a real-world incident (or list scenarios)
   twokey explain --method M --url U [-H k:v] [--data D] [--json] would this request be held?
   twokey explain --http FILE.http [--all] [--only-hold] [--json] evaluate requests in a .http file
-  twokey rules [--rules DIR] [--provider P] [--severity S] [--host H] [--id PAT] [--method M] [-q TEXT] [--limit N] [--providers] [--stats] [--json] list destructive-operation rules
+  twokey rules [--rules DIR] [--provider P] [--exclude-provider P] [--severity S] [--host H] [--id PAT] [--method M] [-q TEXT] [--limit N] [--providers] [--stats] [--json] list destructive-operation rules
   twokey rules test --rules DIR [--fixtures DIR] [--json]       check your rules against .http fixtures
   twokey ca init|path|trust|reset                      manage the local CA
   twokey ca untrust [--retired]                        remove twokey CAs (or only old ones) from the OS store
@@ -220,6 +220,7 @@ func cmdRules(args []string) error {
 	fs := flag.NewFlagSet("rules", flag.ContinueOnError)
 	dir := fs.String("rules", "", "extra rule pack directory")
 	provider := fs.String("provider", "", "filter rules by provider name")
+	excludeProvider := fs.String("exclude-provider", "", "comma-separated providers to exclude")
 	severity := fs.String("severity", "", "filter rules by severity (critical|high|medium|low)")
 	host := fs.String("host", "", "filter rules watching this hostname or domain suffix")
 	idPattern := fs.String("id", "", "filter rules by ID substring or * wildcard pattern")
@@ -242,15 +243,16 @@ func cmdRules(args []string) error {
 		return err
 	}
 	return writeRulesWithQuery(os.Stdout, engine, ruleListFilter{
-		Provider:      *provider,
-		Severity:      *severity,
-		Host:          *host,
-		ID:            *idPattern,
-		Method:        *methodFilter,
-		Query:         queryFilter,
-		Limit:         *limit,
-		ProvidersOnly: *providersOnly,
-		Stats:         *statsFlag,
+		Provider:        *provider,
+		ExcludeProvider: *excludeProvider,
+		Severity:        *severity,
+		Host:            *host,
+		ID:              *idPattern,
+		Method:          *methodFilter,
+		Query:           queryFilter,
+		Limit:           *limit,
+		ProvidersOnly:   *providersOnly,
+		Stats:           *statsFlag,
 	}, *asJSON)
 }
 
@@ -272,15 +274,16 @@ type rulesStatsReport struct {
 }
 
 type ruleListFilter struct {
-	Provider      string
-	Severity      string
-	Host          string
-	ID            string
-	Method        string
-	Query         string
-	Limit         int
-	ProvidersOnly bool
-	Stats         bool
+	Provider        string
+	ExcludeProvider string
+	Severity        string
+	Host            string
+	ID              string
+	Method          string
+	Query           string
+	Limit           int
+	ProvidersOnly   bool
+	Stats           bool
 }
 
 type providerRuleCount struct {
@@ -413,11 +416,23 @@ func ruleMatchesQuery(r rules.Rule, wantQuery string) bool {
 	return false
 }
 
+func parseExcludeProviderSet(raw string) map[string]bool {
+	excluded := map[string]bool{}
+	for _, part := range strings.Split(raw, ",") {
+		p := strings.ToLower(strings.TrimSpace(part))
+		if p != "" {
+			excluded[p] = true
+		}
+	}
+	return excluded
+}
+
 func writeRulesWithQuery(w io.Writer, engine *rules.Engine, f ruleListFilter, asJSON bool) error {
 	if f.Limit < 0 {
 		return fmt.Errorf("--limit must be 0 (all) or more, got %d", f.Limit)
 	}
 	wantProvider := strings.ToLower(strings.TrimSpace(f.Provider))
+	excludedProviders := parseExcludeProviderSet(f.ExcludeProvider)
 	wantSeverity, err := normalizeSeverityFilter(f.Severity)
 	if err != nil {
 		return err
@@ -431,7 +446,11 @@ func writeRulesWithQuery(w io.Writer, engine *rules.Engine, f ruleListFilter, as
 	sort.SliceStable(all, func(i, j int) bool { return all[i].Provider() < all[j].Provider() })
 	list := make([]rules.Rule, 0, len(all))
 	for _, r := range all {
-		if wantProvider != "" && !strings.EqualFold(r.Provider(), wantProvider) {
+		provLower := strings.ToLower(r.Provider())
+		if wantProvider != "" && provLower != wantProvider {
+			continue
+		}
+		if excludedProviders[provLower] {
 			continue
 		}
 		sev := strings.ToLower(strings.TrimSpace(r.Severity))

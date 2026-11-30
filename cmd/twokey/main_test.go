@@ -458,10 +458,10 @@ func TestRulesStatsHumanAndJSON(t *testing.T) {
 	if err := json.Unmarshal(jsonBuf.Bytes(), &report); err != nil {
 		t.Fatalf("invalid stats json: %v\n%s", err, jsonBuf.String())
 	}
-	if report.TotalRules != 333 || report.TotalProviders != 83 {
-		t.Fatalf("expected 333 rules across 83 providers, got %d across %d", report.TotalRules, report.TotalProviders)
+	if report.TotalRules != 341 || report.TotalProviders != 85 {
+		t.Fatalf("expected 341 rules across 85 providers, got %d across %d", report.TotalRules, report.TotalProviders)
 	}
-	if report.ByProvider["clickup"] != 4 || report.ByProvider["box"] != 4 || report.ByProvider["airtable"] != 4 || report.ByProvider["asana"] != 4 || report.ByProvider["shopify"] != 4 || report.ByProvider["hubspot"] != 4 || report.ByProvider["xai"] != 4 || report.ByProvider["langsmith"] != 4 || report.ByProvider["perplexity"] != 4 || report.ByProvider["deepgram"] != 4 || report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
+	if report.ByProvider["discord"] != 4 || report.ByProvider["intercom"] != 4 || report.ByProvider["clickup"] != 4 || report.ByProvider["box"] != 4 || report.ByProvider["airtable"] != 4 || report.ByProvider["asana"] != 4 || report.ByProvider["shopify"] != 4 || report.ByProvider["hubspot"] != 4 || report.ByProvider["xai"] != 4 || report.ByProvider["langsmith"] != 4 || report.ByProvider["perplexity"] != 4 || report.ByProvider["deepgram"] != 4 || report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
 		t.Fatalf("missing new packs in stats: %+v", report.ByProvider)
 	}
 
@@ -870,5 +870,30 @@ func TestReplayJSONListAndScenario(t *testing.T) {
 
 	if err := cmdReplay([]string{"pocketos", "--live", "--json"}); err == nil {
 		t.Fatal("expected error combining --live and --json")
+	}
+}
+
+func TestRulesExcludeProviderFlag(t *testing.T) {
+	engine, err := loadEngine("")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var buf bytes.Buffer
+	if err := writeRulesWithQuery(&buf, engine, ruleListFilter{
+		ExcludeProvider: "aws, GCP ",
+		Stats:           true,
+	}, true); err != nil {
+		t.Fatal(err)
+	}
+	var stats rulesStatsReport
+	if err := json.Unmarshal(buf.Bytes(), &stats); err != nil {
+		t.Fatalf("invalid json: %v\n%s", err, buf.String())
+	}
+	if stats.ByProvider["aws"] != 0 || stats.ByProvider["gcp"] != 0 {
+		t.Fatalf("expected aws and gcp excluded, got %+v", stats.ByProvider)
+	}
+	if stats.TotalProviders != 83 || stats.ByProvider["discord"] != 4 || stats.ByProvider["intercom"] != 4 {
+		t.Fatalf("expected 83 remaining providers including discord and intercom, got %d providers", stats.TotalProviders)
 	}
 }

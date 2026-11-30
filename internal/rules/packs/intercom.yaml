@@ -1,0 +1,31 @@
+provider: intercom
+docs: https://developers.intercom.com/docs/references/rest-api/api.intercom.io/contacts
+rules:
+  - id: intercom.contact.delete
+    hosts: [api.intercom.io]
+    methods: [DELETE]
+    path: /contacts/{contact_id}
+    resource: "{contact_id}"
+    severity: critical
+    message: Permanently deletes an Intercom contact record and its history.
+  - id: intercom.article.delete
+    hosts: [api.intercom.io]
+    methods: [DELETE]
+    path: /articles/{article_id}
+    resource: "{article_id}"
+    severity: high
+    message: Permanently deletes an Intercom Help Center article.
+  - id: intercom.tag.delete
+    hosts: [api.intercom.io]
+    methods: [DELETE]
+    path: /tags/{tag_id}
+    resource: "{tag_id}"
+    severity: high
+    message: Deletes an Intercom segmentation tag.
+  - id: intercom.ticket.delete
+    hosts: [api.intercom.io]
+    methods: [DELETE]
+    path: /tickets/{ticket_id}
+    resource: "{ticket_id}"
+    severity: critical
+    message: Permanently deletes an Intercom customer support ticket.
