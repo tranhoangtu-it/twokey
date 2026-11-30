@@ -1,0 +1,8 @@
+# source: https://api-doc.qovery.com/
+# resource: app-72c0b
+DELETE https://api.qovery.com/application/app-72c0b
+Authorization: Token TOKEN
+###
+# safe: fetching a Qovery application
+GET https://api.qovery.com/application/app-72c0b
+Authorization: Token TOKEN

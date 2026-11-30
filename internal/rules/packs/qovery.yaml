@@ -1,0 +1,31 @@
+provider: qovery
+docs: https://api-doc.qovery.com/
+rules:
+  - id: qovery.project.delete
+    hosts: &qv [api.qovery.com]
+    methods: [DELETE]
+    path: /project/{id}
+    resource: "{id}"
+    severity: critical
+    message: Permanently deletes a Qovery project and all its environments.
+  - id: qovery.environment.delete
+    hosts: *qv
+    methods: [DELETE]
+    path: /environment/{id}
+    resource: "{id}"
+    severity: critical
+    message: Permanently deletes a Qovery environment and running services.
+  - id: qovery.application.delete
+    hosts: *qv
+    methods: [DELETE]
+    path: /application/{id}
+    resource: "{id}"
+    severity: high
+    message: Deletes a Qovery application and stops its containers.
+  - id: qovery.database.delete
+    hosts: *qv
+    methods: [DELETE]
+    path: /database/{id}
+    resource: "{id}"
+    severity: critical
+    message: Permanently destroys a managed Qovery database and its data.

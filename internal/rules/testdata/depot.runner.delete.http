@@ -1,0 +1,8 @@
+# source: https://depot.dev/docs/api
+# resource: run-5c7d2
+DELETE https://api.depot.dev/runners/run-5c7d2
+Authorization: Bearer TOKEN
+###
+# safe: listing Depot runners
+GET https://api.depot.dev/runners
+Authorization: Bearer TOKEN

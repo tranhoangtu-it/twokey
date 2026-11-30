@@ -1,0 +1,8 @@
+# source: https://api-doc.qovery.com/
+# resource: prj-91f2a
+DELETE https://api.qovery.com/project/prj-91f2a
+Authorization: Token TOKEN
+###
+# safe: fetching a Qovery project
+GET https://api.qovery.com/project/prj-91f2a
+Authorization: Token TOKEN

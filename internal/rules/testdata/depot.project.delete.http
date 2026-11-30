@@ -1,0 +1,8 @@
+# source: https://depot.dev/docs/api
+# resource: proj-4a8e1
+DELETE https://api.depot.dev/projects/proj-4a8e1
+Authorization: Bearer TOKEN
+###
+# safe: fetching a Depot project
+GET https://api.depot.dev/projects/proj-4a8e1
+Authorization: Bearer TOKEN

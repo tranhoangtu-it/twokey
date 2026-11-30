@@ -353,3 +353,27 @@ func TestLogExcludeMethod(t *testing.T) {
 		t.Fatalf("unexpected exclude-method stats: %+v", doc)
 	}
 }
+
+func TestLogExcludeDecision(t *testing.T) {
+	out := runLog(t, logOptions{n: 20, excludeDecision: " denied , observed "})
+	if !strings.Contains(out, "acme/old") {
+		t.Fatalf("expected APPROVED entry acme/old to remain:\n%s", out)
+	}
+	if strings.Contains(out, "pg-data-prod") || strings.Contains(out, "acme/x") || strings.Contains(out, "users") {
+		t.Fatalf("excluded DENIED/OBSERVED entries appeared in:\n%s", out)
+	}
+
+	statsOut := runLog(t, logOptions{stats: true, json: true, excludeDecision: "approved"})
+	var doc logStatsReport
+	if err := json.Unmarshal([]byte(strings.TrimSpace(statsOut)), &doc); err != nil {
+		t.Fatalf("exclude-decision stats JSON parse failed: %v\n%s", err, statsOut)
+	}
+	if doc.Total != 3 || doc.Approved != 0 || doc.Denied != 2 || doc.Observed != 1 {
+		t.Fatalf("unexpected exclude-decision stats: %+v", doc)
+	}
+
+	var errBuf bytes.Buffer
+	if err := printLog(&errBuf, strings.NewReader(sampleAudit), logOptions{excludeDecision: "bogus"}); err == nil {
+		t.Fatal("expected invalid --exclude-decision to return an error")
+	}
+}

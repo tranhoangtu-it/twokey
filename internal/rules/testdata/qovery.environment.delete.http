@@ -1,0 +1,8 @@
+# source: https://api-doc.qovery.com/
+# resource: env-84a1c
+DELETE https://api.qovery.com/environment/env-84a1c
+Authorization: Token TOKEN
+###
+# safe: fetching a Qovery environment
+GET https://api.qovery.com/environment/env-84a1c
+Authorization: Token TOKEN

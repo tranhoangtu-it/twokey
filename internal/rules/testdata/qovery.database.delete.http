@@ -1,0 +1,8 @@
+# source: https://api-doc.qovery.com/
+# resource: db-63e9d
+DELETE https://api.qovery.com/database/db-63e9d
+Authorization: Token TOKEN
+###
+# safe: fetching a Qovery database
+GET https://api.qovery.com/database/db-63e9d
+Authorization: Token TOKEN

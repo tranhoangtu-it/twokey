@@ -19,25 +19,27 @@ import (
 )
 
 type logOptions struct {
-	n               int
-	provider        string
-	excludeProvider string
-	rule            string
-	excludeRule     string
-	resource        string
-	excludeResource string
-	host            string
-	excludeHost     string
-	decision        string
-	method          string
-	excludeMethod   string
-	query           string
-	denied          bool
-	since           time.Duration
-	json            bool
-	stats           bool
-	exitCode        bool
-	now             time.Time
+	n                int
+	provider         string
+	excludeProvider  string
+	rule             string
+	excludeRule      string
+	resource         string
+	excludeResource  string
+	host             string
+	excludeHost      string
+	decision         string
+	excludeDecision  string
+	excludeDecisions map[string]bool
+	method           string
+	excludeMethod    string
+	query            string
+	denied           bool
+	since            time.Duration
+	json             bool
+	stats            bool
+	exitCode         bool
+	now              time.Time
 }
 
 var errMatchingLogEntries = errors.New("matching audit entries found")
@@ -56,6 +58,25 @@ func normalizeDecisionFilter(raw string) (string, error) {
 	}
 }
 
+func parseExcludeDecisions(raw string) (map[string]bool, error) {
+	if strings.TrimSpace(raw) == "" {
+		return nil, nil
+	}
+	out := make(map[string]bool)
+	for _, part := range strings.Split(raw, ",") {
+		trimmed := strings.TrimSpace(part)
+		if trimmed == "" {
+			continue
+		}
+		norm, err := normalizeDecisionFilter(trimmed)
+		if err != nil {
+			return nil, fmt.Errorf("invalid --exclude-decision value: %w", err)
+		}
+		out[norm] = true
+	}
+	return out, nil
+}
+
 func cmdLog(args []string) error {
 	fs := flag.NewFlagSet("log", flag.ContinueOnError)
 	var o logOptions
@@ -69,6 +90,7 @@ func cmdLog(args []string) error {
 	fs.StringVar(&o.host, "host", "", "only entries matching this request host or '*' glob (e.g. *.github.com)")
 	fs.StringVar(&o.excludeHost, "exclude-host", "", "comma-separated request hosts or '*' globs to exclude")
 	fs.StringVar(&o.decision, "decision", "", "only entries with this decision (approved|denied|observed|allowlist)")
+	fs.StringVar(&o.excludeDecision, "exclude-decision", "", "comma-separated decisions to exclude (approved|denied|observed|allowlist)")
 	fs.StringVar(&o.method, "method", "", "only entries with this HTTP method (e.g. DELETE, POST)")
 	fs.StringVar(&o.excludeMethod, "exclude-method", "", "comma-separated HTTP/protocol methods or '*' globs to exclude")
 	fs.StringVar(&o.query, "query", "", "search audit entry provider, rule, resource, host, method, decision, or URL by keyword")
@@ -92,6 +114,11 @@ func cmdLog(args []string) error {
 		return err
 	}
 	o.decision = normDecision
+	excludeDecisions, err := parseExcludeDecisions(o.excludeDecision)
+	if err != nil {
+		return err
+	}
+	o.excludeDecisions = excludeDecisions
 	o.method = strings.ToUpper(strings.TrimSpace(o.method))
 	home, err := homeDir()
 	if err != nil {
@@ -116,6 +143,13 @@ func runLogDir(w io.Writer, home string, o logOptions) error {
 
 // printLogFiles prints entries from several files (oldest first) as one log.
 func printLogFiles(w io.Writer, paths []string, o logOptions) error {
+	if o.excludeDecisions == nil && strings.TrimSpace(o.excludeDecision) != "" {
+		parsed, err := parseExcludeDecisions(o.excludeDecision)
+		if err != nil {
+			return err
+		}
+		o.excludeDecisions = parsed
+	}
 	p := newLogPrinter(w, o)
 	for _, path := range paths {
 		f, err := os.Open(path)
@@ -141,6 +175,13 @@ type logLine struct {
 
 // printLog prints the entries of one audit stream.
 func printLog(w io.Writer, r io.Reader, o logOptions) error {
+	if o.excludeDecisions == nil && strings.TrimSpace(o.excludeDecision) != "" {
+		parsed, err := parseExcludeDecisions(o.excludeDecision)
+		if err != nil {
+			return err
+		}
+		o.excludeDecisions = parsed
+	}
 	p := newLogPrinter(w, o)
 	if err := p.read(r); err != nil {
 		return err
@@ -399,6 +440,9 @@ func keepEntry(e audit.Entry, o logOptions) bool {
 		return false
 	}
 	if o.decision != "" && !strings.EqualFold(decisionLabel(e), strings.TrimSpace(o.decision)) {
+		return false
+	}
+	if len(o.excludeDecisions) > 0 && o.excludeDecisions[strings.ToUpper(decisionLabel(e))] {
 		return false
 	}
 	if o.method != "" && !strings.EqualFold(strings.TrimSpace(e.Method), o.method) {

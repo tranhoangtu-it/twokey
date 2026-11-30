@@ -1,0 +1,31 @@
+provider: depot
+docs: https://depot.dev/docs/api
+rules:
+  - id: depot.project.delete
+    hosts: &dp [api.depot.dev]
+    methods: [DELETE]
+    path: /projects/{id}
+    resource: "{id}"
+    severity: critical
+    message: Permanently deletes a Depot build project and cache configuration.
+  - id: depot.token.delete
+    hosts: *dp
+    methods: [DELETE]
+    path: /projects/{project}/tokens/{id}
+    resource: "{project}/{id}"
+    severity: high
+    message: Revokes a Depot project API token used by CI pipelines.
+  - id: depot.cache.delete
+    hosts: *dp
+    methods: [DELETE]
+    path: /projects/{project}/cache/{id}
+    resource: "{project}/{id}"
+    severity: high
+    message: Evicts and deletes a persistent Depot build cache layer volume.
+  - id: depot.runner.delete
+    hosts: *dp
+    methods: [DELETE]
+    path: /runners/{id}
+    resource: "{id}"
+    severity: high
+    message: Decommissions a dedicated Depot CI runner instance.
