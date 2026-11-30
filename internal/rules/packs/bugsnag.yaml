@@ -1,0 +1,31 @@
+provider: bugsnag
+docs: https://bugsnagapiv2.docs.apiary.io/
+rules:
+  - id: bugsnag.project.delete
+    hosts: &bg [api.bugsnag.com]
+    methods: [DELETE]
+    path: /projects/{id}
+    resource: "{id}"
+    severity: critical
+    message: Permanently deletes a Bugsnag error-monitoring project.
+  - id: bugsnag.collaborator.delete
+    hosts: *bg
+    methods: [DELETE]
+    path: /organizations/{org_id}/collaborators/{id}
+    resource: "{org_id}/{id}"
+    severity: high
+    message: Removes a collaborator from a Bugsnag organization.
+  - id: bugsnag.comment.delete
+    hosts: *bg
+    methods: [DELETE]
+    path: /comments/{id}
+    resource: "{id}"
+    severity: high
+    message: Deletes an error investigation comment in Bugsnag.
+  - id: bugsnag.webhook.delete
+    hosts: *bg
+    methods: [DELETE]
+    path: /projects/{project_id}/webhooks/{id}
+    resource: "{project_id}/{id}"
+    severity: high
+    message: Deletes a Bugsnag project notification webhook.

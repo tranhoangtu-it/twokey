@@ -1,0 +1,8 @@
+# source: https://bugsnagapiv2.docs.apiary.io/#reference/projects/webhooks/delete-a-webhook
+# resource: proj_112233/wh_223344
+DELETE https://api.bugsnag.com/projects/proj_112233/webhooks/wh_223344
+Authorization: token TOKEN
+###
+# safe: listing Bugsnag project webhooks
+GET https://api.bugsnag.com/projects/proj_112233/webhooks
+Authorization: token TOKEN

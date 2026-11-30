@@ -1,0 +1,8 @@
+# source: https://docs.rollbar.com/reference/delete-a-deploy
+# resource: 554433
+DELETE https://api.rollbar.com/api/1/deploy/554433
+X-Rollbar-Access-Token: TOKEN
+###
+# safe: reading Rollbar deploy details
+GET https://api.rollbar.com/api/1/deploy/554433
+X-Rollbar-Access-Token: TOKEN

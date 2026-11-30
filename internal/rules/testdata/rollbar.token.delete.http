@@ -1,0 +1,8 @@
+# source: https://docs.rollbar.com/reference/delete-a-project-access-token
+# resource: 104201/tok_998877
+DELETE https://api.rollbar.com/api/1/project/104201/access_token/tok_998877
+X-Rollbar-Access-Token: TOKEN
+###
+# safe: listing Rollbar project access tokens
+GET https://api.rollbar.com/api/1/project/104201/access_tokens
+X-Rollbar-Access-Token: TOKEN

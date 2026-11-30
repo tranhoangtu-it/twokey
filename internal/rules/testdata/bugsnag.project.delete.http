@@ -1,0 +1,8 @@
+# source: https://bugsnagapiv2.docs.apiary.io/#reference/projects/projects/delete-a-project
+# resource: proj_112233
+DELETE https://api.bugsnag.com/projects/proj_112233
+Authorization: token TOKEN
+###
+# safe: reading Bugsnag project details
+GET https://api.bugsnag.com/projects/proj_112233
+Authorization: token TOKEN

@@ -1,0 +1,8 @@
+# source: https://bugsnagapiv2.docs.apiary.io/#reference/organizations/collaborators/delete-a-collaborator
+# resource: org_4455/usr_6677
+DELETE https://api.bugsnag.com/organizations/org_4455/collaborators/usr_6677
+Authorization: token TOKEN
+###
+# safe: listing Bugsnag collaborators
+GET https://api.bugsnag.com/organizations/org_4455/collaborators
+Authorization: token TOKEN

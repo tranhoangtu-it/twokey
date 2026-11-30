@@ -1,0 +1,8 @@
+# source: https://bugsnagapiv2.docs.apiary.io/#reference/errors/comments/delete-a-comment
+# resource: cmt_990011
+DELETE https://api.bugsnag.com/comments/cmt_990011
+Authorization: token TOKEN
+###
+# safe: reading Bugsnag comment
+GET https://api.bugsnag.com/comments/cmt_990011
+Authorization: token TOKEN

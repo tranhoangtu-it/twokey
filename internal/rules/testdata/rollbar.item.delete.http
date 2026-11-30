@@ -1,0 +1,8 @@
+# source: https://docs.rollbar.com/reference/delete-an-item
+# resource: 88991122
+DELETE https://api.rollbar.com/api/1/item/88991122
+X-Rollbar-Access-Token: TOKEN
+###
+# safe: reading Rollbar item details
+GET https://api.rollbar.com/api/1/item/88991122
+X-Rollbar-Access-Token: TOKEN

@@ -296,3 +296,22 @@ func TestLogExcludeRule(t *testing.T) {
 		t.Fatalf("excluded rule entries leaked into output:\n%s", out)
 	}
 }
+
+func TestLogExcludeHost(t *testing.T) {
+	out := runLog(t, logOptions{n: 20, excludeHost: " *.github.com , missing.invalid "})
+	if !strings.Contains(out, "pg-data-prod") || !strings.Contains(out, "users") {
+		t.Fatalf("expected railway and postgres entries to remain:\n%s", out)
+	}
+	if strings.Contains(out, "acme/old") || strings.Contains(out, "acme/x") {
+		t.Fatalf("excluded github host entries appeared in:\n%s", out)
+	}
+
+	statsOut := runLog(t, logOptions{stats: true, json: true, excludeHost: "*.github.com,backboard.railway.com"})
+	var doc logStatsReport
+	if err := json.Unmarshal([]byte(strings.TrimSpace(statsOut)), &doc); err != nil {
+		t.Fatalf("exclude-host stats JSON parse failed: %v\n%s", err, statsOut)
+	}
+	if doc.Total != 1 || doc.Providers["postgres"] != 1 || doc.Providers["github"] != 0 || doc.Providers["railway"] != 0 {
+		t.Fatalf("unexpected exclude-host stats: %+v", doc)
+	}
+}

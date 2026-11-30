@@ -26,6 +26,7 @@ type logOptions struct {
 	excludeRule     string
 	resource        string
 	host            string
+	excludeHost     string
 	decision        string
 	method          string
 	query           string
@@ -63,6 +64,7 @@ func cmdLog(args []string) error {
 	fs.StringVar(&o.excludeRule, "exclude-rule", "", "comma-separated rule IDs or '*' globs to exclude")
 	fs.StringVar(&o.resource, "resource", "", "only entries matching this resource or '*' glob (e.g. acme/*, *prod*)")
 	fs.StringVar(&o.host, "host", "", "only entries matching this request host or '*' glob (e.g. *.github.com)")
+	fs.StringVar(&o.excludeHost, "exclude-host", "", "comma-separated request hosts or '*' globs to exclude")
 	fs.StringVar(&o.decision, "decision", "", "only entries with this decision (approved|denied|observed|allowlist)")
 	fs.StringVar(&o.method, "method", "", "only entries with this HTTP method (e.g. DELETE, POST)")
 	fs.StringVar(&o.query, "query", "", "search audit entry provider, rule, resource, host, method, decision, or URL by keyword")
@@ -422,12 +424,7 @@ func keepEntry(e audit.Entry, o logOptions) bool {
 		return false
 	}
 	if o.excludeRule != "" && matchAny(func(i int) bool {
-		for _, rawPat := range strings.Split(o.excludeRule, ",") {
-			if pat := strings.TrimSpace(rawPat); pat != "" && matchRuleFilter(pat, e.Matches[i].RuleID) {
-				return true
-			}
-		}
-		return false
+		return matchesAnyRuleGlob(o.excludeRule, e.Matches[i].RuleID)
 	}) {
 		return false
 	}
@@ -436,6 +433,11 @@ func keepEntry(e audit.Entry, o logOptions) bool {
 	}
 	if o.host != "" && !matchRuleFilter(o.host, entryHost(e.URL)) {
 		return false
+	}
+	if o.excludeHost != "" {
+		if h := entryHost(e.URL); h != "" && matchesAnyRuleGlob(o.excludeHost, h) {
+			return false
+		}
 	}
 	if wantQ := strings.ToLower(strings.TrimSpace(o.query)); wantQ != "" && !entryMatchesQuery(e, wantQ) {
 		return false
@@ -482,6 +484,15 @@ func entryHost(rawURL string) string {
 		return ""
 	}
 	return strings.TrimSpace(u.Hostname())
+}
+
+func matchesAnyRuleGlob(csv, target string) bool {
+	for _, rawPat := range strings.Split(csv, ",") {
+		if pat := strings.TrimSpace(rawPat); pat != "" && matchRuleFilter(pat, target) {
+			return true
+		}
+	}
+	return false
 }
 
 // matchRuleFilter checks whether ruleID matches pattern (case-insensitive, '*' matches zero or more chars).

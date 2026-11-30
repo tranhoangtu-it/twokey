@@ -1,0 +1,8 @@
+# source: https://docs.rollbar.com/reference/delete-a-project
+# resource: 104201
+DELETE https://api.rollbar.com/api/1/project/104201
+X-Rollbar-Access-Token: TOKEN
+###
+# safe: reading Rollbar project metadata
+GET https://api.rollbar.com/api/1/project/104201
+X-Rollbar-Access-Token: TOKEN
