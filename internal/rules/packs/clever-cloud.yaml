@@ -1,0 +1,31 @@
+provider: clever-cloud
+docs: https://www.clever-cloud.com/developers/api/v2/
+rules:
+  - id: clever-cloud.application.delete
+    hosts: &cc [api.clever-cloud.com]
+    methods: [DELETE]
+    path: /v2/organisations/{orgId}/applications/{appId}
+    resource: "{appId}"
+    severity: critical
+    message: Permanently deletes a Clever Cloud application and all active deployments.
+  - id: clever-cloud.addon.delete
+    hosts: *cc
+    methods: [DELETE]
+    path: /v2/organisations/{orgId}/addons/{addonId}
+    resource: "{addonId}"
+    severity: critical
+    message: Permanently deletes a Clever Cloud managed database or service add-on.
+  - id: clever-cloud.domain.delete
+    hosts: *cc
+    methods: [DELETE]
+    path: /v2/organisations/{orgId}/applications/{appId}/vhosts/{vhost}
+    resource: "{vhost}"
+    severity: high
+    message: Removes a custom domain vhost binding from a Clever Cloud application.
+  - id: clever-cloud.envvar.delete
+    hosts: *cc
+    methods: [DELETE]
+    path: /v2/organisations/{orgId}/applications/{appId}/env/{name}
+    resource: "{name}"
+    severity: high
+    message: Deletes an environment variable from a Clever Cloud application.

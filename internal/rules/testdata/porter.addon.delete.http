@@ -1,0 +1,8 @@
+# source: https://docs.porter.run
+# resource: addon-19f
+DELETE https://dashboard.getporter.dev/api/projects/42/clusters/clus-8291/addons/addon-19f
+Authorization: Bearer TOKEN
+###
+# safe: fetching a Porter add-on
+GET https://dashboard.getporter.dev/api/projects/42/clusters/clus-8291/addons/addon-19f
+Authorization: Bearer TOKEN

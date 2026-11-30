@@ -1,0 +1,8 @@
+# source: https://docs.porter.run
+# resource: web-api
+DELETE https://dashboard.getporter.dev/api/projects/42/clusters/clus-8291/namespaces/prod/apps/web-api
+Authorization: Bearer TOKEN
+###
+# safe: fetching a Porter application
+GET https://dashboard.getporter.dev/api/projects/42/clusters/clus-8291/namespaces/prod/apps/web-api
+Authorization: Bearer TOKEN

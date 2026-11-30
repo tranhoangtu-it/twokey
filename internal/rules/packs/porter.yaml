@@ -1,0 +1,31 @@
+provider: porter
+docs: https://docs.porter.run
+rules:
+  - id: porter.cluster.delete
+    hosts: &pt [dashboard.getporter.dev]
+    methods: [DELETE]
+    path: /api/projects/{project_id}/clusters/{cluster_id}
+    resource: "{cluster_id}"
+    severity: critical
+    message: Permanently deletes a provisioned Kubernetes cluster in Porter.
+  - id: porter.app.delete
+    hosts: *pt
+    methods: [DELETE]
+    path: /api/projects/{project_id}/clusters/{cluster_id}/namespaces/{namespace}/apps/{name}
+    resource: "{name}"
+    severity: critical
+    message: Permanently deletes a deployed Porter application and its workloads.
+  - id: porter.addon.delete
+    hosts: *pt
+    methods: [DELETE]
+    path: /api/projects/{project_id}/clusters/{cluster_id}/addons/{addon_id}
+    resource: "{addon_id}"
+    severity: high
+    message: Permanently deletes a managed add-on in Porter.
+  - id: porter.datastore.delete
+    hosts: *pt
+    methods: [DELETE]
+    path: /api/projects/{project_id}/datastores/{name}
+    resource: "{name}"
+    severity: critical
+    message: Permanently deletes a managed Porter datastore and its stored data.

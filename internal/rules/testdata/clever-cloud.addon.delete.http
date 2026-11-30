@@ -1,0 +1,8 @@
+# source: https://www.clever-cloud.com/developers/api/v2/
+# resource: addon_73b9c2
+DELETE https://api.clever-cloud.com/v2/organisations/orga_104/addons/addon_73b9c2
+Authorization: Bearer TOKEN
+###
+# safe: fetching a Clever Cloud add-on
+GET https://api.clever-cloud.com/v2/organisations/orga_104/addons/addon_73b9c2
+Authorization: Bearer TOKEN

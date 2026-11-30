@@ -124,7 +124,7 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
 
 ## What's covered
 
-`twokey rules` lists all 445 rules across 111 providers (supports `--provider`, `--exclude-provider`, `--severity`, `--min-severity`, `--host`, `--id`, `--method`, `--path`, `-q`/`--query`, `--sort`, `--reverse`, `--limit`, `--providers`, `--stats`, `--exit-code`, and `--json`):
+`twokey rules` lists all 453 rules across 113 providers (supports `--provider`, `--exclude-provider`, `--severity`, `--min-severity`, `--host`, `--id`, `--exclude-id`, `--method`, `--path`, `-q`/`--query`, `--sort`, `--reverse`, `--limit`, `--providers`, `--stats`, `--exit-code`, and `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,
@@ -169,7 +169,7 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
   Discord (channels, guilds, webhooks, roles), Intercom (contacts, articles, tags, tickets), PostHog
   (projects, feature flags, cohorts, insights), Convex (projects, deployments, custom domains, tables),
   Webflow (sites, CMS collections, items, webhooks), Zendesk (tickets, users, organizations, triggers),
-  Contentful (spaces, environments, entries, webhooks), Calendly (memberships, invitations, webhooks, event cancellations), Mixpanel (projects, cohorts, boards, service accounts), Segment (sources, destinations, warehouses, tracking plans), Honeycomb (datasets, triggers, SLOs, burn alerts), New Relic (alert policies, channels, conditions, synthetic monitors), Checkly (checks, check groups, alert channels, environment variables), Statuspage (incidents, components, subscribers, metrics), Opsgenie (alerts, incidents, schedules, escalations), Better Stack (monitors, heartbeats, status pages, escalation policies), Rollbar (projects, items, deploys, access tokens), Bugsnag (projects, collaborators, comments, webhooks), Raygun (applications, deployments, error groups, invitations), Mezmo (views, alerts, boards, ingestion keys), Koyeb (apps, services, secrets, domains), Northflank (projects, services, addons, secrets), Qovery (projects, environments, applications, databases), Depot (projects, API tokens, caches, runners)
+  Contentful (spaces, environments, entries, webhooks), Calendly (memberships, invitations, webhooks, event cancellations), Mixpanel (projects, cohorts, boards, service accounts), Segment (sources, destinations, warehouses, tracking plans), Honeycomb (datasets, triggers, SLOs, burn alerts), New Relic (alert policies, channels, conditions, synthetic monitors), Checkly (checks, check groups, alert channels, environment variables), Statuspage (incidents, components, subscribers, metrics), Opsgenie (alerts, incidents, schedules, escalations), Better Stack (monitors, heartbeats, status pages, escalation policies), Rollbar (projects, items, deploys, access tokens), Bugsnag (projects, collaborators, comments, webhooks), Raygun (applications, deployments, error groups, invitations), Mezmo (views, alerts, boards, ingestion keys), Koyeb (apps, services, secrets, domains), Northflank (projects, services, addons, secrets), Qovery (projects, environments, applications, databases), Depot (projects, API tokens, caches, runners), Clever Cloud (apps, add-ons, custom domains, env vars), Porter (clusters, apps, add-ons, datastores)
 
 Rules are small YAML files:
 

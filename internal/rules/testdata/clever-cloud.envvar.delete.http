@@ -1,0 +1,8 @@
+# source: https://www.clever-cloud.com/developers/api/v2/
+# resource: DATABASE_URL
+DELETE https://api.clever-cloud.com/v2/organisations/orga_104/applications/app_91e2a3/env/DATABASE_URL
+Authorization: Bearer TOKEN
+###
+# safe: reading Clever Cloud envvars
+GET https://api.clever-cloud.com/v2/organisations/orga_104/applications/app_91e2a3/env
+Authorization: Bearer TOKEN

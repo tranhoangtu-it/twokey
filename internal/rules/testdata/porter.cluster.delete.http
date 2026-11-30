@@ -1,0 +1,8 @@
+# source: https://docs.porter.run
+# resource: clus-8291
+DELETE https://dashboard.getporter.dev/api/projects/42/clusters/clus-8291
+Authorization: Bearer TOKEN
+###
+# safe: fetching a Porter cluster
+GET https://dashboard.getporter.dev/api/projects/42/clusters/clus-8291
+Authorization: Bearer TOKEN

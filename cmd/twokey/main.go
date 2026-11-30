@@ -67,7 +67,7 @@ Usage:
   twokey replay [<scenario>] [--live] [--json]       replay a real-world incident (or list scenarios)
   twokey explain --method M --url U [-H k:v] [--data D] [--json] would this request be held?
   twokey explain --http FILE.http [--all] [--only-hold] [--json] evaluate requests in a .http file
-  twokey rules [--rules DIR] [--provider P] [--exclude-provider P] [--severity S] [--host H] [--id PAT] [--method M] [-q TEXT] [--sort S] [--reverse] [--limit N] [--providers] [--stats] [--exit-code] [--json] list destructive-operation rules
+  twokey rules [--rules DIR] [--provider P] [--exclude-provider P] [--severity S] [--host H] [--id PAT] [--exclude-id PAT] [--method M] [-q TEXT] [--sort S] [--reverse] [--limit N] [--providers] [--stats] [--exit-code] [--json] list destructive-operation rules
   twokey rules test --rules DIR [--fixtures DIR] [--json]       check your rules against .http fixtures
   twokey ca init|path|trust|reset                      manage the local CA
   twokey ca untrust [--retired]                        remove twokey CAs (or only old ones) from the OS store
@@ -227,6 +227,7 @@ func cmdRules(args []string) error {
 	minSeverity := fs.String("min-severity", "", "keep rules at or above minimum severity (critical|high|medium|low)")
 	host := fs.String("host", "", "filter rules watching this hostname or domain suffix")
 	idPattern := fs.String("id", "", "filter rules by ID substring or * wildcard pattern")
+	excludeID := fs.String("exclude-id", "", "comma-separated rule IDs or * globs to exclude")
 	methodFilter := fs.String("method", "", "filter rules matching HTTP method (e.g. DELETE, POST)")
 	pathFilter := fs.String("path", "", "filter rules matching request path substring")
 	var queryFilter string
@@ -256,6 +257,7 @@ func cmdRules(args []string) error {
 		MinSeverity:     *minSeverity,
 		Host:            *host,
 		ID:              *idPattern,
+		ExcludeID:       *excludeID,
 		Method:          *methodFilter,
 		Path:            *pathFilter,
 		Query:           queryFilter,
@@ -292,6 +294,7 @@ type ruleListFilter struct {
 	MinSeverity     string
 	Host            string
 	ID              string
+	ExcludeID       string
 	Method          string
 	Path            string
 	Query           string
@@ -522,6 +525,9 @@ func writeRulesWithQuery(w io.Writer, engine *rules.Engine, f ruleListFilter, as
 			continue
 		}
 		if !wildcardMatchFold(wantID, r.ID) {
+			continue
+		}
+		if f.ExcludeID != "" && matchesAnyRuleGlob(f.ExcludeID, r.ID) {
 			continue
 		}
 		if !ruleMatchesMethodFilter(r, wantMethod) {

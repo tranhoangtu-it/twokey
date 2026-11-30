@@ -1,0 +1,8 @@
+# source: https://docs.porter.run
+# resource: primary-pg
+DELETE https://dashboard.getporter.dev/api/projects/42/datastores/primary-pg
+Authorization: Bearer TOKEN
+###
+# safe: fetching a Porter datastore
+GET https://dashboard.getporter.dev/api/projects/42/datastores/primary-pg
+Authorization: Bearer TOKEN

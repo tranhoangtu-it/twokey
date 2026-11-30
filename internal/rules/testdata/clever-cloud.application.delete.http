@@ -1,0 +1,8 @@
+# source: https://www.clever-cloud.com/developers/api/v2/
+# resource: app_91e2a3
+DELETE https://api.clever-cloud.com/v2/organisations/orga_104/applications/app_91e2a3
+Authorization: Bearer TOKEN
+###
+# safe: fetching a Clever Cloud application
+GET https://api.clever-cloud.com/v2/organisations/orga_104/applications/app_91e2a3
+Authorization: Bearer TOKEN
