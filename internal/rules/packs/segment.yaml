@@ -1,0 +1,31 @@
+provider: segment
+docs: https://docs.segmentapis.com/
+rules:
+  - id: segment.source.delete
+    hosts: [api.segmentapis.com]
+    methods: [DELETE]
+    path: /sources/{source_id}
+    resource: "{source_id}"
+    severity: critical
+    message: Deletes a Segment CDP source and stops ingesting tracked events.
+  - id: segment.destination.delete
+    hosts: [api.segmentapis.com]
+    methods: [DELETE]
+    path: /destinations/{destination_id}
+    resource: "{destination_id}"
+    severity: critical
+    message: Deletes a configured Segment destination pipeline.
+  - id: segment.warehouse.delete
+    hosts: [api.segmentapis.com]
+    methods: [DELETE]
+    path: /warehouses/{warehouse_id}
+    resource: "{warehouse_id}"
+    severity: critical
+    message: Removes a Segment data warehouse sync connection.
+  - id: segment.tracking-plan.delete
+    hosts: [api.segmentapis.com]
+    methods: [DELETE]
+    path: /tracking-plans/{plan_id}
+    resource: "{plan_id}"
+    severity: high
+    message: Deletes a Segment Protocols tracking plan schema.

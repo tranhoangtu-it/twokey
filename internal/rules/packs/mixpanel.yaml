@@ -1,0 +1,31 @@
+provider: mixpanel
+docs: https://developer.mixpanel.com/reference/overview
+rules:
+  - id: mixpanel.project.delete
+    hosts: [mixpanel.com, api.mixpanel.com]
+    methods: [DELETE]
+    path: /api/app/projects/{project_id}
+    resource: "{project_id}"
+    severity: critical
+    message: Permanently deletes a Mixpanel project and all ingested events and boards.
+  - id: mixpanel.cohort.delete
+    hosts: [mixpanel.com, api.mixpanel.com]
+    methods: [DELETE]
+    path: /api/app/projects/{project_id}/cohorts/{cohort_id}
+    resource: "{project_id}/{cohort_id}"
+    severity: high
+    message: Deletes a saved user cohort from a Mixpanel project.
+  - id: mixpanel.board.delete
+    hosts: [mixpanel.com, api.mixpanel.com]
+    methods: [DELETE]
+    path: /api/app/projects/{project_id}/boards/{board_id}
+    resource: "{project_id}/{board_id}"
+    severity: high
+    message: Removes a Mixpanel analytics board and its report layouts.
+  - id: mixpanel.service-account.delete
+    hosts: [mixpanel.com, api.mixpanel.com]
+    methods: [DELETE]
+    path: /api/app/organizations/{org_id}/service-accounts/{account_id}
+    resource: "{org_id}/{account_id}"
+    severity: critical
+    message: Revokes and deletes a Mixpanel organization service account.

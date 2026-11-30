@@ -228,6 +228,7 @@ func cmdRules(args []string) error {
 	host := fs.String("host", "", "filter rules watching this hostname or domain suffix")
 	idPattern := fs.String("id", "", "filter rules by ID substring or * wildcard pattern")
 	methodFilter := fs.String("method", "", "filter rules matching HTTP method (e.g. DELETE, POST)")
+	pathFilter := fs.String("path", "", "filter rules matching request path substring")
 	var queryFilter string
 	fs.StringVar(&queryFilter, "query", "", "search rule ID, provider, message, path, or host by keyword")
 	fs.StringVar(&queryFilter, "q", "", "shorthand for --query")
@@ -255,6 +256,7 @@ func cmdRules(args []string) error {
 		Host:            *host,
 		ID:              *idPattern,
 		Method:          *methodFilter,
+		Path:            *pathFilter,
 		Query:           queryFilter,
 		Sort:            *sortBy,
 		Limit:           *limit,
@@ -289,6 +291,7 @@ type ruleListFilter struct {
 	Host            string
 	ID              string
 	Method          string
+	Path            string
 	Query           string
 	Sort            string
 	Limit           int
@@ -488,6 +491,7 @@ func writeRulesWithQuery(w io.Writer, engine *rules.Engine, f ruleListFilter, as
 	wantHost := normalizeHostFilter(f.Host)
 	wantID := strings.TrimSpace(f.ID)
 	wantMethod := strings.TrimSpace(f.Method)
+	wantPath := strings.ToLower(strings.TrimSpace(f.Path))
 	wantQuery := strings.ToLower(strings.TrimSpace(f.Query))
 
 	all := engine.Rules()
@@ -518,6 +522,9 @@ func writeRulesWithQuery(w io.Writer, engine *rules.Engine, f ruleListFilter, as
 			continue
 		}
 		if !ruleMatchesMethodFilter(r, wantMethod) {
+			continue
+		}
+		if wantPath != "" && !strings.Contains(strings.ToLower(r.Path), wantPath) {
 			continue
 		}
 		if !ruleMatchesQuery(r, wantQuery) {

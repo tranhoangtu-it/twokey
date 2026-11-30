@@ -1,0 +1,8 @@
+# source: https://docs.segmentapis.com/tag/Warehouses#operation/deleteWarehouse
+# resource: wh_2aBcDefGhiJkLmN
+DELETE https://api.segmentapis.com/warehouses/wh_2aBcDefGhiJkLmN
+Authorization: Bearer TOKEN
+###
+# safe: reading Segment warehouse config
+GET https://api.segmentapis.com/warehouses/wh_2aBcDefGhiJkLmN
+Authorization: Bearer TOKEN

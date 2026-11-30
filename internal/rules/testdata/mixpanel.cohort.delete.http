@@ -1,0 +1,8 @@
+# source: https://developer.mixpanel.com/reference/overview
+# resource: 3019482/88412
+DELETE https://api.mixpanel.com/api/app/projects/3019482/cohorts/88412
+Authorization: Bearer TOKEN
+###
+# safe: reading Mixpanel cohort metadata
+GET https://api.mixpanel.com/api/app/projects/3019482/cohorts/88412
+Authorization: Bearer TOKEN

@@ -458,10 +458,10 @@ func TestRulesStatsHumanAndJSON(t *testing.T) {
 	if err := json.Unmarshal(jsonBuf.Bytes(), &report); err != nil {
 		t.Fatalf("invalid stats json: %v\n%s", err, jsonBuf.String())
 	}
-	if report.TotalRules != 365 || report.TotalProviders != 91 {
-		t.Fatalf("expected 365 rules across 91 providers, got %d across %d", report.TotalRules, report.TotalProviders)
+	if report.TotalRules != 373 || report.TotalProviders != 93 {
+		t.Fatalf("expected 373 rules across 93 providers, got %d across %d", report.TotalRules, report.TotalProviders)
 	}
-	if report.ByProvider["contentful"] != 4 || report.ByProvider["calendly"] != 4 || report.ByProvider["webflow"] != 4 || report.ByProvider["zendesk"] != 4 || report.ByProvider["posthog"] != 4 || report.ByProvider["convex"] != 4 || report.ByProvider["discord"] != 4 || report.ByProvider["intercom"] != 4 || report.ByProvider["clickup"] != 4 || report.ByProvider["box"] != 4 || report.ByProvider["airtable"] != 4 || report.ByProvider["asana"] != 4 || report.ByProvider["shopify"] != 4 || report.ByProvider["hubspot"] != 4 || report.ByProvider["xai"] != 4 || report.ByProvider["langsmith"] != 4 || report.ByProvider["perplexity"] != 4 || report.ByProvider["deepgram"] != 4 || report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
+	if report.ByProvider["mixpanel"] != 4 || report.ByProvider["segment"] != 4 || report.ByProvider["contentful"] != 4 || report.ByProvider["calendly"] != 4 || report.ByProvider["webflow"] != 4 || report.ByProvider["zendesk"] != 4 || report.ByProvider["posthog"] != 4 || report.ByProvider["convex"] != 4 || report.ByProvider["discord"] != 4 || report.ByProvider["intercom"] != 4 || report.ByProvider["clickup"] != 4 || report.ByProvider["box"] != 4 || report.ByProvider["airtable"] != 4 || report.ByProvider["asana"] != 4 || report.ByProvider["shopify"] != 4 || report.ByProvider["hubspot"] != 4 || report.ByProvider["xai"] != 4 || report.ByProvider["langsmith"] != 4 || report.ByProvider["perplexity"] != 4 || report.ByProvider["deepgram"] != 4 || report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
 		t.Fatalf("missing new packs in stats: %+v", report.ByProvider)
 	}
 
@@ -893,8 +893,8 @@ func TestRulesExcludeProviderFlag(t *testing.T) {
 	if stats.ByProvider["aws"] != 0 || stats.ByProvider["gcp"] != 0 {
 		t.Fatalf("expected aws and gcp excluded, got %+v", stats.ByProvider)
 	}
-	if stats.TotalProviders != 89 || stats.ByProvider["contentful"] != 4 || stats.ByProvider["calendly"] != 4 || stats.ByProvider["webflow"] != 4 || stats.ByProvider["zendesk"] != 4 || stats.ByProvider["posthog"] != 4 || stats.ByProvider["convex"] != 4 {
-		t.Fatalf("expected 89 remaining providers including contentful and calendly, got %d providers", stats.TotalProviders)
+	if stats.TotalProviders != 91 || stats.ByProvider["mixpanel"] != 4 || stats.ByProvider["segment"] != 4 || stats.ByProvider["contentful"] != 4 || stats.ByProvider["calendly"] != 4 || stats.ByProvider["webflow"] != 4 || stats.ByProvider["zendesk"] != 4 || stats.ByProvider["posthog"] != 4 || stats.ByProvider["convex"] != 4 {
+		t.Fatalf("expected 91 remaining providers including mixpanel and segment, got %d providers", stats.TotalProviders)
 	}
 }
 
@@ -1006,5 +1006,43 @@ func TestRulesMinSeverityFlag(t *testing.T) {
 	}
 	if len(calGot) != 4 {
 		t.Fatalf("expected 4 calendly rules >= high, got %d", len(calGot))
+	}
+}
+
+func TestRulesPathFlag(t *testing.T) {
+	engine, err := loadEngine("")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var segBuf bytes.Buffer
+	if err := writeRulesWithQuery(&segBuf, engine, ruleListFilter{
+		Provider: "segment",
+		Path:     "/WAREHOUSES",
+	}, true); err != nil {
+		t.Fatal(err)
+	}
+	var segGot []ruleJSON
+	if err := json.Unmarshal(segBuf.Bytes(), &segGot); err != nil {
+		t.Fatal(err)
+	}
+	if len(segGot) != 1 || segGot[0].ID != "segment.warehouse.delete" {
+		t.Fatalf("expected segment.warehouse.delete for --path /WAREHOUSES, got %+v", segGot)
+	}
+
+	var mpBuf bytes.Buffer
+	if err := writeRulesWithQuery(&mpBuf, engine, ruleListFilter{
+		Provider: "mixpanel",
+		Path:     "/api/app/projects",
+		Sort:     "id",
+	}, true); err != nil {
+		t.Fatal(err)
+	}
+	var mpGot []ruleJSON
+	if err := json.Unmarshal(mpBuf.Bytes(), &mpGot); err != nil {
+		t.Fatal(err)
+	}
+	if len(mpGot) != 3 || mpGot[0].ID != "mixpanel.board.delete" || mpGot[1].ID != "mixpanel.cohort.delete" || mpGot[2].ID != "mixpanel.project.delete" {
+		t.Fatalf("unexpected mixpanel --path matches: %+v", mpGot)
 	}
 }

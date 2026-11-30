@@ -1,0 +1,8 @@
+# source: https://developer.mixpanel.com/reference/overview
+# resource: 3019482/55921
+DELETE https://api.mixpanel.com/api/app/projects/3019482/boards/55921
+Authorization: Bearer TOKEN
+###
+# safe: reading Mixpanel board metadata
+GET https://api.mixpanel.com/api/app/projects/3019482/boards/55921
+Authorization: Bearer TOKEN
