@@ -458,10 +458,10 @@ func TestRulesStatsHumanAndJSON(t *testing.T) {
 	if err := json.Unmarshal(jsonBuf.Bytes(), &report); err != nil {
 		t.Fatalf("invalid stats json: %v\n%s", err, jsonBuf.String())
 	}
-	if report.TotalRules != 349 || report.TotalProviders != 87 {
-		t.Fatalf("expected 349 rules across 87 providers, got %d across %d", report.TotalRules, report.TotalProviders)
+	if report.TotalRules != 357 || report.TotalProviders != 89 {
+		t.Fatalf("expected 357 rules across 89 providers, got %d across %d", report.TotalRules, report.TotalProviders)
 	}
-	if report.ByProvider["posthog"] != 4 || report.ByProvider["convex"] != 4 || report.ByProvider["discord"] != 4 || report.ByProvider["intercom"] != 4 || report.ByProvider["clickup"] != 4 || report.ByProvider["box"] != 4 || report.ByProvider["airtable"] != 4 || report.ByProvider["asana"] != 4 || report.ByProvider["shopify"] != 4 || report.ByProvider["hubspot"] != 4 || report.ByProvider["xai"] != 4 || report.ByProvider["langsmith"] != 4 || report.ByProvider["perplexity"] != 4 || report.ByProvider["deepgram"] != 4 || report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
+	if report.ByProvider["webflow"] != 4 || report.ByProvider["zendesk"] != 4 || report.ByProvider["posthog"] != 4 || report.ByProvider["convex"] != 4 || report.ByProvider["discord"] != 4 || report.ByProvider["intercom"] != 4 || report.ByProvider["clickup"] != 4 || report.ByProvider["box"] != 4 || report.ByProvider["airtable"] != 4 || report.ByProvider["asana"] != 4 || report.ByProvider["shopify"] != 4 || report.ByProvider["hubspot"] != 4 || report.ByProvider["xai"] != 4 || report.ByProvider["langsmith"] != 4 || report.ByProvider["perplexity"] != 4 || report.ByProvider["deepgram"] != 4 || report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
 		t.Fatalf("missing new packs in stats: %+v", report.ByProvider)
 	}
 
@@ -893,8 +893,8 @@ func TestRulesExcludeProviderFlag(t *testing.T) {
 	if stats.ByProvider["aws"] != 0 || stats.ByProvider["gcp"] != 0 {
 		t.Fatalf("expected aws and gcp excluded, got %+v", stats.ByProvider)
 	}
-	if stats.TotalProviders != 85 || stats.ByProvider["discord"] != 4 || stats.ByProvider["intercom"] != 4 || stats.ByProvider["posthog"] != 4 || stats.ByProvider["convex"] != 4 {
-		t.Fatalf("expected 85 remaining providers including posthog and convex, got %d providers", stats.TotalProviders)
+	if stats.TotalProviders != 87 || stats.ByProvider["webflow"] != 4 || stats.ByProvider["zendesk"] != 4 || stats.ByProvider["posthog"] != 4 || stats.ByProvider["convex"] != 4 {
+		t.Fatalf("expected 87 remaining providers including webflow and zendesk, got %d providers", stats.TotalProviders)
 	}
 }
 
@@ -936,5 +936,32 @@ func TestRulesSortFlag(t *testing.T) {
 	}
 	if len(idRules) != 4 || idRules[0].ID != "convex.custom-domain.delete" || idRules[3].ID != "convex.table.delete" {
 		t.Fatalf("unexpected id-sorted convex rules: %+v", idRules)
+	}
+}
+
+func TestRulesExitCodeFlag(t *testing.T) {
+	engine, err := loadEngine("")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var emptyBuf bytes.Buffer
+	err = writeRulesWithQuery(&emptyBuf, engine, ruleListFilter{
+		Provider: "nonexistent-provider-xyz",
+		ExitCode: true,
+	}, true)
+	if !errors.Is(err, errNoMatchingRules) {
+		t.Fatalf("expected errNoMatchingRules on empty filtered set, got %v", err)
+	}
+	if strings.TrimSpace(emptyBuf.String()) != "[]" {
+		t.Fatalf("expected JSON [] rendered before error exit, got %q", emptyBuf.String())
+	}
+
+	var matchBuf bytes.Buffer
+	if err := writeRulesWithQuery(&matchBuf, engine, ruleListFilter{
+		Provider: "webflow",
+		ExitCode: true,
+	}, true); err != nil {
+		t.Fatalf("expected nil with matching webflow rules, got %v", err)
 	}
 }

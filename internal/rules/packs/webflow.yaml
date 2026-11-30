@@ -1,0 +1,31 @@
+provider: webflow
+docs: https://developers.webflow.com/data/reference
+rules:
+  - id: webflow.site.delete
+    hosts: [api.webflow.com]
+    methods: [DELETE]
+    path: /v2/sites/{site_id}
+    resource: "{site_id}"
+    severity: critical
+    message: Permanently deletes a Webflow site and all published pages.
+  - id: webflow.collection.delete
+    hosts: [api.webflow.com]
+    methods: [DELETE]
+    path: /v2/collections/{collection_id}
+    resource: "{collection_id}"
+    severity: critical
+    message: Permanently deletes a Webflow CMS collection and its fields.
+  - id: webflow.item.delete
+    hosts: [api.webflow.com]
+    methods: [DELETE]
+    path: /v2/collections/{collection_id}/items/{item_id}
+    resource: "{collection_id}/{item_id}"
+    severity: high
+    message: Deletes a CMS collection item from a Webflow site.
+  - id: webflow.webhook.delete
+    hosts: [api.webflow.com]
+    methods: [DELETE]
+    path: /v2/webhooks/{webhook_id}
+    resource: "{webhook_id}"
+    severity: high
+    message: Removes a webhook subscription from a Webflow site.

@@ -1,0 +1,8 @@
+# source: https://developer.zendesk.com/api-reference/ticketing/tickets/tickets/#delete-ticket
+# resource: 48192
+DELETE https://acme.zendesk.com/api/v2/tickets/48192.json
+Authorization: Bearer TOKEN
+###
+# safe: reading Zendesk ticket details
+GET https://acme.zendesk.com/api/v2/tickets/48192.json
+Authorization: Bearer TOKEN

@@ -1,0 +1,8 @@
+# source: https://developer.zendesk.com/api-reference/ticketing/business-rules/triggers/#delete-trigger
+# resource: 339104
+DELETE https://acme.zendesk.com/api/v2/triggers/339104.json
+Authorization: Bearer TOKEN
+###
+# safe: fetching Zendesk ticket trigger
+GET https://acme.zendesk.com/api/v2/triggers/339104.json
+Authorization: Bearer TOKEN

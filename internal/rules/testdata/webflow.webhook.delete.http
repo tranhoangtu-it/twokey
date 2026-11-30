@@ -1,0 +1,8 @@
+# source: https://developers.webflow.com/data/reference/webhooks/delete
+# resource: 642a1b2c3d4e5f60718293a4
+DELETE https://api.webflow.com/v2/webhooks/642a1b2c3d4e5f60718293a4
+Authorization: Bearer TOKEN
+###
+# safe: fetching a Webflow webhook configuration
+GET https://api.webflow.com/v2/webhooks/642a1b2c3d4e5f60718293a4
+Authorization: Bearer TOKEN

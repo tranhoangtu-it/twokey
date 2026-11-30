@@ -46,6 +46,8 @@ const defaultAddr = "127.0.0.1:7171"
 // errHeld is returned by `explain` when the request would be held (exit 2).
 var errHeld = errors.New("held")
 
+var errNoMatchingRules = errors.New("no matching rules")
+
 const usage = `twokey VERSION — make your AI agent ask a human before it deletes prod
 
 Usage:
@@ -65,7 +67,7 @@ Usage:
   twokey replay [<scenario>] [--live] [--json]       replay a real-world incident (or list scenarios)
   twokey explain --method M --url U [-H k:v] [--data D] [--json] would this request be held?
   twokey explain --http FILE.http [--all] [--only-hold] [--json] evaluate requests in a .http file
-  twokey rules [--rules DIR] [--provider P] [--exclude-provider P] [--severity S] [--host H] [--id PAT] [--method M] [-q TEXT] [--limit N] [--providers] [--stats] [--json] list destructive-operation rules
+  twokey rules [--rules DIR] [--provider P] [--exclude-provider P] [--severity S] [--host H] [--id PAT] [--method M] [-q TEXT] [--sort S] [--limit N] [--providers] [--stats] [--exit-code] [--json] list destructive-operation rules
   twokey rules test --rules DIR [--fixtures DIR] [--json]       check your rules against .http fixtures
   twokey ca init|path|trust|reset                      manage the local CA
   twokey ca untrust [--retired]                        remove twokey CAs (or only old ones) from the OS store
@@ -232,6 +234,7 @@ func cmdRules(args []string) error {
 	sortBy := fs.String("sort", "", "sort rules by provider, id, or severity")
 	providersOnly := fs.Bool("providers", false, "list unique matching providers and rule counts")
 	statsFlag := fs.Bool("stats", false, "summarize rule counts by severity and provider")
+	exitCodeFlag := fs.Bool("exit-code", false, "exit non-zero if no rules match the filter")
 	asJSON := fs.Bool("json", false, "output rules as JSON")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -255,6 +258,7 @@ func cmdRules(args []string) error {
 		Limit:           *limit,
 		ProvidersOnly:   *providersOnly,
 		Stats:           *statsFlag,
+		ExitCode:        *exitCodeFlag,
 	}, *asJSON)
 }
 
@@ -287,6 +291,7 @@ type ruleListFilter struct {
 	Limit           int
 	ProvidersOnly   bool
 	Stats           bool
+	ExitCode        bool
 }
 
 type providerRuleCount struct {
@@ -528,6 +533,17 @@ func writeRulesWithQuery(w io.Writer, engine *rules.Engine, f ruleListFilter, as
 	if f.Limit > 0 && len(list) > f.Limit {
 		list = list[:f.Limit]
 	}
+
+	if err := renderFilteredRules(w, list, f, asJSON); err != nil {
+		return err
+	}
+	if f.ExitCode && len(list) == 0 {
+		return errNoMatchingRules
+	}
+	return nil
+}
+
+func renderFilteredRules(w io.Writer, list []rules.Rule, f ruleListFilter, asJSON bool) error {
 
 	if f.Stats || f.ProvidersOnly {
 		bySeverity := map[string]int{"critical": 0, "high": 0, "medium": 0, "low": 0}

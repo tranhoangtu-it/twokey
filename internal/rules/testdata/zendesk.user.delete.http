@@ -1,0 +1,8 @@
+# source: https://developer.zendesk.com/api-reference/ticketing/users/users/#delete-user
+# resource: 90210441
+DELETE https://acme.zendesk.com/api/v2/users/90210441.json
+Authorization: Bearer TOKEN
+###
+# safe: showing Zendesk user details
+GET https://acme.zendesk.com/api/v2/users/90210441.json
+Authorization: Bearer TOKEN

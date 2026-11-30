@@ -1,0 +1,8 @@
+# source: https://developer.zendesk.com/api-reference/ticketing/organizations/organizations/#delete-organization
+# resource: 7741290
+DELETE https://acme.zendesk.com/api/v2/organizations/7741290.json
+Authorization: Bearer TOKEN
+###
+# safe: fetching Zendesk organization metadata
+GET https://acme.zendesk.com/api/v2/organizations/7741290.json
+Authorization: Bearer TOKEN

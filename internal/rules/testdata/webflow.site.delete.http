@@ -1,0 +1,8 @@
+# source: https://developers.webflow.com/data/reference/websites/sites/delete
+# resource: 580e63e98c9a982ac9b8b741
+DELETE https://api.webflow.com/v2/sites/580e63e98c9a982ac9b8b741
+Authorization: Bearer TOKEN
+###
+# safe: reading Webflow site metadata
+GET https://api.webflow.com/v2/sites/580e63e98c9a982ac9b8b741
+Authorization: Bearer TOKEN

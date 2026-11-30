@@ -1,0 +1,31 @@
+provider: zendesk
+docs: https://developer.zendesk.com/api-reference/
+rules:
+  - id: zendesk.ticket.delete
+    hosts: ["*.zendesk.com"]
+    methods: [DELETE]
+    path: /api/v2/tickets/{ticket_id}.json
+    resource: "{ticket_id}"
+    severity: high
+    message: Permanently deletes a Zendesk support ticket.
+  - id: zendesk.user.delete
+    hosts: ["*.zendesk.com"]
+    methods: [DELETE]
+    path: /api/v2/users/{user_id}.json
+    resource: "{user_id}"
+    severity: critical
+    message: Permanently deletes a Zendesk user account and profile data.
+  - id: zendesk.organization.delete
+    hosts: ["*.zendesk.com"]
+    methods: [DELETE]
+    path: /api/v2/organizations/{organization_id}.json
+    resource: "{organization_id}"
+    severity: critical
+    message: Permanently deletes a Zendesk organization record.
+  - id: zendesk.trigger.delete
+    hosts: ["*.zendesk.com"]
+    methods: [DELETE]
+    path: /api/v2/triggers/{trigger_id}.json
+    resource: "{trigger_id}"
+    severity: high
+    message: Deletes a ticket automation trigger in Zendesk Support.

@@ -1,0 +1,8 @@
+# source: https://developers.webflow.com/data/reference/cms/collections/delete
+# resource: 6390c49774a71f0e3c1a6914
+DELETE https://api.webflow.com/v2/collections/6390c49774a71f0e3c1a6914
+Authorization: Bearer TOKEN
+###
+# safe: inspecting Webflow CMS collection
+GET https://api.webflow.com/v2/collections/6390c49774a71f0e3c1a6914
+Authorization: Bearer TOKEN

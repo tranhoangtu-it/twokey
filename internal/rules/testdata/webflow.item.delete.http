@@ -1,0 +1,8 @@
+# source: https://developers.webflow.com/data/reference/cms/collection-items/staged-items/delete-item
+# resource: 6390c49774a71f0e3c1a6914/6419a21f1c2b3d4e5f607182
+DELETE https://api.webflow.com/v2/collections/6390c49774a71f0e3c1a6914/items/6419a21f1c2b3d4e5f607182
+Authorization: Bearer TOKEN
+###
+# safe: reading a Webflow CMS collection item
+GET https://api.webflow.com/v2/collections/6390c49774a71f0e3c1a6914/items/6419a21f1c2b3d4e5f607182
+Authorization: Bearer TOKEN
