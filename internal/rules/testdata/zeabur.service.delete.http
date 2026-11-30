@@ -1,0 +1,8 @@
+# source: https://zeabur.com/docs/developer
+# resource: srv-81c4d
+DELETE https://api.zeabur.com/v1/services/srv-81c4d
+Authorization: Bearer TOKEN
+###
+# safe: fetching a Zeabur service
+GET https://api.zeabur.com/v1/services/srv-81c4d
+Authorization: Bearer TOKEN

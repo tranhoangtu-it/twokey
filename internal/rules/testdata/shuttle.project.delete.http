@@ -1,0 +1,8 @@
+# source: https://docs.shuttle.dev/api
+# resource: api-gw-01
+DELETE https://api.shuttle.dev/projects/api-gw-01
+Authorization: Bearer TOKEN
+###
+# safe: fetching a Shuttle project
+GET https://api.shuttle.dev/projects/api-gw-01
+Authorization: Bearer TOKEN

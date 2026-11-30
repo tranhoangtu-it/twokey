@@ -1,0 +1,31 @@
+provider: zeabur
+docs: https://zeabur.com/docs/developer
+rules:
+  - id: zeabur.project.delete
+    hosts: &zb [api.zeabur.com]
+    methods: [DELETE]
+    path: /v1/projects/{id}
+    resource: "{id}"
+    severity: critical
+    message: Permanently deletes a Zeabur project and all deployed services.
+  - id: zeabur.service.delete
+    hosts: *zb
+    methods: [DELETE]
+    path: /v1/services/{id}
+    resource: "{id}"
+    severity: critical
+    message: Permanently deletes a Zeabur service and its containers.
+  - id: zeabur.environment.delete
+    hosts: *zb
+    methods: [DELETE]
+    path: /v1/environments/{id}
+    resource: "{id}"
+    severity: high
+    message: Permanently deletes a Zeabur deployment environment.
+  - id: zeabur.domain.delete
+    hosts: *zb
+    methods: [DELETE]
+    path: /v1/domains/{id}
+    resource: "{id}"
+    severity: high
+    message: Removes a custom domain binding from Zeabur.

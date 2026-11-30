@@ -1,0 +1,31 @@
+provider: shuttle
+docs: https://docs.shuttle.dev/api
+rules:
+  - id: shuttle.project.delete
+    hosts: &sh [api.shuttle.dev]
+    methods: [DELETE]
+    path: /projects/{name}
+    resource: "{name}"
+    severity: critical
+    message: Permanently deletes a Shuttle Rust project and provisioned resources.
+  - id: shuttle.deployment.delete
+    hosts: *sh
+    methods: [DELETE]
+    path: /projects/{name}/deployments/{id}
+    resource: "{name}/{id}"
+    severity: high
+    message: Stops and deletes a Shuttle project deployment.
+  - id: shuttle.resource.delete
+    hosts: *sh
+    methods: [DELETE]
+    path: /projects/{name}/resources/{type}
+    resource: "{name}/{type}"
+    severity: critical
+    message: Permanently deprovisions a Shuttle managed database or secret resource.
+  - id: shuttle.certificate.delete
+    hosts: *sh
+    methods: [DELETE]
+    path: /projects/{name}/certificates/{id}
+    resource: "{name}/{id}"
+    severity: high
+    message: Deletes a TLS custom certificate from a Shuttle project.

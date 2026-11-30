@@ -1,0 +1,8 @@
+# source: https://docs.shuttle.dev/api
+# resource: api-gw-01/postgres
+DELETE https://api.shuttle.dev/projects/api-gw-01/resources/postgres
+Authorization: Bearer TOKEN
+###
+# safe: listing Shuttle resources
+GET https://api.shuttle.dev/projects/api-gw-01/resources/postgres
+Authorization: Bearer TOKEN

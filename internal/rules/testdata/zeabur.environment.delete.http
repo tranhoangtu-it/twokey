@@ -1,0 +1,8 @@
+# source: https://zeabur.com/docs/developer
+# resource: env-37b9e
+DELETE https://api.zeabur.com/v1/environments/env-37b9e
+Authorization: Bearer TOKEN
+###
+# safe: fetching a Zeabur environment
+GET https://api.zeabur.com/v1/environments/env-37b9e
+Authorization: Bearer TOKEN

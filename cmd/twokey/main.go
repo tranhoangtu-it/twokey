@@ -67,7 +67,7 @@ Usage:
   twokey replay [<scenario>] [--live] [--json]       replay a real-world incident (or list scenarios)
   twokey explain --method M --url U [-H k:v] [--data D] [--json] would this request be held?
   twokey explain --http FILE.http [--all] [--only-hold] [--json] evaluate requests in a .http file
-  twokey rules [--rules DIR] [--provider P] [--exclude-provider P] [--severity S] [--host H] [--id PAT] [--method M] [-q TEXT] [--sort S] [--limit N] [--providers] [--stats] [--exit-code] [--json] list destructive-operation rules
+  twokey rules [--rules DIR] [--provider P] [--exclude-provider P] [--severity S] [--host H] [--id PAT] [--method M] [-q TEXT] [--sort S] [--reverse] [--limit N] [--providers] [--stats] [--exit-code] [--json] list destructive-operation rules
   twokey rules test --rules DIR [--fixtures DIR] [--json]       check your rules against .http fixtures
   twokey ca init|path|trust|reset                      manage the local CA
   twokey ca untrust [--retired]                        remove twokey CAs (or only old ones) from the OS store
@@ -234,6 +234,7 @@ func cmdRules(args []string) error {
 	fs.StringVar(&queryFilter, "q", "", "shorthand for --query")
 	limit := fs.Int("limit", 0, "show at most N matching rules (0 = all)")
 	sortBy := fs.String("sort", "", "sort rules by provider, id, or severity")
+	reverseFlag := fs.Bool("reverse", false, "reverse the order of matching rules or providers")
 	providersOnly := fs.Bool("providers", false, "list unique matching providers and rule counts")
 	statsFlag := fs.Bool("stats", false, "summarize rule counts by severity and provider")
 	exitCodeFlag := fs.Bool("exit-code", false, "exit non-zero if no rules match the filter")
@@ -259,6 +260,7 @@ func cmdRules(args []string) error {
 		Path:            *pathFilter,
 		Query:           queryFilter,
 		Sort:            *sortBy,
+		Reverse:         *reverseFlag,
 		Limit:           *limit,
 		ProvidersOnly:   *providersOnly,
 		Stats:           *statsFlag,
@@ -294,6 +296,7 @@ type ruleListFilter struct {
 	Path            string
 	Query           string
 	Sort            string
+	Reverse         bool
 	Limit           int
 	ProvidersOnly   bool
 	Stats           bool
@@ -551,6 +554,9 @@ func writeRulesWithQuery(w io.Writer, engine *rules.Engine, f ruleListFilter, as
 			return list[i].ID < list[j].ID
 		})
 	}
+	if f.Reverse {
+		reverseSlice(list)
+	}
 	if f.Limit > 0 && len(list) > f.Limit {
 		list = list[:f.Limit]
 	}
@@ -562,6 +568,12 @@ func writeRulesWithQuery(w io.Writer, engine *rules.Engine, f ruleListFilter, as
 		return errNoMatchingRules
 	}
 	return nil
+}
+
+func reverseSlice[T any](s []T) {
+	for i, j := 0, len(s)-1; i < j; i, j = i+1, j-1 {
+		s[i], s[j] = s[j], s[i]
+	}
 }
 
 func renderFilteredRules(w io.Writer, list []rules.Rule, f ruleListFilter, asJSON bool) error {
@@ -582,6 +594,9 @@ func renderFilteredRules(w io.Writer, list []rules.Rule, f ruleListFilter, asJSO
 			provNames = append(provNames, p)
 		}
 		sort.Strings(provNames)
+		if f.Reverse {
+			reverseSlice(provNames)
+		}
 
 		if f.ProvidersOnly {
 			if asJSON {

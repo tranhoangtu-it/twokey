@@ -1,0 +1,8 @@
+# source: https://docs.shuttle.dev/api
+# resource: api-gw-01/dep-88a2c
+DELETE https://api.shuttle.dev/projects/api-gw-01/deployments/dep-88a2c
+Authorization: Bearer TOKEN
+###
+# safe: fetching a Shuttle deployment
+GET https://api.shuttle.dev/projects/api-gw-01/deployments/dep-88a2c
+Authorization: Bearer TOKEN

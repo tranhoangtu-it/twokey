@@ -1,0 +1,8 @@
+# source: https://zeabur.com/docs/developer
+# resource: dom-54e0f
+DELETE https://api.zeabur.com/v1/domains/dom-54e0f
+Authorization: Bearer TOKEN
+###
+# safe: listing Zeabur domains
+GET https://api.zeabur.com/v1/domains/dom-54e0f
+Authorization: Bearer TOKEN

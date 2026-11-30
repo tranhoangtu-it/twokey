@@ -1,0 +1,8 @@
+# source: https://docs.shuttle.dev/api
+# resource: api-gw-01/cert-19f3a
+DELETE https://api.shuttle.dev/projects/api-gw-01/certificates/cert-19f3a
+Authorization: Bearer TOKEN
+###
+# safe: listing Shuttle certificates
+GET https://api.shuttle.dev/projects/api-gw-01/certificates/cert-19f3a
+Authorization: Bearer TOKEN

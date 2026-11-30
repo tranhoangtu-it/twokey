@@ -124,7 +124,7 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
 
 ## What's covered
 
-`twokey rules` lists all 437 rules across 109 providers (supports `--provider`, `--exclude-provider`, `--severity`, `--min-severity`, `--host`, `--id`, `--method`, `--path`, `-q`/`--query`, `--sort`, `--limit`, `--providers`, `--stats`, `--exit-code`, and `--json`):
+`twokey rules` lists all 445 rules across 111 providers (supports `--provider`, `--exclude-provider`, `--severity`, `--min-severity`, `--host`, `--id`, `--method`, `--path`, `-q`/`--query`, `--sort`, `--reverse`, `--limit`, `--providers`, `--stats`, `--exit-code`, and `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,
