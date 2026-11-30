@@ -120,11 +120,11 @@ If the resource name itself ends in `--for <duration>`, typing it exactly approv
 
 Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB to
 `audit.jsonl.1` … `.3`; very long URLs or SQL are truncated in the log); read it with `twokey log`
-(`--denied`, `--decision approved|denied|observed|allowlist`, `--method DELETE`, `--provider railway`, `--exclude-provider postgres`, `--rule '*.delete'`, `--exclude-rule 'github.*'`, `--host '*.github.com'`, `--exclude-host '*.internal'`, `--resource 'acme/*'`, `-q`/`--query prod`, `--since 24h`, `--stats`, `--json`), which also reads the rotated files.
+(`--denied`, `--decision approved|denied|observed|allowlist`, `--method DELETE`, `--provider railway`, `--exclude-provider postgres`, `--rule '*.delete'`, `--exclude-rule 'github.*'`, `--host '*.github.com'`, `--exclude-host '*.internal'`, `--resource 'acme/*'`, `--exclude-resource '*staging*'`, `-q`/`--query prod`, `--since 24h`, `--stats`, `--json`), which also reads the rotated files.
 
 ## What's covered
 
-`twokey rules` lists all 405 rules across 101 providers (supports `--provider`, `--exclude-provider`, `--severity`, `--min-severity`, `--host`, `--id`, `--method`, `--path`, `-q`/`--query`, `--sort`, `--limit`, `--providers`, `--stats`, `--exit-code`, and `--json`):
+`twokey rules` lists all 413 rules across 103 providers (supports `--provider`, `--exclude-provider`, `--severity`, `--min-severity`, `--host`, `--id`, `--method`, `--path`, `-q`/`--query`, `--sort`, `--limit`, `--providers`, `--stats`, `--exit-code`, and `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,
@@ -169,7 +169,7 @@ Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB 
   Discord (channels, guilds, webhooks, roles), Intercom (contacts, articles, tags, tickets), PostHog
   (projects, feature flags, cohorts, insights), Convex (projects, deployments, custom domains, tables),
   Webflow (sites, CMS collections, items, webhooks), Zendesk (tickets, users, organizations, triggers),
-  Contentful (spaces, environments, entries, webhooks), Calendly (memberships, invitations, webhooks, event cancellations), Mixpanel (projects, cohorts, boards, service accounts), Segment (sources, destinations, warehouses, tracking plans), Honeycomb (datasets, triggers, SLOs, burn alerts), New Relic (alert policies, channels, conditions, synthetic monitors), Checkly (checks, check groups, alert channels, environment variables), Statuspage (incidents, components, subscribers, metrics), Opsgenie (alerts, incidents, schedules, escalations), Better Stack (monitors, heartbeats, status pages, escalation policies), Rollbar (projects, items, deploys, access tokens), Bugsnag (projects, collaborators, comments, webhooks)
+  Contentful (spaces, environments, entries, webhooks), Calendly (memberships, invitations, webhooks, event cancellations), Mixpanel (projects, cohorts, boards, service accounts), Segment (sources, destinations, warehouses, tracking plans), Honeycomb (datasets, triggers, SLOs, burn alerts), New Relic (alert policies, channels, conditions, synthetic monitors), Checkly (checks, check groups, alert channels, environment variables), Statuspage (incidents, components, subscribers, metrics), Opsgenie (alerts, incidents, schedules, escalations), Better Stack (monitors, heartbeats, status pages, escalation policies), Rollbar (projects, items, deploys, access tokens), Bugsnag (projects, collaborators, comments, webhooks), Raygun (applications, deployments, error groups, invitations), Mezmo (views, alerts, boards, ingestion keys)
 
 Rules are small YAML files:
 

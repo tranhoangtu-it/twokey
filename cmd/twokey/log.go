@@ -25,6 +25,7 @@ type logOptions struct {
 	rule            string
 	excludeRule     string
 	resource        string
+	excludeResource string
 	host            string
 	excludeHost     string
 	decision        string
@@ -63,6 +64,7 @@ func cmdLog(args []string) error {
 	fs.StringVar(&o.rule, "rule", "", "only entries matching this rule ID or '*' glob (e.g. github.repo.*, *.delete)")
 	fs.StringVar(&o.excludeRule, "exclude-rule", "", "comma-separated rule IDs or '*' globs to exclude")
 	fs.StringVar(&o.resource, "resource", "", "only entries matching this resource or '*' glob (e.g. acme/*, *prod*)")
+	fs.StringVar(&o.excludeResource, "exclude-resource", "", "comma-separated resources or '*' globs to exclude")
 	fs.StringVar(&o.host, "host", "", "only entries matching this request host or '*' glob (e.g. *.github.com)")
 	fs.StringVar(&o.excludeHost, "exclude-host", "", "comma-separated request hosts or '*' globs to exclude")
 	fs.StringVar(&o.decision, "decision", "", "only entries with this decision (approved|denied|observed|allowlist)")
@@ -429,6 +431,11 @@ func keepEntry(e audit.Entry, o logOptions) bool {
 		return false
 	}
 	if o.resource != "" && !matchAny(func(i int) bool { return matchRuleFilter(o.resource, e.Matches[i].Resource) }) {
+		return false
+	}
+	if o.excludeResource != "" && matchAny(func(i int) bool {
+		return matchesAnyRuleGlob(o.excludeResource, e.Matches[i].Resource)
+	}) {
 		return false
 	}
 	if o.host != "" && !matchRuleFilter(o.host, entryHost(e.URL)) {

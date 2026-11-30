@@ -1,0 +1,8 @@
+# source: https://docs.mezmo.com/log-analysis-api/ref
+# resource: alert-prod-12
+DELETE https://api.mezmo.com/v1/config/alert/alert-prod-12
+servicekey: TOKEN
+###
+# safe: reading Mezmo alert presets
+GET https://api.mezmo.com/v1/config/alert/alert-prod-12
+servicekey: TOKEN

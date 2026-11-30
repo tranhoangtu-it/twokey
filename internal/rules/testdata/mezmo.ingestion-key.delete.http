@@ -1,0 +1,8 @@
+# source: https://docs.mezmo.com/log-analysis-api/ref
+# resource: key-ingest-501
+DELETE https://api.mezmo.com/v2/config/ingestion/keys/key-ingest-501
+servicekey: TOKEN
+###
+# safe: listing Mezmo ingestion keys
+GET https://api.mezmo.com/v2/config/ingestion/keys
+servicekey: TOKEN

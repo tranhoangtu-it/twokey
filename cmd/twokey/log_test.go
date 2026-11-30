@@ -315,3 +315,22 @@ func TestLogExcludeHost(t *testing.T) {
 		t.Fatalf("unexpected exclude-host stats: %+v", doc)
 	}
 }
+
+func TestLogExcludeResource(t *testing.T) {
+	out := runLog(t, logOptions{n: 20, excludeResource: " acme/old , *prod* "})
+	if !strings.Contains(out, "acme/x") || !strings.Contains(out, "users") {
+		t.Fatalf("expected acme/x and users to remain:\n%s", out)
+	}
+	if strings.Contains(out, "acme/old") || strings.Contains(out, "pg-data-prod") {
+		t.Fatalf("excluded resource entries appeared in:\n%s", out)
+	}
+
+	statsOut := runLog(t, logOptions{stats: true, json: true, excludeResource: "acme/*,pg-data-prod"})
+	var doc logStatsReport
+	if err := json.Unmarshal([]byte(strings.TrimSpace(statsOut)), &doc); err != nil {
+		t.Fatalf("exclude-resource stats JSON parse failed: %v\n%s", err, statsOut)
+	}
+	if doc.Total != 1 || doc.Providers["postgres"] != 1 || doc.Providers["github"] != 0 || doc.Providers["railway"] != 0 {
+		t.Fatalf("unexpected exclude-resource stats: %+v", doc)
+	}
+}

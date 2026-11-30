@@ -1,0 +1,8 @@
+# source: https://raygun.com/documentation/product-guides/REST-api/
+# resource: app-prod-01/dep-8841
+DELETE https://api.raygun.com/v3/applications/app-prod-01/deployments/dep-8841
+Authorization: Bearer TOKEN
+###
+# safe: listing Raygun deployments
+GET https://api.raygun.com/v3/applications/app-prod-01/deployments
+Authorization: Bearer TOKEN

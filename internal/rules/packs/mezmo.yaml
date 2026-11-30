@@ -1,0 +1,31 @@
+provider: mezmo
+docs: https://docs.mezmo.com/log-analysis-api/ref
+rules:
+  - id: mezmo.view.delete
+    hosts: &mz [api.mezmo.com]
+    methods: [DELETE]
+    path: /v1/config/view/{viewId}
+    resource: "{viewId}"
+    severity: high
+    message: Deletes a saved Mezmo log view and its attached queries.
+  - id: mezmo.alert.delete
+    hosts: *mz
+    methods: [DELETE]
+    path: /v1/config/alert/{alertId}
+    resource: "{alertId}"
+    severity: high
+    message: Deletes a Mezmo alerting preset configuration.
+  - id: mezmo.board.delete
+    hosts: *mz
+    methods: [DELETE]
+    path: /v1/config/board/{boardId}
+    resource: "{boardId}"
+    severity: high
+    message: Deletes a Mezmo observability board and its graphs.
+  - id: mezmo.ingestion-key.delete
+    hosts: *mz
+    methods: [DELETE]
+    path: /v2/config/ingestion/keys/{keyId}
+    resource: "{keyId}"
+    severity: critical
+    message: Revokes and deletes a Mezmo log ingestion key.

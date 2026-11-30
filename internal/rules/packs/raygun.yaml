@@ -1,0 +1,31 @@
+provider: raygun
+docs: https://raygun.com/documentation/product-guides/REST-api/
+rules:
+  - id: raygun.application.delete
+    hosts: &rg [api.raygun.com]
+    methods: [DELETE]
+    path: /v3/applications/{appId}
+    resource: "{appId}"
+    severity: critical
+    message: Permanently deletes a Raygun application and its telemetry history.
+  - id: raygun.deployment.delete
+    hosts: *rg
+    methods: [DELETE]
+    path: /v3/applications/{appId}/deployments/{deploymentId}
+    resource: "{appId}/{deploymentId}"
+    severity: high
+    message: Deletes a Raygun deployment tracking record.
+  - id: raygun.error-group.delete
+    hosts: *rg
+    methods: [DELETE]
+    path: /v3/applications/{appId}/error-groups/{groupId}
+    resource: "{appId}/{groupId}"
+    severity: high
+    message: Permanently deletes a Raygun error group and all crash occurrences.
+  - id: raygun.invitation.delete
+    hosts: *rg
+    methods: [DELETE]
+    path: /v3/invitations/{invitationId}
+    resource: "{invitationId}"
+    severity: high
+    message: Revokes and deletes a pending Raygun team invitation.
