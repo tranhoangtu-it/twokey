@@ -1,0 +1,8 @@
+# source: https://coolify.io/docs/api-reference
+# resource: db-19c2e
+DELETE https://app.coolify.io/api/v1/databases/db-19c2e
+Authorization: Bearer TOKEN
+###
+# safe: fetching a Coolify database
+GET https://app.coolify.io/api/v1/databases/db-19c2e
+Authorization: Bearer TOKEN

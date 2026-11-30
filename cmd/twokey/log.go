@@ -39,6 +39,7 @@ type logOptions struct {
 	json             bool
 	stats            bool
 	exitCode         bool
+	reverse          bool
 	now              time.Time
 }
 
@@ -100,6 +101,7 @@ func cmdLog(args []string) error {
 	fs.BoolVar(&o.json, "json", false, "print raw JSON lines (or JSON object with --stats)")
 	fs.BoolVar(&o.stats, "stats", false, "summarize held/decision counts and providers instead of listing entries")
 	fs.BoolVar(&o.exitCode, "exit-code", false, "exit non-zero if any matching audit entries are found")
+	fs.BoolVar(&o.reverse, "reverse", false, "show matching entries newest-first instead of chronological order")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -306,11 +308,11 @@ func (p *logPrinter) recordStat(e audit.Entry) {
 }
 
 func (p *logPrinter) keep(l logLine) {
-	if p.o.n <= 0 { // everything: print as we go
+	if p.o.n <= 0 && !p.o.reverse { // everything chronologically: print as we go
 		p.print(l)
 		return
 	}
-	if len(p.ring) < p.o.n {
+	if p.o.n <= 0 || len(p.ring) < p.o.n {
 		p.ring = append(p.ring, l)
 		return
 	}
@@ -347,7 +349,11 @@ func (p *logPrinter) finish() error {
 		return nil
 	}
 	for i := range p.ring {
-		p.print(p.ring[(p.next+i)%len(p.ring)])
+		idx := (p.next + i) % len(p.ring)
+		if p.o.reverse {
+			idx = (p.next + len(p.ring) - 1 - i) % len(p.ring)
+		}
+		p.print(p.ring[idx])
 	}
 	if !p.o.json {
 		if p.printed == 0 {

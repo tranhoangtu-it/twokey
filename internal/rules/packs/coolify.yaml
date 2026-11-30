@@ -1,0 +1,31 @@
+provider: coolify
+docs: https://coolify.io/docs/api-reference
+rules:
+  - id: coolify.application.delete
+    hosts: &cl [app.coolify.io]
+    methods: [DELETE]
+    path: /api/v1/applications/{uuid}
+    resource: "{uuid}"
+    severity: critical
+    message: Permanently deletes a Coolify application and its deployments.
+  - id: coolify.database.delete
+    hosts: *cl
+    methods: [DELETE]
+    path: /api/v1/databases/{uuid}
+    resource: "{uuid}"
+    severity: critical
+    message: Permanently deletes a Coolify managed database and its volumes.
+  - id: coolify.service.delete
+    hosts: *cl
+    methods: [DELETE]
+    path: /api/v1/services/{uuid}
+    resource: "{uuid}"
+    severity: high
+    message: Permanently deletes a Coolify Docker Compose service stack.
+  - id: coolify.server.delete
+    hosts: *cl
+    methods: [DELETE]
+    path: /api/v1/servers/{uuid}
+    resource: "{uuid}"
+    severity: critical
+    message: Removes a managed server from Coolify.

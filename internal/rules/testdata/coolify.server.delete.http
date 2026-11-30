@@ -1,0 +1,8 @@
+# source: https://coolify.io/docs/api-reference
+# resource: srv-63d0a
+DELETE https://app.coolify.io/api/v1/servers/srv-63d0a
+Authorization: Bearer TOKEN
+###
+# safe: fetching a Coolify server
+GET https://app.coolify.io/api/v1/servers/srv-63d0a
+Authorization: Bearer TOKEN

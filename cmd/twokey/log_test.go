@@ -377,3 +377,20 @@ func TestLogExcludeDecision(t *testing.T) {
 		t.Fatal("expected invalid --exclude-decision to return an error")
 	}
 }
+
+func TestLogReverseOrder(t *testing.T) {
+	revAll := runLog(t, logOptions{n: 0, reverse: true, json: true})
+	linesAll := strings.Split(strings.TrimSpace(revAll), "\n")
+	if len(linesAll) != 4 {
+		t.Fatalf("expected 4 entries for reverse n=0, got %d:\n%s", len(linesAll), revAll)
+	}
+	if !strings.Contains(linesAll[0], `"id":"4"`) || !strings.Contains(linesAll[0], `"acme/x"`) || !strings.Contains(linesAll[3], `"id":"1"`) || !strings.Contains(linesAll[3], `"pg-data-prod"`) {
+		t.Fatalf("expected newest entry ('id':'4'/'acme/x') first and oldest ('id':'1'/'pg-data-prod') last:\n%s", revAll)
+	}
+
+	revTail := runLog(t, logOptions{n: 2, reverse: true, json: true})
+	linesTail := strings.Split(strings.TrimSpace(revTail), "\n")
+	if len(linesTail) != 2 || !strings.Contains(linesTail[0], `"id":"4"`) || !strings.Contains(linesTail[1], `"id":"3"`) {
+		t.Fatalf("expected last 2 reversed ('id':'4', 'id':'3'), got:\n%s", revTail)
+	}
+}

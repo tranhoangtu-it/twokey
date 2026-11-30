@@ -1,0 +1,8 @@
+# source: https://www.aptible.com/docs/core-concepts/apps/managing-apps
+# resource: app-9012
+DELETE https://api.aptible.com/apps/app-9012
+Authorization: Bearer TOKEN
+###
+# safe: fetching an Aptible app
+GET https://api.aptible.com/apps/app-9012
+Authorization: Bearer TOKEN

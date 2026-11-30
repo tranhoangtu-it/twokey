@@ -1,0 +1,8 @@
+# source: https://coolify.io/docs/api-reference
+# resource: svc-47b8d
+DELETE https://app.coolify.io/api/v1/services/svc-47b8d
+Authorization: Bearer TOKEN
+###
+# safe: fetching a Coolify service
+GET https://app.coolify.io/api/v1/services/svc-47b8d
+Authorization: Bearer TOKEN

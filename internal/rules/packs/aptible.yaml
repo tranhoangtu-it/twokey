@@ -1,0 +1,31 @@
+provider: aptible
+docs: https://www.aptible.com/docs/core-concepts/apps/managing-apps
+rules:
+  - id: aptible.app.delete
+    hosts: &ap [api.aptible.com]
+    methods: [DELETE]
+    path: /apps/{id}
+    resource: "{id}"
+    severity: critical
+    message: Permanently deprovisions an Aptible application and its containers.
+  - id: aptible.database.delete
+    hosts: *ap
+    methods: [DELETE]
+    path: /databases/{id}
+    resource: "{id}"
+    severity: critical
+    message: Permanently deprovisions an Aptible database and its encrypted disk.
+  - id: aptible.endpoint.delete
+    hosts: *ap
+    methods: [DELETE]
+    path: /endpoints/{id}
+    resource: "{id}"
+    severity: high
+    message: Permanently removes an Aptible HTTPS or TCP endpoint.
+  - id: aptible.environment.delete
+    hosts: *ap
+    methods: [DELETE]
+    path: /accounts/{id}
+    resource: "{id}"
+    severity: critical
+    message: Permanently deletes an Aptible environment account and stack.

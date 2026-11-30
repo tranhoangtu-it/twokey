@@ -1,0 +1,8 @@
+# source: https://coolify.io/docs/api-reference
+# resource: app-84a1f
+DELETE https://app.coolify.io/api/v1/applications/app-84a1f
+Authorization: Bearer TOKEN
+###
+# safe: fetching a Coolify application
+GET https://app.coolify.io/api/v1/applications/app-84a1f
+Authorization: Bearer TOKEN

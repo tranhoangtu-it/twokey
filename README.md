@@ -120,11 +120,11 @@ If the resource name itself ends in `--for <duration>`, typing it exactly approv
 
 Every hold is appended to `~/.twokey/audit.jsonl` (mode 0600; rotated at 20 MiB to
 `audit.jsonl.1` … `.3`; very long URLs or SQL are truncated in the log); read it with `twokey log`
-(`--denied`, `--decision approved|denied|observed|allowlist`, `--exclude-decision observed`, `--method DELETE`, `--exclude-method GET`, `--provider railway`, `--exclude-provider postgres`, `--rule '*.delete'`, `--exclude-rule 'github.*'`, `--host '*.github.com'`, `--exclude-host '*.internal'`, `--resource 'acme/*'`, `--exclude-resource '*staging*'`, `-q`/`--query prod`, `--since 24h`, `--stats`, `--json`), which also reads the rotated files.
+(`--reverse`, `--denied`, `--decision approved|denied|observed|allowlist`, `--exclude-decision observed`, `--method DELETE`, `--exclude-method GET`, `--provider railway`, `--exclude-provider postgres`, `--rule '*.delete'`, `--exclude-rule 'github.*'`, `--host '*.github.com'`, `--exclude-host '*.internal'`, `--resource 'acme/*'`, `--exclude-resource '*staging*'`, `-q`/`--query prod`, `--since 24h`, `--stats`, `--json`), which also reads the rotated files.
 
 ## What's covered
 
-`twokey rules` lists all 429 rules across 107 providers (supports `--provider`, `--exclude-provider`, `--severity`, `--min-severity`, `--host`, `--id`, `--method`, `--path`, `-q`/`--query`, `--sort`, `--limit`, `--providers`, `--stats`, `--exit-code`, and `--json`):
+`twokey rules` lists all 437 rules across 109 providers (supports `--provider`, `--exclude-provider`, `--severity`, `--min-severity`, `--host`, `--id`, `--method`, `--path`, `-q`/`--query`, `--sort`, `--limit`, `--providers`, `--stats`, `--exit-code`, and `--json`):
 
 - **Clouds:** AWS (RDS/Aurora/DocumentDB/Neptune, EC2, DynamoDB, S3, Lambda, EKS, CloudFormation,
   Secrets Manager, ECR, Route 53, EFS, ElastiCache, Redshift, OpenSearch, KMS key deletion,

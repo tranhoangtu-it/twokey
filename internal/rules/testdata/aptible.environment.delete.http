@@ -1,0 +1,8 @@
+# source: https://www.aptible.com/docs/core-concepts/apps/managing-apps
+# resource: env-884
+DELETE https://api.aptible.com/accounts/env-884
+Authorization: Bearer TOKEN
+###
+# safe: fetching an Aptible environment account
+GET https://api.aptible.com/accounts/env-884
+Authorization: Bearer TOKEN
