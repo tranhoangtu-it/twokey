@@ -1,0 +1,8 @@
+# source: https://northflank.com/docs/api/introduction
+# resource: nf-prod-core
+DELETE https://api.northflank.com/v1/projects/nf-prod-core
+Authorization: Bearer TOKEN
+###
+# safe: reading Northflank project metadata
+GET https://api.northflank.com/v1/projects/nf-prod-core
+Authorization: Bearer TOKEN

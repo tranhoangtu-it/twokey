@@ -1,0 +1,8 @@
+# source: https://www.koyeb.com/docs/api
+# resource: app-0192a
+DELETE https://app.koyeb.com/v1/apps/app-0192a
+Authorization: Bearer TOKEN
+###
+# safe: listing Koyeb applications
+GET https://app.koyeb.com/v1/apps
+Authorization: Bearer TOKEN

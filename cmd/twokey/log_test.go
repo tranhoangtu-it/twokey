@@ -334,3 +334,22 @@ func TestLogExcludeResource(t *testing.T) {
 		t.Fatalf("unexpected exclude-resource stats: %+v", doc)
 	}
 }
+
+func TestLogExcludeMethod(t *testing.T) {
+	out := runLog(t, logOptions{n: 20, excludeMethod: " DELETE , sql "})
+	if !strings.Contains(out, "pg-data-prod") {
+		t.Fatalf("expected POST entry pg-data-prod to remain:\n%s", out)
+	}
+	if strings.Contains(out, "acme/old") || strings.Contains(out, "acme/x") || strings.Contains(out, "users") {
+		t.Fatalf("excluded DELETE/SQL entries appeared in:\n%s", out)
+	}
+
+	statsOut := runLog(t, logOptions{stats: true, json: true, excludeMethod: "delete"})
+	var doc logStatsReport
+	if err := json.Unmarshal([]byte(strings.TrimSpace(statsOut)), &doc); err != nil {
+		t.Fatalf("exclude-method stats JSON parse failed: %v\n%s", err, statsOut)
+	}
+	if doc.Total != 2 || doc.Providers["github"] != 0 || doc.Providers["railway"] != 1 || doc.Providers["postgres"] != 1 {
+		t.Fatalf("unexpected exclude-method stats: %+v", doc)
+	}
+}

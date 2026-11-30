@@ -1,0 +1,8 @@
+# source: https://northflank.com/docs/api/introduction
+# resource: nf-prod-core/pg-primary
+DELETE https://api.northflank.com/v1/projects/nf-prod-core/addons/pg-primary
+Authorization: Bearer TOKEN
+###
+# safe: reading Northflank addon state
+GET https://api.northflank.com/v1/projects/nf-prod-core/addons/pg-primary
+Authorization: Bearer TOKEN

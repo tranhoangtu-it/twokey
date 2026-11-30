@@ -1,0 +1,31 @@
+provider: northflank
+docs: https://northflank.com/docs/api/introduction
+rules:
+  - id: northflank.project.delete
+    hosts: &nf [api.northflank.com]
+    methods: [DELETE]
+    path: /v1/projects/{projectId}
+    resource: "{projectId}"
+    severity: critical
+    message: Permanently deletes a Northflank project and all workloads.
+  - id: northflank.service.delete
+    hosts: *nf
+    methods: [DELETE]
+    path: /v1/projects/{projectId}/services/{serviceId}
+    resource: "{projectId}/{serviceId}"
+    severity: critical
+    message: Deletes a Northflank microservice and its running containers.
+  - id: northflank.addon.delete
+    hosts: *nf
+    methods: [DELETE]
+    path: /v1/projects/{projectId}/addons/{addonId}
+    resource: "{projectId}/{addonId}"
+    severity: critical
+    message: Deletes a managed Northflank database or stateful addon.
+  - id: northflank.secret.delete
+    hosts: *nf
+    methods: [DELETE]
+    path: /v1/projects/{projectId}/secrets/{secretId}
+    resource: "{projectId}/{secretId}"
+    severity: high
+    message: Permanently deletes a Northflank secret group.

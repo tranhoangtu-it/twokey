@@ -30,6 +30,7 @@ type logOptions struct {
 	excludeHost     string
 	decision        string
 	method          string
+	excludeMethod   string
 	query           string
 	denied          bool
 	since           time.Duration
@@ -69,6 +70,7 @@ func cmdLog(args []string) error {
 	fs.StringVar(&o.excludeHost, "exclude-host", "", "comma-separated request hosts or '*' globs to exclude")
 	fs.StringVar(&o.decision, "decision", "", "only entries with this decision (approved|denied|observed|allowlist)")
 	fs.StringVar(&o.method, "method", "", "only entries with this HTTP method (e.g. DELETE, POST)")
+	fs.StringVar(&o.excludeMethod, "exclude-method", "", "comma-separated HTTP/protocol methods or '*' globs to exclude")
 	fs.StringVar(&o.query, "query", "", "search audit entry provider, rule, resource, host, method, decision, or URL by keyword")
 	fs.StringVar(&o.query, "q", "", "shorthand for --query")
 	fs.BoolVar(&o.denied, "denied", false, "only requests that were not approved")
@@ -400,6 +402,9 @@ func keepEntry(e audit.Entry, o logOptions) bool {
 		return false
 	}
 	if o.method != "" && !strings.EqualFold(strings.TrimSpace(e.Method), o.method) {
+		return false
+	}
+	if o.excludeMethod != "" && matchesAnyRuleGlob(o.excludeMethod, strings.TrimSpace(e.Method)) {
 		return false
 	}
 	if o.since > 0 && e.Time.Before(o.now.Add(-o.since)) {

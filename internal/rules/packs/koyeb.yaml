@@ -1,0 +1,31 @@
+provider: koyeb
+docs: https://www.koyeb.com/docs/api
+rules:
+  - id: koyeb.app.delete
+    hosts: &ky [app.koyeb.com]
+    methods: [DELETE]
+    path: /v1/apps/{id}
+    resource: "{id}"
+    severity: critical
+    message: Permanently deletes a Koyeb application and all attached services.
+  - id: koyeb.service.delete
+    hosts: *ky
+    methods: [DELETE]
+    path: /v1/services/{id}
+    resource: "{id}"
+    severity: critical
+    message: Deletes a Koyeb service and stops active compute instances.
+  - id: koyeb.secret.delete
+    hosts: *ky
+    methods: [DELETE]
+    path: /v1/secrets/{id}
+    resource: "{id}"
+    severity: high
+    message: Permanently removes a Koyeb secret credential.
+  - id: koyeb.domain.delete
+    hosts: *ky
+    methods: [DELETE]
+    path: /v1/domains/{id}
+    resource: "{id}"
+    severity: high
+    message: Deletes a custom domain configuration from Koyeb.

@@ -1,0 +1,8 @@
+# source: https://www.koyeb.com/docs/api
+# resource: svc-8841b
+DELETE https://app.koyeb.com/v1/services/svc-8841b
+Authorization: Bearer TOKEN
+###
+# safe: reading Koyeb service details
+GET https://app.koyeb.com/v1/services/svc-8841b
+Authorization: Bearer TOKEN

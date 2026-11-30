@@ -1,0 +1,8 @@
+# source: https://www.koyeb.com/docs/api
+# resource: dom-9910d
+DELETE https://app.koyeb.com/v1/domains/dom-9910d
+Authorization: Bearer TOKEN
+###
+# safe: reading Koyeb domain config
+GET https://app.koyeb.com/v1/domains/dom-9910d
+Authorization: Bearer TOKEN
