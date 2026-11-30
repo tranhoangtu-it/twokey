@@ -1,0 +1,65 @@
+name: "TwoKey — Destructive API Guard"
+description: "Install verified TwoKey binary from releases and evaluate .http request fixtures or endpoint specs against 340+ destructive cloud API rules."
+author: "tranhoangtu-it"
+branding:
+  icon: "lock"
+  color: "orange"
+
+inputs:
+  method:
+    description: "HTTP method to evaluate (when not passing --http)"
+    required: false
+    default: ""
+  url:
+    description: "Target URL to evaluate (when not passing --http)"
+    required: false
+    default: ""
+  http-file:
+    description: "Path to a raw .http request fixture to evaluate"
+    required: false
+    default: ""
+  version:
+    description: "TwoKey release version (default: latest)"
+    required: false
+    default: "latest"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run TwoKey policy check
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TW_METHOD: ${{ inputs.method }}
+        TW_URL: ${{ inputs.url }}
+        TW_HTTP_FILE: ${{ inputs.http-file }}
+        TW_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        case "$(uname -s)-$(uname -m)" in
+          Linux-x86_64) os=linux; arch=amd64 ;;
+          Linux-aarch64) os=linux; arch=arm64 ;;
+          Darwin-x86_64) os=darwin; arch=amd64 ;;
+          Darwin-arm64) os=darwin; arch=arm64 ;;
+          *) echo "::error::Unsupported platform $(uname -s)-$(uname -m)"; exit 1 ;;
+        esac
+        if [ "$TW_VERSION" = "latest" ]; then
+          ver="$(gh api repos/tranhoangtu-it/twokey/releases/latest --jq .tag_name | sed 's/^v//')"
+        else
+          ver="${TW_VERSION#v}"
+        fi
+        archive="twokey_${ver}_${os}_${arch}.tar.gz"
+        base="https://github.com/tranhoangtu-it/twokey/releases/download/v${ver}"
+        tmp="$(mktemp -d)"
+        curl -fsSL "${base}/${archive}" -o "${tmp}/${archive}"
+        curl -fsSL "${base}/checksums.txt" -o "${tmp}/checksums.txt"
+        (cd "$tmp" && grep " ${archive}$" checksums.txt | sha256sum -c -)
+        tar -xzf "${tmp}/${archive}" -C "$tmp" twokey
+        chmod +x "${tmp}/twokey"
+        if [ -n "$TW_HTTP_FILE" ]; then
+          "${tmp}/twokey" explain --http "$TW_HTTP_FILE" --json
+        elif [ -n "$TW_METHOD" ] && [ -n "$TW_URL" ]; then
+          "${tmp}/twokey" explain --method "$TW_METHOD" --url "$TW_URL" --json
+        else
+          "${tmp}/twokey" rules --stats --json
+        fi

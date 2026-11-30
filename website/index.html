@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>twokey — Two-Person Rule Proxy Sandbox for AI Agents</title>
+  <meta name="description" content="Try twokey live in your browser: inspect REST, GraphQL &amp; AWS destructive cloud API calls across 341 rules / 85 providers with human two-person approval holds." />
+  <meta property="og:title" content="twokey — Destructive Cloud API Guard Sandbox" />
+  <meta property="og:description" content="Holds destructive AWS, GitHub, Railway, Stripe, Cloudflare &amp; DB mutations until a human approves out-of-band. 341 rules across 85 providers." />
+  <meta property="og:url" content="https://tranhoangtu-it.github.io/twokey/" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="logo">&#x1F510;</span>
+        <strong>twokey</strong>
+        <span class="pill">341 Rules &middot; 85 Cloud Providers &middot; Client-Side Sandbox</span>
+      </div>
+      <div class="actions">
+        <a class="btn" href="https://github.com/tranhoangtu-it/twokey#readme" target="_blank" rel="noopener">Docs</a>
+        <a class="btn star" href="https://github.com/tranhoangtu-it/twokey" target="_blank" rel="noopener">&#9733; Star on GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Hold Destructive Cloud API Calls Until a Human Approves</h1>
+      <p>Bash hooks cannot inspect GraphQL mutations like <code>volumeDelete</code> or AWS <code>Action=TerminateInstances</code> sent via SDKs or curl. Test how <code>twokey</code> intercepts them on the wire.</p>
+    </section>
+
+    <section class="card">
+      <div class="head">
+        <h2>Install Verified Binary</h2>
+        <div class="tabs" id="installTabs">
+          <button type="button" class="tab active" data-tab="brew">Homebrew</button>
+          <button type="button" class="tab" data-tab="scoop">Scoop</button>
+          <button type="button" class="tab" data-tab="go">go install</button>
+          <button type="button" class="tab" data-tab="replay">Replay Demo</button>
+        </div>
+      </div>
+      <div class="code-row">
+        <pre><code id="installCmd">brew tap tranhoangtu-it/tap https://github.com/tranhoangtu-it/homebrew-tap &amp;&amp; brew install twokey</code></pre>
+        <button type="button" class="btn sm" id="copyInstallBtn">Copy</button>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>1. Agent Outbound HTTP Request</h2>
+        <div class="presets">
+          <button type="button" class="chip active" data-preset="railway">Railway volumeDelete</button>
+          <button type="button" class="chip" data-preset="aws">AWS TerminateInstances</button>
+          <button type="button" class="chip" data-preset="github">GitHub Delete Repo</button>
+          <button type="button" class="chip" data-preset="stripe">Stripe Delete Webhook</button>
+          <button type="button" class="chip" data-preset="cloudflare">Cloudflare Delete Zone</button>
+          <button type="button" class="chip" data-preset="discord">Discord Delete Guild</button>
+          <button type="button" class="chip" data-preset="safe">Safe Read-Only GET</button>
+        </div>
+        <div class="form-row">
+          <select id="reqMethod" aria-label="HTTP Method">
+            <option>POST</option><option>DELETE</option><option>PUT</option><option>PATCH</option><option>GET</option>
+          </select>
+          <input id="reqUrl" type="text" aria-label="Target URL" />
+        </div>
+        <textarea id="reqBody" spellcheck="false" aria-label="Request headers or body"></textarea>
+        <button type="button" class="btn primary" id="evalBtn">Evaluate Call Through Proxy</button>
+      </div>
+
+      <div class="card">
+        <h2>2. Proxy Decision &amp; Out-of-Band Hold</h2>
+        <div id="verdictBox" class="verdict"></div>
+        <div id="holdControls" class="hold-actions" hidden>
+          <button type="button" class="btn approve" id="approveBtn">Approve Out-of-Band (Human)</button>
+          <button type="button" class="btn deny" id="denyBtn">Deny &amp; Abort (HTTP 403)</button>
+        </div>
+        <pre id="decisionTrace" class="trace"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <span>MIT &copy; 2026 <a href="https://github.com/tranhoangtu-it" target="_blank" rel="noopener">Tran Hoang Tu</a></span>
+    <span><a href="https://tranhoangtu-it.github.io/clawleak/">clawleak</a> &middot; <a href="https://tranhoangtu-it.github.io/kvguard/">kvguard</a> &middot; <a href="https://tranhoangtu-it.github.io/agentlens/">agentlens</a></span>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

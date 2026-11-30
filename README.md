@@ -1,8 +1,11 @@
 # twokey
 
 [![ci](https://github.com/tranhoangtu-it/twokey/actions/workflows/ci.yml/badge.svg)](https://github.com/tranhoangtu-it/twokey/actions/workflows/ci.yml)
+[![Live Sandbox](https://img.shields.io/badge/Live_Sandbox-Try_in_Browser-F97316?style=flat&logo=googlechrome&logoColor=white)](https://tranhoangtu-it.github.io/twokey/)
 [![release](https://img.shields.io/github/v/release/tranhoangtu-it/twokey)](https://github.com/tranhoangtu-it/twokey/releases/latest)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+**[Try the Interactive Cloud API Guard Sandbox](https://tranhoangtu-it.github.io/twokey/)** — test how `twokey` holds destructive Railway, AWS, GitHub, Stripe, Cloudflare & Discord API calls until a human approves.
 
 ![twokey quickstart demo](assets/quickstart-demo.svg)
 

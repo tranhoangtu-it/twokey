@@ -1,0 +1,6 @@
+- id: twokey-explain-http
+  name: twokey destructive HTTP fixture guard
+  description: Verify captured .http fixtures do not contain unapproved destructive cloud API calls
+  entry: twokey explain --http
+  language: system
+  files: \.http$
