@@ -1,0 +1,8 @@
+# source: https://developer.calendly.com/api-docs/e6dfac9f2f9f1-remove-user-from-organization
+# resource: memb_0192837465
+DELETE https://api.calendly.com/organization_memberships/memb_0192837465
+Authorization: Bearer TOKEN
+###
+# safe: fetching Calendly organization membership
+GET https://api.calendly.com/organization_memberships/memb_0192837465
+Authorization: Bearer TOKEN

@@ -1,0 +1,8 @@
+# source: https://www.contentful.com/developers/docs/references/content-management-api/#/reference/webhooks/webhook/delete-a-webhook
+# resource: y123abc456def/wh456
+DELETE https://api.contentful.com/spaces/y123abc456def/webhook_definitions/wh456
+Authorization: Bearer TOKEN
+###
+# safe: listing Contentful webhook definitions
+GET https://api.contentful.com/spaces/y123abc456def/webhook_definitions
+Authorization: Bearer TOKEN

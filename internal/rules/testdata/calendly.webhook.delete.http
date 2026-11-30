@@ -1,0 +1,8 @@
+# source: https://developer.calendly.com/api-docs/8f2b1c4a9e3d7-delete-webhook-subscription
+# resource: wh_987654
+DELETE https://api.calendly.com/webhook_subscriptions/wh_987654
+Authorization: Bearer TOKEN
+###
+# safe: listing Calendly webhook subscriptions
+GET https://api.calendly.com/webhook_subscriptions
+Authorization: Bearer TOKEN

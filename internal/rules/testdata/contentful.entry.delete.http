@@ -1,0 +1,8 @@
+# source: https://www.contentful.com/developers/docs/references/content-management-api/#/reference/entries/entry/delete-an-entry
+# resource: y123abc456def/master/entry789
+DELETE https://api.contentful.com/spaces/y123abc456def/environments/master/entries/entry789
+Authorization: Bearer TOKEN
+###
+# safe: fetching a Contentful entry
+GET https://api.contentful.com/spaces/y123abc456def/environments/master/entries/entry789
+Authorization: Bearer TOKEN

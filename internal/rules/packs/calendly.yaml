@@ -1,0 +1,31 @@
+provider: calendly
+docs: https://developer.calendly.com/api-docs
+rules:
+  - id: calendly.membership.delete
+    hosts: [api.calendly.com]
+    methods: [DELETE]
+    path: /organization_memberships/{uuid}
+    resource: "{uuid}"
+    severity: critical
+    message: Removes a member from a Calendly organization and revokes access.
+  - id: calendly.invitation.delete
+    hosts: [api.calendly.com]
+    methods: [DELETE]
+    path: /organizations/{org_uuid}/invitations/{uuid}
+    resource: "{org_uuid}/{uuid}"
+    severity: high
+    message: Revokes a pending organization invitation in Calendly.
+  - id: calendly.webhook.delete
+    hosts: [api.calendly.com]
+    methods: [DELETE]
+    path: /webhook_subscriptions/{webhook_uuid}
+    resource: "{webhook_uuid}"
+    severity: high
+    message: Deletes an active Calendly webhook subscription.
+  - id: calendly.event.cancel
+    hosts: [api.calendly.com]
+    methods: [POST]
+    path: /scheduled_events/{uuid}/cancellation
+    resource: "{uuid}"
+    severity: high
+    message: Cancels a scheduled Calendly event for all invitees.

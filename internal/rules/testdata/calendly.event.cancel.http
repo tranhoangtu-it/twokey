@@ -1,0 +1,11 @@
+# source: https://developer.calendly.com/api-docs/c89c9e8d3e4f1-cancel-event
+# resource: evt_555666
+POST https://api.calendly.com/scheduled_events/evt_555666/cancellation
+Authorization: Bearer TOKEN
+Content-Type: application/json
+
+{"reason":"Canceled by organizer"}
+###
+# safe: fetching scheduled event details
+GET https://api.calendly.com/scheduled_events/evt_555666
+Authorization: Bearer TOKEN

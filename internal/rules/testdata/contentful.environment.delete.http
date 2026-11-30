@@ -1,0 +1,8 @@
+# source: https://www.contentful.com/developers/docs/references/content-management-api/#/reference/environments/environment/delete-an-environment
+# resource: y123abc456def/staging
+DELETE https://api.contentful.com/spaces/y123abc456def/environments/staging
+Authorization: Bearer TOKEN
+###
+# safe: listing Contentful environments
+GET https://api.contentful.com/spaces/y123abc456def/environments
+Authorization: Bearer TOKEN

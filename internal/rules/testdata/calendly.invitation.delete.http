@@ -1,0 +1,8 @@
+# source: https://developer.calendly.com/api-docs/4b3e5b9a6f1d2-revoke-user-s-organization-invitation
+# resource: org_111/inv_222
+DELETE https://api.calendly.com/organizations/org_111/invitations/inv_222
+Authorization: Bearer TOKEN
+###
+# safe: listing Calendly organization invitations
+GET https://api.calendly.com/organizations/org_111/invitations
+Authorization: Bearer TOKEN

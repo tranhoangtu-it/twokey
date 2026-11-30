@@ -1,0 +1,31 @@
+provider: contentful
+docs: https://www.contentful.com/developers/docs/references/content-management-api/
+rules:
+  - id: contentful.space.delete
+    hosts: [api.contentful.com]
+    methods: [DELETE]
+    path: /spaces/{space_id}
+    resource: "{space_id}"
+    severity: critical
+    message: Permanently deletes an entire Contentful space and all environments.
+  - id: contentful.environment.delete
+    hosts: [api.contentful.com]
+    methods: [DELETE]
+    path: /spaces/{space_id}/environments/{environment_id}
+    resource: "{space_id}/{environment_id}"
+    severity: critical
+    message: Deletes a Contentful environment including all content entries and types.
+  - id: contentful.entry.delete
+    hosts: [api.contentful.com]
+    methods: [DELETE]
+    path: /spaces/{space_id}/environments/{environment_id}/entries/{entry_id}
+    resource: "{space_id}/{environment_id}/{entry_id}"
+    severity: high
+    message: Deletes a CMS entry from a Contentful environment.
+  - id: contentful.webhook.delete
+    hosts: [api.contentful.com]
+    methods: [DELETE]
+    path: /spaces/{space_id}/webhook_definitions/{webhook_id}
+    resource: "{space_id}/{webhook_id}"
+    severity: high
+    message: Removes a webhook subscription from a Contentful space.

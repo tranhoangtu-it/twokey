@@ -458,10 +458,10 @@ func TestRulesStatsHumanAndJSON(t *testing.T) {
 	if err := json.Unmarshal(jsonBuf.Bytes(), &report); err != nil {
 		t.Fatalf("invalid stats json: %v\n%s", err, jsonBuf.String())
 	}
-	if report.TotalRules != 357 || report.TotalProviders != 89 {
-		t.Fatalf("expected 357 rules across 89 providers, got %d across %d", report.TotalRules, report.TotalProviders)
+	if report.TotalRules != 365 || report.TotalProviders != 91 {
+		t.Fatalf("expected 365 rules across 91 providers, got %d across %d", report.TotalRules, report.TotalProviders)
 	}
-	if report.ByProvider["webflow"] != 4 || report.ByProvider["zendesk"] != 4 || report.ByProvider["posthog"] != 4 || report.ByProvider["convex"] != 4 || report.ByProvider["discord"] != 4 || report.ByProvider["intercom"] != 4 || report.ByProvider["clickup"] != 4 || report.ByProvider["box"] != 4 || report.ByProvider["airtable"] != 4 || report.ByProvider["asana"] != 4 || report.ByProvider["shopify"] != 4 || report.ByProvider["hubspot"] != 4 || report.ByProvider["xai"] != 4 || report.ByProvider["langsmith"] != 4 || report.ByProvider["perplexity"] != 4 || report.ByProvider["deepgram"] != 4 || report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
+	if report.ByProvider["contentful"] != 4 || report.ByProvider["calendly"] != 4 || report.ByProvider["webflow"] != 4 || report.ByProvider["zendesk"] != 4 || report.ByProvider["posthog"] != 4 || report.ByProvider["convex"] != 4 || report.ByProvider["discord"] != 4 || report.ByProvider["intercom"] != 4 || report.ByProvider["clickup"] != 4 || report.ByProvider["box"] != 4 || report.ByProvider["airtable"] != 4 || report.ByProvider["asana"] != 4 || report.ByProvider["shopify"] != 4 || report.ByProvider["hubspot"] != 4 || report.ByProvider["xai"] != 4 || report.ByProvider["langsmith"] != 4 || report.ByProvider["perplexity"] != 4 || report.ByProvider["deepgram"] != 4 || report.ByProvider["modal"] != 4 || report.ByProvider["cohere"] != 4 || report.ByProvider["meilisearch"] != 4 || report.ByProvider["weaviate"] != 4 || report.ByProvider["replicate"] != 4 || report.ByProvider["elevenlabs"] != 4 || report.ByProvider["fireworks"] != 4 || report.ByProvider["groq"] != 4 || report.ByProvider["together"] != 4 || report.ByProvider["mistral"] != 4 {
 		t.Fatalf("missing new packs in stats: %+v", report.ByProvider)
 	}
 
@@ -893,8 +893,8 @@ func TestRulesExcludeProviderFlag(t *testing.T) {
 	if stats.ByProvider["aws"] != 0 || stats.ByProvider["gcp"] != 0 {
 		t.Fatalf("expected aws and gcp excluded, got %+v", stats.ByProvider)
 	}
-	if stats.TotalProviders != 87 || stats.ByProvider["webflow"] != 4 || stats.ByProvider["zendesk"] != 4 || stats.ByProvider["posthog"] != 4 || stats.ByProvider["convex"] != 4 {
-		t.Fatalf("expected 87 remaining providers including webflow and zendesk, got %d providers", stats.TotalProviders)
+	if stats.TotalProviders != 89 || stats.ByProvider["contentful"] != 4 || stats.ByProvider["calendly"] != 4 || stats.ByProvider["webflow"] != 4 || stats.ByProvider["zendesk"] != 4 || stats.ByProvider["posthog"] != 4 || stats.ByProvider["convex"] != 4 {
+		t.Fatalf("expected 89 remaining providers including contentful and calendly, got %d providers", stats.TotalProviders)
 	}
 }
 
@@ -963,5 +963,48 @@ func TestRulesExitCodeFlag(t *testing.T) {
 		ExitCode: true,
 	}, true); err != nil {
 		t.Fatalf("expected nil with matching webflow rules, got %v", err)
+	}
+}
+
+func TestRulesMinSeverityFlag(t *testing.T) {
+	engine, err := loadEngine("")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = writeRulesWithQuery(&bytes.Buffer{}, engine, ruleListFilter{MinSeverity: "severe"}, false)
+	if err == nil || !strings.Contains(err.Error(), "--min-severity") {
+		t.Fatalf("expected invalid --min-severity error, got %v", err)
+	}
+
+	var buf bytes.Buffer
+	if err := writeRulesWithQuery(&buf, engine, ruleListFilter{
+		Provider:    "contentful",
+		MinSeverity: "critical",
+		Sort:        "id",
+	}, true); err != nil {
+		t.Fatal(err)
+	}
+	var got []ruleJSON
+	if err := json.Unmarshal(buf.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 2 || got[0].ID != "contentful.environment.delete" || got[1].ID != "contentful.space.delete" {
+		t.Fatalf("unexpected critical-or-above contentful rules: %+v", got)
+	}
+
+	var calBuf bytes.Buffer
+	if err := writeRulesWithQuery(&calBuf, engine, ruleListFilter{
+		Provider:    "calendly",
+		MinSeverity: "high",
+	}, true); err != nil {
+		t.Fatal(err)
+	}
+	var calGot []ruleJSON
+	if err := json.Unmarshal(calBuf.Bytes(), &calGot); err != nil {
+		t.Fatal(err)
+	}
+	if len(calGot) != 4 {
+		t.Fatalf("expected 4 calendly rules >= high, got %d", len(calGot))
 	}
 }

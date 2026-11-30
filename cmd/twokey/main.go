@@ -224,6 +224,7 @@ func cmdRules(args []string) error {
 	provider := fs.String("provider", "", "filter rules by provider name")
 	excludeProvider := fs.String("exclude-provider", "", "comma-separated providers to exclude")
 	severity := fs.String("severity", "", "filter rules by severity (critical|high|medium|low)")
+	minSeverity := fs.String("min-severity", "", "keep rules at or above minimum severity (critical|high|medium|low)")
 	host := fs.String("host", "", "filter rules watching this hostname or domain suffix")
 	idPattern := fs.String("id", "", "filter rules by ID substring or * wildcard pattern")
 	methodFilter := fs.String("method", "", "filter rules matching HTTP method (e.g. DELETE, POST)")
@@ -250,6 +251,7 @@ func cmdRules(args []string) error {
 		Provider:        *provider,
 		ExcludeProvider: *excludeProvider,
 		Severity:        *severity,
+		MinSeverity:     *minSeverity,
 		Host:            *host,
 		ID:              *idPattern,
 		Method:          *methodFilter,
@@ -283,6 +285,7 @@ type ruleListFilter struct {
 	Provider        string
 	ExcludeProvider string
 	Severity        string
+	MinSeverity     string
 	Host            string
 	ID              string
 	Method          string
@@ -310,13 +313,13 @@ func writeRulesFiltered(w io.Writer, engine *rules.Engine, providerFilter, sever
 	}, asJSON)
 }
 
-func normalizeSeverityFilter(raw string) (string, error) {
+func normalizeSeverityFilter(raw, flagName string) (string, error) {
 	s := strings.ToLower(strings.TrimSpace(raw))
 	switch s {
 	case "", "critical", "high", "medium", "low":
 		return s, nil
 	default:
-		return "", fmt.Errorf("invalid --severity %q (want critical, high, medium, or low)", raw)
+		return "", fmt.Errorf("invalid %s %q (want critical, high, medium, or low)", flagName, raw)
 	}
 }
 
@@ -466,9 +469,17 @@ func writeRulesWithQuery(w io.Writer, engine *rules.Engine, f ruleListFilter, as
 	}
 	wantProvider := strings.ToLower(strings.TrimSpace(f.Provider))
 	excludedProviders := parseExcludeProviderSet(f.ExcludeProvider)
-	wantSeverity, err := normalizeSeverityFilter(f.Severity)
+	wantSeverity, err := normalizeSeverityFilter(f.Severity, "--severity")
 	if err != nil {
 		return err
+	}
+	minSeverity, err := normalizeSeverityFilter(f.MinSeverity, "--min-severity")
+	if err != nil {
+		return err
+	}
+	minSevRank := 0
+	if minSeverity != "" {
+		minSevRank = ruleSeverityRank(minSeverity)
 	}
 	sortMode, err := normalizeRuleSort(f.Sort)
 	if err != nil {
@@ -495,6 +506,9 @@ func writeRulesWithQuery(w io.Writer, engine *rules.Engine, f ruleListFilter, as
 			sev = "high"
 		}
 		if wantSeverity != "" && sev != wantSeverity {
+			continue
+		}
+		if minSevRank > 0 && ruleSeverityRank(sev) < minSevRank {
 			continue
 		}
 		if !ruleMatchesHostFilter(r, wantHost) {

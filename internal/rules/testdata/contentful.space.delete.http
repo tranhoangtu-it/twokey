@@ -1,0 +1,8 @@
+# source: https://www.contentful.com/developers/docs/references/content-management-api/#/reference/spaces/space/delete-a-space
+# resource: y123abc456def
+DELETE https://api.contentful.com/spaces/y123abc456def
+Authorization: Bearer TOKEN
+###
+# safe: reading Contentful space metadata
+GET https://api.contentful.com/spaces/y123abc456def
+Authorization: Bearer TOKEN
