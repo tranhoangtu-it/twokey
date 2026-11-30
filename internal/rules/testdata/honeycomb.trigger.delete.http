@@ -1,0 +1,8 @@
+# source: https://docs.honeycomb.io/api/tag/Triggers/
+# resource: prod-checkout/trig_123456
+DELETE https://api.honeycomb.io/1/triggers/prod-checkout/trig_123456
+X-Honeycomb-Team: TOKEN
+###
+# safe: reading Honeycomb trigger
+GET https://api.honeycomb.io/1/triggers/prod-checkout/trig_123456
+X-Honeycomb-Team: TOKEN

@@ -1,0 +1,8 @@
+# source: https://docs.honeycomb.io/api/tag/Burn-Alerts/
+# resource: prod-checkout/ba_345678
+DELETE https://api.honeycomb.io/1/burn_alerts/prod-checkout/ba_345678
+X-Honeycomb-Team: TOKEN
+###
+# safe: reading Honeycomb burn alert
+GET https://api.honeycomb.io/1/burn_alerts/prod-checkout/ba_345678
+X-Honeycomb-Team: TOKEN

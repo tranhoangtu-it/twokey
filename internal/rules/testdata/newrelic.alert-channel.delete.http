@@ -1,0 +1,8 @@
+# source: https://docs.newrelic.com/docs/apis/rest-api-v2/
+# resource: 551029
+DELETE https://api.newrelic.com/v2/alerts_channels/551029.json
+Api-Key: TOKEN
+###
+# safe: listing New Relic notification channels
+GET https://api.newrelic.com/v2/alerts_channels.json
+Api-Key: TOKEN

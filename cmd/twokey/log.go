@@ -19,19 +19,20 @@ import (
 )
 
 type logOptions struct {
-	n        int
-	provider string
-	rule     string
-	resource string
-	host     string
-	decision string
-	method   string
-	denied   bool
-	since    time.Duration
-	json     bool
-	stats    bool
-	exitCode bool
-	now      time.Time
+	n               int
+	provider        string
+	excludeProvider string
+	rule            string
+	resource        string
+	host            string
+	decision        string
+	method          string
+	denied          bool
+	since           time.Duration
+	json            bool
+	stats           bool
+	exitCode        bool
+	now             time.Time
 }
 
 var errMatchingLogEntries = errors.New("matching audit entries found")
@@ -55,6 +56,7 @@ func cmdLog(args []string) error {
 	var o logOptions
 	fs.IntVar(&o.n, "n", 20, "show the last N entries")
 	fs.StringVar(&o.provider, "provider", "", "only this provider (github, railway, postgres, …)")
+	fs.StringVar(&o.excludeProvider, "exclude-provider", "", "comma-separated providers to exclude")
 	fs.StringVar(&o.rule, "rule", "", "only entries matching this rule ID or '*' glob (e.g. github.repo.*, *.delete)")
 	fs.StringVar(&o.resource, "resource", "", "only entries matching this resource or '*' glob (e.g. acme/*, *prod*)")
 	fs.StringVar(&o.host, "host", "", "only entries matching this request host or '*' glob (e.g. *.github.com)")
@@ -404,6 +406,12 @@ func keepEntry(e audit.Entry, o logOptions) bool {
 	}
 	if o.provider != "" && !matchAny(func(i int) bool { return strings.EqualFold(e.Matches[i].Provider, o.provider) }) {
 		return false
+	}
+	if o.excludeProvider != "" {
+		excluded := parseExcludeProviderSet(o.excludeProvider)
+		if len(excluded) > 0 && matchAny(func(i int) bool { return excluded[strings.ToLower(strings.TrimSpace(e.Matches[i].Provider))] }) {
+			return false
+		}
 	}
 	if o.rule != "" && !matchAny(func(i int) bool { return matchRuleFilter(o.rule, e.Matches[i].RuleID) }) {
 		return false

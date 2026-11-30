@@ -1,0 +1,31 @@
+provider: honeycomb
+docs: https://docs.honeycomb.io/api/
+rules:
+  - id: honeycomb.dataset.delete
+    hosts: &hc [api.honeycomb.io, api.eu1.honeycomb.io]
+    methods: [DELETE]
+    path: /1/datasets/{dataset_slug}
+    resource: "{dataset_slug}"
+    severity: critical
+    message: Deletes a Honeycomb telemetry dataset and all event history.
+  - id: honeycomb.trigger.delete
+    hosts: *hc
+    methods: [DELETE]
+    path: /1/triggers/{dataset_slug}/{trigger_id}
+    resource: "{dataset_slug}/{trigger_id}"
+    severity: high
+    message: Deletes an alerting trigger from a Honeycomb dataset.
+  - id: honeycomb.slo.delete
+    hosts: *hc
+    methods: [DELETE]
+    path: /1/slos/{dataset_slug}/{slo_id}
+    resource: "{dataset_slug}/{slo_id}"
+    severity: high
+    message: Deletes a Service Level Objective (SLO) from a Honeycomb dataset.
+  - id: honeycomb.burn-alert.delete
+    hosts: *hc
+    methods: [DELETE]
+    path: /1/burn_alerts/{dataset_slug}/{burn_alert_id}
+    resource: "{dataset_slug}/{burn_alert_id}"
+    severity: high
+    message: Removes a Honeycomb SLO burn alert rule.

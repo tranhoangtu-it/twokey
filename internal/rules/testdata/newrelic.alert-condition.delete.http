@@ -1,0 +1,8 @@
+# source: https://docs.newrelic.com/docs/apis/rest-api-v2/
+# resource: 774120
+DELETE https://api.eu.newrelic.com/v2/alerts_conditions/774120.json
+Api-Key: TOKEN
+###
+# safe: listing New Relic alert conditions
+GET https://api.eu.newrelic.com/v2/alerts_conditions.json
+Api-Key: TOKEN

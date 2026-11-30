@@ -1,0 +1,8 @@
+# source: https://docs.honeycomb.io/api/tag/SLOs/
+# resource: prod-checkout/slo_789012
+DELETE https://api.eu1.honeycomb.io/1/slos/prod-checkout/slo_789012
+X-Honeycomb-Team: TOKEN
+###
+# safe: reading Honeycomb SLO
+GET https://api.eu1.honeycomb.io/1/slos/prod-checkout/slo_789012
+X-Honeycomb-Team: TOKEN

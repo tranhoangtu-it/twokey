@@ -1,0 +1,8 @@
+# source: https://docs.newrelic.com/docs/apis/synthetics-rest-api/
+# resource: 1a2b3c4d-5e6f-7890-abcd-ef1234567890
+DELETE https://api.newrelic.com/synthetics/api/v3/monitors/1a2b3c4d-5e6f-7890-abcd-ef1234567890
+Api-Key: TOKEN
+###
+# safe: reading New Relic synthetic monitor
+GET https://api.newrelic.com/synthetics/api/v3/monitors/1a2b3c4d-5e6f-7890-abcd-ef1234567890
+Api-Key: TOKEN

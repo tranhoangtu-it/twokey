@@ -247,3 +247,22 @@ func TestLogHostFilterAndExitCode(t *testing.T) {
 		t.Fatalf("expected nil error when no entry matches --host, got %v", err)
 	}
 }
+
+func TestLogExcludeProvider(t *testing.T) {
+	out := runLog(t, logOptions{n: 20, excludeProvider: " GitHub , postgres "})
+	if !strings.Contains(out, "pg-data-prod") {
+		t.Fatalf("expected railway entry pg-data-prod to remain:\n%s", out)
+	}
+	if strings.Contains(out, "acme/old") || strings.Contains(out, "acme/x") || strings.Contains(out, "users") {
+		t.Fatalf("excluded github/postgres entries appeared in:\n%s", out)
+	}
+
+	statsOut := runLog(t, logOptions{stats: true, json: true, excludeProvider: "github"})
+	var doc logStatsReport
+	if err := json.Unmarshal([]byte(strings.TrimSpace(statsOut)), &doc); err != nil {
+		t.Fatalf("exclude-provider stats JSON parse failed: %v\n%s", err, statsOut)
+	}
+	if doc.Total != 2 || doc.Providers["github"] != 0 || doc.Providers["railway"] != 1 || doc.Providers["postgres"] != 1 {
+		t.Fatalf("unexpected exclude-provider stats: %+v", doc)
+	}
+}

@@ -1,0 +1,8 @@
+# source: https://docs.newrelic.com/docs/apis/rest-api-v2/
+# resource: 882104
+DELETE https://api.newrelic.com/v2/alerts_policies/882104.json
+Api-Key: TOKEN
+###
+# safe: listing New Relic alert policies
+GET https://api.newrelic.com/v2/alerts_policies.json
+Api-Key: TOKEN

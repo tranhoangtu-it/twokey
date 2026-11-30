@@ -1,0 +1,31 @@
+provider: newrelic
+docs: https://docs.newrelic.com/docs/apis/rest-api-v2/
+rules:
+  - id: newrelic.alert-policy.delete
+    hosts: &nr [api.newrelic.com, api.eu.newrelic.com]
+    methods: [DELETE]
+    path: /v2/alerts_policies/{policy_id}.json
+    resource: "{policy_id}"
+    severity: high
+    message: Deletes a New Relic alerts policy and detaches its conditions.
+  - id: newrelic.alert-channel.delete
+    hosts: *nr
+    methods: [DELETE]
+    path: /v2/alerts_channels/{channel_id}.json
+    resource: "{channel_id}"
+    severity: high
+    message: Removes a New Relic alert notification channel.
+  - id: newrelic.alert-condition.delete
+    hosts: *nr
+    methods: [DELETE]
+    path: /v2/alerts_conditions/{condition_id}.json
+    resource: "{condition_id}"
+    severity: high
+    message: Deletes a New Relic APM alert condition.
+  - id: newrelic.synthetic-monitor.delete
+    hosts: *nr
+    methods: [DELETE]
+    path: /synthetics/api/v3/monitors/{monitor_id}
+    resource: "{monitor_id}"
+    severity: high
+    message: Permanently deletes a New Relic Synthetics monitor.

@@ -1,0 +1,8 @@
+# source: https://docs.honeycomb.io/api/tag/Datasets/
+# resource: prod-checkout
+DELETE https://api.honeycomb.io/1/datasets/prod-checkout
+X-Honeycomb-Team: TOKEN
+###
+# safe: reading Honeycomb dataset metadata
+GET https://api.honeycomb.io/1/datasets/prod-checkout
+X-Honeycomb-Team: TOKEN
